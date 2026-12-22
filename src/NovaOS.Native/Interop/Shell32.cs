@@ -150,6 +150,9 @@ internal class ShellLink;
 
 internal static class Shell32
 {
+    [DllImport("shell32.dll")]
+    public static extern int SHGetKnownFolderPath(in Guid folder, uint flags, nint token, out nint path);
+
     private const string Dll = "shell32.dll";
 
     public static readonly Guid AppsFolder = new("1E87508D-89C2-42F0-8A7E-645A0F50CA58");

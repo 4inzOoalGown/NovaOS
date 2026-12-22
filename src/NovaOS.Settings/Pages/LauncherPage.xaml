@@ -17,6 +17,9 @@
             Visibility="{Binding HotKeyFailed, Converter={x:Static ui:VisibleConverter.Instance}}">
       <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" Text="{ui:T set.key.taken}" />
     </Border>
+    <ui:SettingRow Icon="file" Title="{ui:T set.searchfiles}" Description="{ui:T set.searchfiles.info}">
+      <ui:NovaSwitch IsChecked="{Binding Launcher.SearchFiles}" AutomationProperties.Name="{ui:T set.searchfiles}" />
+    </ui:SettingRow>
     <ui:SettingRow Icon="clock" Title="{ui:T set.recent}" Description="{ui:T set.recent.info}">
       <StackPanel Orientation="Horizontal">
         <Button Content="{ui:T set.recent.clear}" Margin="0,0,16,0" Click="OnClear" />

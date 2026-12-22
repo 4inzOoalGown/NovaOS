@@ -149,7 +149,7 @@
   "dock.settings": "Dock settings",
   "dock.taskmanager": "Task Manager",
   "launcher.title": "Launcher",
-  "launcher.search": "Search apps and settings, or calculate",
+  "launcher.search": "Search apps, files and settings, or calculate",
   "launcher.pinned": "Pinned",
   "launcher.recent": "Recently used",
   "launcher.all": "All apps",
@@ -365,5 +365,12 @@
   "set.notify.privacy.info": "NovaOS does not store notifications or send them anywhere. What you remove also disappears from the Windows notification centre.",
   "set.notify.windows": "Windows notifications",
   "set.notify.windows.info": "The pop-ups and the notification centre of Windows keep working unchanged.",
-  "keywords.nova.notifications": "notifications, messages, alerts, bell"
+  "keywords.nova.notifications": "notifications, messages, alerts, bell",
+  "search.file": "File",
+  "search.folder": "Folder",
+  "search.window": "Open window",
+  "search.files.pending": "Searching files …",
+  "common.copypath": "Copy path",
+  "set.searchfiles": "Find files and folders",
+  "set.searchfiles.info": "Uses the Windows search index. Without it, NovaOS searches Desktop, Documents, Downloads, Pictures, Music and Videos. Nothing leaves this PC."
 }

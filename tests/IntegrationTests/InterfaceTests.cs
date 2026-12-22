@@ -16,6 +16,7 @@ using NovaOS.Core.Settings;
 using NovaOS.Core.Windowing;
 using NovaOS.Desktop;
 using NovaOS.Dock;
+using NovaOS.Launcher;
 using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.Overview;
@@ -80,6 +81,14 @@ public sealed partial class InterfaceTests
                 Assert.NotEmpty(shell.Apps.Catalog.Apps);
 
                 shell.ToggleLauncher();
+                var launcher = Application.Current.Windows.OfType<LauncherWindow>().Single();
+                var search = (LauncherViewModel)launcher.DataContext;
+                search.Query = "nova 2+2";
+                await Rendered();
+                Assert.True(await WpfHost.Until(() => !search.IsSearchingFiles));
+                search.Query = "2+2";
+                Assert.Equal("= 4", search.Results[0].Title);
+                search.Query = "";
                 foreach (var page in SettingsViewModel.Pages)
                 {
                     shell.OpenSettings(page.Id);

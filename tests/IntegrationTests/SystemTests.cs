@@ -64,6 +64,20 @@ public sealed class SystemTests
     }
 
     [Fact]
+    public void Files_are_searched_through_the_index_or_the_user_folders()
+    {
+        var folders = FileFinder.UserFolders();
+        Assert.InRange(folders.Count, 1, 6);
+        Assert.All(folders, folder => Assert.True(Path.IsPathRooted(folder), folder));
+        if (FileFinder.QueryIndex("qzxunwahrscheinlichqzx", CancellationToken.None) is { } indexed)
+            Assert.Empty(indexed);
+        else
+            Assert.SkipUnless(WpfHost.IsWine, "Suchindex von Windows nicht erreichbar");
+        Assert.Empty(FileFinder.Find("qzxunwahrscheinlichqzx", CancellationToken.None));
+        Assert.Empty(FileFinder.Find("'", CancellationToken.None));
+    }
+
+    [Fact]
     public void Facts_come_from_this_system()
     {
         Assert.Contains(Environment.OSVersion.Version.Build.ToString(), SystemFacts.WindowsVersion());

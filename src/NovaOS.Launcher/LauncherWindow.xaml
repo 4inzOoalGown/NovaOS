@@ -157,23 +157,31 @@
         <TextBlock Style="{StaticResource Nova.Body}" Foreground="{DynamicResource Nova.TextMuted}" Text="{ui:T search.nothing}" HorizontalAlignment="Center" Margin="0,60,0,0"
                    Visibility="{Binding HasResults, Converter={x:Static ui:VisibleConverter.Instance}, ConverterParameter=!}" />
         <ListBox x:Name="ResultList" Style="{StaticResource Nova.List}" ItemsSource="{Binding Results}" SelectedIndex="{Binding Selected}"
-                 ItemContainerStyle="{StaticResource Nova.ListItem}" IsTabStop="False" VerticalAlignment="Top">
+                 ItemContainerStyle="{StaticResource Nova.ListItem}" IsTabStop="False" VerticalAlignment="Top" Margin="0,0,0,28">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <DockPanel Background="Transparent" MouseLeftButtonUp="OnResultClick" ContextMenuOpening="OnResultMenu" ContextMenu="{StaticResource EmptyMenu}">
                 <Grid DockPanel.Dock="Left" Width="32" Height="32">
                   <ui:NovaIcon x:Name="Symbol" Kind="{Binding Icon}" Size="22" Foreground="{DynamicResource Nova.AccentText}" />
                   <Image Source="{Binding App.Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                  <Image Source="{Binding Picture}" RenderOptions.BitmapScalingMode="HighQuality" />
                 </Grid>
                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Caption}" Text="{Binding Kind}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                <TextBlock Style="{StaticResource Nova.Body}" Text="{Binding Title}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
+                  <TextBlock Style="{StaticResource Nova.Body}" Text="{Binding Title}" />
+                  <TextBlock x:Name="Detail" Style="{StaticResource Nova.Caption}" FontSize="11.5" Text="{Binding Detail}" Margin="0,1,0,0" />
+                </StackPanel>
               </DockPanel>
               <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Result.Kind}" Value="App"><Setter TargetName="Symbol" Property="Visibility" Value="Hidden" /></DataTrigger>
+                <DataTrigger Binding="{Binding HasPicture}" Value="True"><Setter TargetName="Symbol" Property="Visibility" Value="Hidden" /></DataTrigger>
+                <DataTrigger Binding="{Binding Detail}" Value=""><Setter TargetName="Detail" Property="Visibility" Value="Collapsed" /></DataTrigger>
               </DataTemplate.Triggers>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T search.files.pending}" VerticalAlignment="Bottom" Margin="12,0,0,8"
+                   Visibility="{Binding IsSearchingFiles, Converter={x:Static ui:VisibleConverter.Instance}}" />
       </Grid>
 
       <Border Grid.Row="2" BorderBrush="{DynamicResource Nova.Border}" BorderThickness="0,1,0,0" Padding="24,10,20,10">

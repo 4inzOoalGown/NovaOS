@@ -151,10 +151,12 @@ public sealed class DockSettings : ObservableObject
 public sealed class LauncherSettings : ObservableObject
 {
     private bool _showRecent = true;
+    private bool _searchFiles = true;
     private LauncherKey _key = LauncherKey.CtrlAltSpace;
     private List<PinnedApp> _pinned = [];
 
     public bool ShowRecent { get => _showRecent; set => Set(ref _showRecent, value); }
+    public bool SearchFiles { get => _searchFiles; set => Set(ref _searchFiles, value); }
     public LauncherKey Key { get => _key; set => Set(ref _key, value); }
     public List<PinnedApp> Pinned { get => _pinned; set => Set(ref _pinned, value); }
 }

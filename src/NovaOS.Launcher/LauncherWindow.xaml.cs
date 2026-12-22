@@ -133,10 +133,40 @@ public partial class LauncherWindow
 
     private void OnResultMenu(object sender, ContextMenuEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is ResultItem { Result.App: { } app })
-            ShowMenu((FrameworkElement)sender, app, e);
-        else
-            e.Handled = true;
+        var owner = (FrameworkElement)sender;
+        e.Handled = true;
+        switch ((owner.DataContext as ResultItem)?.Result)
+        {
+            case { App: { } app }:
+                ShowMenu(owner, app, e);
+                break;
+            case { Path: { } path }:
+                ShowFileMenu(owner, path);
+                break;
+            case { Kind: Core.Search.SearchKind.Window, Window: var handle } when _shell.Windows.Windows.FirstOrDefault(window => window.Handle == handle) is { } window:
+                var windowMenu = new ContextMenu { PlacementTarget = owner };
+                WindowMenu.Fill(windowMenu, window, _shell.Windows, Hide);
+                windowMenu.IsOpen = true;
+                break;
+        }
+    }
+
+    private void ShowFileMenu(FrameworkElement owner, string path)
+    {
+        var menu = new ContextMenu { PlacementTarget = owner };
+        menu.Add("external", Texts.Get("common.open"), () =>
+        {
+            Hide();
+            _shell.Open(path);
+        });
+        menu.Add("folder", Texts.Get("common.location"), () =>
+        {
+            Hide();
+            ShellActions.Reveal(path);
+        });
+        menu.AddSeparator();
+        menu.Add("copy", Texts.Get("common.copypath"), () => Clipboard.SetDataObject(path));
+        menu.IsOpen = true;
     }
 
     private void ShowMenu(FrameworkElement owner, AppEntry app, ContextMenuEventArgs e)
