@@ -9,6 +9,7 @@ using NovaOS.Core.Localization;
 using NovaOS.Native.Diagnostics;
 using NovaOS.Native.Hardware;
 using NovaOS.UI.Controls;
+using NovaOS.UI.Services;
 
 namespace NovaOS.Desktop;
 
@@ -51,16 +52,8 @@ public partial class CheckWindow
 
     private void OnCopy(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            Clipboard.SetText(Report!);
+        if (NovaClipboard.SetText(Report!))
             Summary.Text = Texts.Get("check.copied");
-        }
-        catch (ExternalException error)
-        {
-            Log.Error("Zwischenablage belegt", error);
-            NovaDialog.Inform(Texts.Get("check.title"), Texts.Get("check.save.failed"));
-        }
     }
 
     private void OnSave(object sender, RoutedEventArgs e)

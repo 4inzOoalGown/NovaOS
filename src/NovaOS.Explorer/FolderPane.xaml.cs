@@ -146,21 +146,27 @@ public partial class FolderPane : IDisposable
             return;
         }
         _loading = true;
-        do
+        try
         {
-            _again = false;
-            var (folder, hidden) = (Folder, Options.ShowHidden);
-            var entries = await Task.Run(() => folder.Length == 0 ? Drives() : FileList.Read(folder, hidden));
-            if (folder != Folder)
+            do
             {
-                _again = true;
-                continue;
+                _again = false;
+                var (folder, hidden) = (Folder, Options.ShowHidden);
+                var entries = await Task.Run(() => folder.Length == 0 ? Drives() : FileList.Read(folder, hidden));
+                if (folder != Folder)
+                {
+                    _again = true;
+                    continue;
+                }
+                _entries = entries ?? [];
+                Show(entries is null ? "explorer.unreadable" : "explorer.empty");
             }
-            _entries = entries ?? [];
-            Show(entries is null ? "explorer.unreadable" : "explorer.empty");
+            while (_again);
         }
-        while (_again);
-        _loading = false;
+        finally
+        {
+            _loading = false;
+        }
     }
 
     public void EditPath()
@@ -206,9 +212,21 @@ public partial class FolderPane : IDisposable
 
     public async void DropFiles(IReadOnlyList<string> files, string folder, bool move) => await Operations.TransferAsync(files, folder, move);
 
-    private static List<FileEntry> Drives() => DriveInfo.GetDrives().Where(drive => drive.IsReady).Select(drive =>
-        new FileEntry(drive.Name, $"{(drive.VolumeLabel is { Length: > 0 } label ? label : Texts.Get("system.disk"))} ({drive.Name.TrimEnd('\\')})  ·  "
-            + Texts.Format("explorer.free", FileText.Size(drive.AvailableFreeSpace, Texts.Culture), FileText.Size(drive.TotalSize, Texts.Culture)), true, 0, default)).ToList();
+    private static List<FileEntry> Drives() => DriveInfo.GetDrives().Select(ReadDrive).OfType<FileEntry>().ToList();
+
+    // null = nicht bereit, gesperrt oder gerade entfernt
+    private static FileEntry? ReadDrive(DriveInfo drive)
+    {
+        try
+        {
+            return !drive.IsReady ? null : new FileEntry(drive.Name, $"{(drive.VolumeLabel is { Length: > 0 } label ? label : Texts.Get("system.disk"))} ({drive.Name.TrimEnd('\\')})  ·  "
+                + Texts.Format("explorer.free", FileText.Size(drive.AvailableFreeSpace, Texts.Culture), FileText.Size(drive.TotalSize, Texts.Culture)), true, 0, default);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     private void Show(string empty)
     {
@@ -269,6 +287,7 @@ public partial class FolderPane : IDisposable
             watcher.Deleted += OnChange;
             watcher.Renamed += OnChange;
             watcher.Changed += OnChange;
+            watcher.Error += OnChange;
             _watcher = watcher;
             watcher.EnableRaisingEvents = true;
         }
@@ -295,7 +314,7 @@ public partial class FolderPane : IDisposable
     private void Copy(bool cut)
     {
         if (Paths is { Count: > 0 } paths)
-            FileOperations.ToClipboard(paths, cut);
+            NovaClipboard.SetFiles(paths, cut);
     }
 
     private async void Paste()
@@ -362,7 +381,7 @@ public partial class FolderPane : IDisposable
                     _select = rows[0].Path;
                     Navigate(Path.GetDirectoryName(rows[0].Path)!);
                 });
-            menu.Add("copy", Texts.Get("common.copypath"), () => Clipboard.SetDataObject(string.Join(Environment.NewLine, rows.Select(row => row.Path))));
+            menu.Add("copy", Texts.Get("common.copypath"), () => NovaClipboard.SetText(string.Join(Environment.NewLine, rows.Select(row => row.Path))));
             if (rows.Count == 1)
                 menu.Add("info", Texts.Get("common.properties"), () => ShellActions.ShowProperties(rows[0].Path));
             return;
@@ -370,7 +389,7 @@ public partial class FolderPane : IDisposable
         if (Folder.Length > 0 && !_found)
         {
             menu.Add("folder", Texts.Get("desktop.newfolder"), NewFolder);
-            menu.Add("file", Texts.Get("common.paste"), Paste, Clipboard.ContainsFileDropList(), Texts.Get("key.ctrl") + "+V");
+            menu.Add("file", Texts.Get("common.paste"), Paste, NovaClipboard.HasFiles, Texts.Get("key.ctrl") + "+V");
             menu.AddSeparator();
         }
         menu.Add("restart", Texts.Get("desktop.refresh"), Refresh, gesture: "F5");

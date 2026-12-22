@@ -181,7 +181,8 @@ public sealed class NovaShell : INovaShell, IDisposable
             _launcher.Hide();
             return;
         }
-        var under = MonitorUnderCursor();
+        if (MonitorUnderCursor() is not { } under)
+            return;
         var dock = DockOn(under);
         var edge = Settings.Current.Dock.Edge;
         if (dock is not null)
@@ -193,11 +194,11 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void CloseLauncher() => _launcher?.Hide();
 
-    private static MonitorInfo MonitorUnderCursor()
+    private static MonitorInfo? MonitorUnderCursor()
     {
         var (x, y) = WindowActions.Cursor();
         var monitors = Monitors.All();
-        return monitors.FirstOrDefault(monitor => monitor.Bounds.Contains(x, y)) ?? monitors[0];
+        return monitors.FirstOrDefault(monitor => monitor.Bounds.Contains(x, y)) ?? monitors.FirstOrDefault();
     }
 
     private DockWindow? DockOn(MonitorInfo monitor) => _docks.FirstOrDefault(window => window.Monitor.Id == monitor.Id) ?? _docks.FirstOrDefault();
@@ -207,7 +208,8 @@ public sealed class NovaShell : INovaShell, IDisposable
     {
         CloseLauncher();
         _overview.Close();
-        DockOn(MonitorUnderCursor())?.ToggleKeys();
+        if (MonitorUnderCursor() is { } monitor)
+            DockOn(monitor)?.ToggleKeys();
     }
 
     public void ToggleOverview()
@@ -373,8 +375,11 @@ public sealed class NovaShell : INovaShell, IDisposable
     {
         if (_exiting || !_started)
             return;
-        _overview.Close();
+        // Ohne Bildschirm alles behalten
         var monitors = Monitors.All();
+        if (monitors.Count == 0)
+            return;
+        _overview.Close();
         var dock = Settings.Current.Dock;
         var docks = dock.Enabled ? monitors.Where(monitor => dock.AllMonitors || monitor.IsPrimary).ToList() : [];
         Match(_docks, docks, window => window.Monitor.Id, (window, monitor) => window.MoveToMonitor(monitor), monitor =>

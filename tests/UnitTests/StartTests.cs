@@ -42,6 +42,54 @@ public sealed class StartTests : IDisposable
     }
 
     [Fact]
+    public void Crashes_long_ago_do_not_count()
+    {
+        var path = Path.Combine(_folder, "session.json");
+        for (var start = 0; start < 5; start++)
+        {
+            var guard = new SessionGuard(path);
+            guard.Begin();
+            Assert.False(guard.SafeModeAdvised);
+            guard.SetReserved(7, true);
+            guard.MarkStable();
+            Assert.True(guard.MayRestart);
+        }
+        var last = new SessionGuard(path);
+        last.Begin();
+        Assert.Equal([7], last.Leftover);
+    }
+
+    [Fact]
+    public void Only_frequent_errors_reach_the_limit()
+    {
+        var start = new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
+        var rare = new ErrorLimit(5, TimeSpan.FromMinutes(5));
+        Assert.All(Enumerable.Range(0, 50), index => Assert.False(rare.Add(start.AddMinutes(index * 2))));
+        var often = new ErrorLimit(5, TimeSpan.FromMinutes(5));
+        Assert.Equal([false, false, false, false, true], Enumerable.Range(0, 5).Select(index => often.Add(start.AddSeconds(index))));
+    }
+
+    [Fact]
+    public void Log_stays_small_while_running()
+    {
+        var path = Path.Combine(_folder, "logs", "test.log");
+        try
+        {
+            Log.Open(path);
+            var line = new string('x', 100_000);
+            for (var index = 0; index < 35; index++)
+                Log.Info(line);
+        }
+        finally
+        {
+            Log.Close();
+        }
+        Assert.InRange(new FileInfo(path).Length, 1, 1_300_000);
+        Assert.InRange(new FileInfo(path + ".old").Length, 1, 1_300_000);
+        Assert.Equal(2, Directory.GetFiles(Path.GetDirectoryName(path)!).Length);
+    }
+
+    [Fact]
     public void Reserved_space_is_remembered_after_a_crash()
     {
         var path = Path.Combine(_folder, "session.json");

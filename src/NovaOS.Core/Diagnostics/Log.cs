@@ -17,8 +17,7 @@ public static class Log
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                if (File.Exists(path) && new FileInfo(path).Length > MaxBytes)
-                    File.Move(path, path + ".old", overwrite: true);
+                Shorten(path);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
@@ -38,6 +37,12 @@ public static class Log
     public static void Error(string text, Exception? error = null) =>
         Write("FEHLER", error is null ? text : $"{text}: {error}");
 
+    private static void Shorten(string path)
+    {
+        if (File.Exists(path) && new FileInfo(path).Length > MaxBytes)
+            File.Move(path, path + ".old", overwrite: true);
+    }
+
     private static void Write(string level, string text)
     {
         lock (Gate)
@@ -47,6 +52,7 @@ public static class Log
             try
             {
                 File.AppendAllText(_path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {level} {text}{Environment.NewLine}");
+                Shorten(_path);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {

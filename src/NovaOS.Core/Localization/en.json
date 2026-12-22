@@ -1,4 +1,6 @@
 {
+  "clipboard.busy": "Clipboard is busy",
+  "clipboard.busy.info": "Another program is using the clipboard right now. Try again in a moment.",
   "common.ok": "OK",
   "common.cancel": "Cancel",
   "common.open": "Open",
@@ -196,7 +198,7 @@
   "desktop.newfolder.name": "New folder",
   "desktop.personalize": "Personalize",
   "welcome.title": "Welcome to NovaOS",
-  "welcome.text": "This is a beta version. It runs alongside your Windows interface and you can close it at any time.",
+  "welcome.text": "This is a pre-release version. It runs alongside your Windows interface and you can close it at any time.",
   "welcome.safe": "Windows stays as it is",
   "welcome.safe.info": "NovaOS changes no system files. It changes Windows settings only when you ask and can revert them.",
   "welcome.start": "Launcher and search",

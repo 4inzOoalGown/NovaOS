@@ -146,6 +146,7 @@ public sealed class DesktopFiles : IDisposable
             watcher.Deleted += OnChange;
             watcher.Renamed += OnChange;
             watcher.Changed += OnChange;
+            watcher.Error += OnChange;
             watcher.EnableRaisingEvents = true;
             _watchers.Add(watcher);
         }

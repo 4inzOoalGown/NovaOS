@@ -42,6 +42,13 @@ public sealed class SessionGuard(string path)
         Save();
     }
 
+    // Läuft lange genug, frühere Abstürze zählen nicht mehr
+    public void MarkStable()
+    {
+        Crashes = _state.Crashes = 0;
+        Save();
+    }
+
     public void End()
     {
         _state = new State();

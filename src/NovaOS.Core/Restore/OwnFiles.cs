@@ -12,7 +12,7 @@ public static class OwnFiles
     public static bool Delete(NovaPaths paths)
     {
         var complete = true;
-        string[] files = [paths.Settings, paths.History, paths.Session, paths.Changes, paths.Startup, paths.Games, paths.Store, paths.GamingChanges, paths.Journal, paths.Log];
+        string[] files = [paths.Settings, paths.History, paths.Session, paths.Changes, paths.Startup, paths.Games, paths.Store, paths.GamingChanges, paths.Journal, paths.Log, paths.Check];
         foreach (var file in files.SelectMany(file => Endings.Select(ending => file + ending)))
             Try(() => File.Delete(file));
         foreach (var snapshot in new SnapshotStore(paths.Snapshots).List())

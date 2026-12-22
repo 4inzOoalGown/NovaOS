@@ -17,12 +17,12 @@ namespace NovaOS.Desktop;
 
 public partial class App
 {
-    private const int MaxErrors = 5;
+    private static readonly TimeSpan StableAfter = TimeSpan.FromMinutes(10);
+    private readonly ErrorLimit _errors = new(5, TimeSpan.FromMinutes(5));
     private SingleInstance? _instance;
     private SessionGuard? _guard;
     private NovaShell? _shell;
     private NovaPaths? _paths;
-    private int _errors;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -94,6 +94,7 @@ public partial class App
             _shell = new NovaShell(paths, safe, Dispatcher);
             _instance.Listen(() => Dispatcher.BeginInvoke(_shell.ToggleLauncher), () => Dispatcher.BeginInvoke(_shell.Exit));
             AppRestart.Register();
+            WatchStability();
             await _shell.StartAsync(options.Page);
             if (options.After is not null && !safe && _guard.Crashes > 0)
                 NovaDialog.Inform(Texts.Get("crash.title"), Texts.Get("crash.info"));
@@ -163,12 +164,23 @@ public partial class App
         return complete;
     }
 
-    // Nach mehreren Fehlern beenden
+    private void WatchStability()
+    {
+        var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = StableAfter };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            _guard?.MarkStable();
+        };
+        timer.Start();
+    }
+
+    // Nach mehreren Fehlern in kurzer Zeit beenden
     private void OnError(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         Log.Error("Unerwarteter Fehler", e.Exception);
         e.Handled = true;
-        if (++_errors >= MaxErrors)
+        if (_errors.Add(DateTime.UtcNow))
             Shutdown(1);
     }
 

@@ -49,6 +49,7 @@ public sealed class AppService(SettingsStore settings, LaunchHistory history, Di
             if (catalog.Apps.SequenceEqual(Catalog.Apps))
                 return;
             Catalog = catalog;
+            _icons.Clear();
             dispatcher.Invoke(() => CatalogChanged?.Invoke());
         }
         catch (Exception error)
@@ -68,14 +69,43 @@ public sealed class AppService(SettingsStore settings, LaunchHistory history, Di
     }
 
     public Task<ImageSource?> IconAsync(AppEntry app, int pixels) =>
-        _icons.GetOrAdd((app.Id, pixels), _ => _worker.Run(() => ToImage(ShellImage.OfApp(app, pixels)) ?? FromPath(app.TargetPath, pixels)));
+        Cached((app.Id, pixels), () => ToImage(ShellImage.OfApp(app, pixels)) ?? FromPath(app.TargetPath, pixels));
 
     public Task<ImageSource?> FileIconAsync(string path, int pixels) =>
-        _worker.Run(() => FromPath(path, pixels));
+        Load(() => FromPath(path, pixels));
 
     // Symbol mit Zwischenspeicher
     public Task<ImageSource?> PathIconAsync(string path, int pixels) =>
-        _icons.GetOrAdd((path, pixels), _ => _worker.Run(() => FromPath(path, pixels)));
+        Cached((path, pixels), () => FromPath(path, pixels));
+
+    // Fehlendes nicht behalten, es kann später vorhanden sein
+    private async Task<ImageSource?> Cached((string, int) key, Func<ImageSource?> work)
+    {
+        var task = _icons.GetOrAdd(key, _ => Load(work));
+        ImageSource? image = null;
+        try
+        {
+            return image = await task;
+        }
+        finally
+        {
+            if (image is null)
+                _icons.TryRemove(KeyValuePair.Create(key, task));
+        }
+    }
+
+    private Task<ImageSource?> Load(Func<ImageSource?> work) => _worker.Run(() =>
+    {
+        try
+        {
+            return work();
+        }
+        catch (Exception error)
+        {
+            Log.Error("Symbol nicht gelesen", error);
+            return null;
+        }
+    });
 
     // Symbol eines unbekannten Fensters
     public static ImageSource? WindowIcon(nint window)

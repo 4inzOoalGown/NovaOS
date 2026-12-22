@@ -1,18 +1,16 @@
-using System.Collections.Specialized;
 using System.IO;
-using System.Windows;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Files;
 using NovaOS.Core.Localization;
 using NovaOS.Native.Shell;
 using NovaOS.UI.Controls;
+using NovaOS.UI.Services;
 
 namespace NovaOS.Explorer;
 
 // Dateioperationen über Windows, mit Rückgängig
 public sealed class FileOperations : IDisposable
 {
-    private const string DropEffectFormat = "Preferred DropEffect";
     private readonly ShellWorker _worker = new();
     private readonly CancellationTokenSource _closing = new();
 
@@ -107,26 +105,14 @@ public sealed class FileOperations : IDisposable
         Finished?.Invoke();
     }
 
-    public static void ToClipboard(IReadOnlyList<string> paths, bool cut)
-    {
-        var list = new StringCollection();
-        list.AddRange(paths.ToArray());
-        var data = new DataObject();
-        data.SetFileDropList(list);
-        data.SetData(DropEffectFormat, new MemoryStream(BitConverter.GetBytes((int)(cut ? DragDropEffects.Move : DragDropEffects.Copy))));
-        Clipboard.SetDataObject(data, copy: true);
-    }
-
     public async Task PasteAsync(string folder)
     {
-        if (!Clipboard.ContainsFileDropList())
+        var (files, move) = NovaClipboard.Files();
+        if (files.Length == 0)
             return;
-        var files = Clipboard.GetFileDropList().Cast<string>().ToArray();
-        var move = Clipboard.GetDataObject()?.GetData(DropEffectFormat) is MemoryStream { Length: >= 4 } stream
-            && (BitConverter.ToInt32(stream.ToArray()) & (int)DragDropEffects.Move) != 0;
         await TransferAsync(files, folder, move);
         if (move && files.All(file => !Path.Exists(file)))
-            Clipboard.Clear();
+            NovaClipboard.Clear();
     }
 
     public void Dispose()

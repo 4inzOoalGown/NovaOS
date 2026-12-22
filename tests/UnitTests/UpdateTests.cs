@@ -231,6 +231,22 @@ public sealed class UpdateTests : IDisposable
     }
 
     [Fact]
+    public void Removal_covers_every_file()
+    {
+        var paths = new NovaPaths(At("alles"));
+        var files = typeof(NovaPaths).GetProperties().Where(property => property.PropertyType == typeof(string)).Select(property => (string)property.GetValue(paths)!)
+            .Where(path => Path.HasExtension(path)).ToList();
+        Assert.True(files.Count >= 11);
+        foreach (var file in files)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, "x");
+        }
+        Assert.True(OwnFiles.Delete(paths));
+        Assert.False(Directory.Exists(paths.Root));
+    }
+
+    [Fact]
     public void Crashes_restart_at_most_into_safe_mode()
     {
         var runs = new List<(bool Safe, bool Restart)>();

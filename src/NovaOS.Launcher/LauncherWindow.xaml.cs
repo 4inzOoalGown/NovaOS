@@ -359,7 +359,7 @@ public partial class LauncherWindow
             ShellActions.Reveal(path);
         });
         menu.AddSeparator();
-        menu.Add("copy", Texts.Get("common.copypath"), () => Clipboard.SetDataObject(path));
+        menu.Add("copy", Texts.Get("common.copypath"), () => NovaClipboard.SetText(path));
         menu.IsOpen = true;
     }
 

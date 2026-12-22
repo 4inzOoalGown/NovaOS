@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,7 +18,7 @@ namespace NovaOS.Desktop;
 
 public partial class DesktopWindow
 {
-    private const string MoveFormat = "NovaOS.DesktopItems", DropEffectFormat = "Preferred DropEffect";
+    private const string MoveFormat = "NovaOS.DesktopItems";
     private const double IconMargin = 12;
 
     public static readonly DependencyProperty IconSizeProperty = Register(nameof(IconSize), 48.0);
@@ -555,24 +554,17 @@ public partial class DesktopWindow
         var files = SelectedFiles();
         if (files.Length == 0)
             return;
-        var list = new StringCollection();
-        list.AddRange(files);
-        var data = new DataObject();
-        data.SetFileDropList(list);
-        data.SetData(DropEffectFormat, new MemoryStream(BitConverter.GetBytes((int)(cut ? DragDropEffects.Move : DragDropEffects.Copy))));
-        Clipboard.SetDataObject(data, copy: true);
+        NovaClipboard.SetFiles(files, cut);
     }
 
     private void Paste()
     {
-        if (_files is null || !Clipboard.ContainsFileDropList())
+        if (_files is null || NovaClipboard.Files() is not ({ Length: > 0 } files, var move))
             return;
-        var files = Clipboard.GetFileDropList().Cast<string>().ToArray();
-        var effect = Clipboard.GetDataObject()?.GetData(DropEffectFormat) is MemoryStream { Length: >= 4 } stream ? BitConverter.ToInt32(stream.ToArray()) : (int)DragDropEffects.Copy;
-        if ((effect & (int)DragDropEffects.Move) == 0)
+        if (!move)
             ShellActions.Copy(_handle, files, _files.UserFolder);
         else if (ShellActions.Move(_handle, files, _files.UserFolder))
-            Clipboard.Clear();
+            NovaClipboard.Clear();
         _files.Refresh();
     }
 
@@ -680,7 +672,7 @@ public partial class DesktopWindow
             menu.Add(Options.ShowIcons ? "check" : null, Texts.Get("set.icons"), () => Options.ShowIcons = !Options.ShowIcons);
             menu.AddSeparator();
             menu.Add("folder", Texts.Get("desktop.newfolder"), NewFolder);
-            menu.Add("file", Texts.Get("common.paste"), Paste, Clipboard.ContainsFileDropList(), Texts.Get("key.ctrl") + "+V");
+            menu.Add("file", Texts.Get("common.paste"), Paste, NovaClipboard.HasFiles, Texts.Get("key.ctrl") + "+V");
             menu.AddSeparator();
         }
         if (Monitors.All().Count > 1)

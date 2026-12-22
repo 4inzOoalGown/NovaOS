@@ -310,7 +310,7 @@ public sealed class LauncherViewModel : ObservableObject
                 _shell.Open(path);
                 return true;
             case { Kind: SearchKind.Calculation } calculation:
-                System.Windows.Clipboard.SetDataObject(calculation.Title);
+                NovaClipboard.SetText(calculation.Title);
                 return false;
             default:
                 return false;

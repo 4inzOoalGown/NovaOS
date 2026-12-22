@@ -12,7 +12,7 @@ public sealed class SettingsStore : IDisposable
 {
     private readonly Lock _lock = new();
     private readonly Timer _timer;
-    private readonly TimeSpan _delay;
+    private readonly TimeSpan _delay, _retry;
     private bool _pending;
 
     public SettingsStore(string path, TimeSpan? delay = null, SnapshotStore? snapshots = null)
@@ -20,6 +20,7 @@ public sealed class SettingsStore : IDisposable
         FilePath = path;
         Snapshots = snapshots;
         _delay = delay ?? TimeSpan.FromMilliseconds(400);
+        _retry = _delay * 75;
         _timer = new Timer(_ => Flush());
         (Current, Origin) = Load(path);
         Watch(Current, attach: true);
@@ -54,6 +55,7 @@ public sealed class SettingsStore : IDisposable
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
                 Log.Error("Einstellungen nicht gespeichert", error);
+                _timer.Change(_retry, Timeout.InfiniteTimeSpan);
             }
         }
     }
