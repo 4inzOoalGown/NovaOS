@@ -1,0 +1,43 @@
+using NovaOS.Core.Mvvm;
+using NovaOS.Core.Settings;
+using NovaOS.Native.Windows;
+using NovaOS.UI.Services;
+
+namespace NovaOS.Settings;
+
+public sealed record PageLink(string Id, string Icon);
+
+public sealed class SettingsViewModel : ObservableObject
+{
+    public static readonly IReadOnlyList<PageLink> Pages =
+    [
+        new("appearance", "palette"), new("desktop", "image"), new("dock", "dock"), new("launcher", "apps"),
+        new("system", "cpu"), new("backup", "backup"), new("about", "info"),
+    ];
+
+    public SettingsViewModel(INovaShell shell)
+    {
+        Shell = shell;
+        shell.Settings.Changed += OnChanged;
+    }
+
+    public INovaShell Shell { get; }
+    public AppearanceSettings Appearance => Shell.Settings.Current.Appearance;
+    public DesktopSettings Desktop => Shell.Settings.Current.Desktop;
+    public DockSettings Dock => Shell.Settings.Current.Dock;
+    public LauncherSettings Launcher => Shell.Settings.Current.Launcher;
+    public StatusService Status => Shell.Status;
+    public bool IsSafeMode => Shell.IsSafeMode;
+    public bool HotKeyFailed => Shell.HotKeyFailed;
+    public bool HasBackdrop { get; } = Backdrop.IsSupported;
+
+    public void Detach() => Shell.Settings.Changed -= OnChanged;
+
+    private void OnChanged(object? section, string? property)
+    {
+        if (section is null)
+            Raise("");
+        else if (property == nameof(LauncherSettings.Key))
+            Raise(nameof(HotKeyFailed));
+    }
+}

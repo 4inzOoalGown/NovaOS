@@ -1,0 +1,20 @@
+<ui:NovaWindow x:Class="NovaOS.Settings.SettingsWindow"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="https://novaos/ui"
+               Title="{ui:T settings.title}" Width="1040" Height="740" MinWidth="760" MinHeight="480" WindowStartupLocation="CenterScreen">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="248" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <ListBox x:Name="Navigation" Style="{StaticResource Nova.List}" ItemContainerStyle="{StaticResource Nova.Navigation}" Margin="16,12,8,16"
+             SelectionChanged="OnPage" AutomationProperties.Name="{ui:T settings.title}" />
+    <ScrollViewer x:Name="Scroll" Grid.Column="1" Padding="20,8,20,28" Focusable="False">
+      <StackPanel MaxWidth="820">
+        <TextBlock x:Name="Heading" Style="{StaticResource Nova.Title}" Margin="2,4,0,18" />
+        <ContentPresenter x:Name="Host" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</ui:NovaWindow>

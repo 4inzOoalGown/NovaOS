@@ -1,0 +1,26 @@
+<UserControl x:Class="NovaOS.Settings.Pages.BackupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="https://novaos/ui">
+  <StackPanel>
+    <Border Style="{StaticResource Nova.CardFrame}" BorderBrush="{DynamicResource Nova.Warning}" Margin="0,0,0,8"
+            Visibility="{Binding IsSafeMode, Converter={x:Static ui:VisibleConverter.Instance}}">
+      <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" Text="{ui:T safe.info}" />
+    </Border>
+    <ui:SettingRow Icon="external" Title="{ui:T backup.export}" Description="{ui:T backup.export.info}">
+      <Button Content="{ui:T backup.export.button}" Click="OnExport" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="file" Title="{ui:T backup.import}" Description="{ui:T backup.import.info}">
+      <Button Content="{ui:T backup.import.button}" Click="OnImport" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="restart" Title="{ui:T backup.reset}" Description="{ui:T backup.reset.info}">
+      <Button Content="{ui:T backup.reset.button}" Click="OnReset" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="folder" Title="{ui:T backup.folder}" Description="{ui:T backup.folder.info}">
+      <Button Content="{ui:T common.open}" Click="OnFolder" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="signout" Title="{ui:T backup.exit}" Description="{ui:T backup.exit.info}">
+      <Button Content="{ui:T shell.exit}" Click="OnExit" />
+    </ui:SettingRow>
+  </StackPanel>
+</UserControl>

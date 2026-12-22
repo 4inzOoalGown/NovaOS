@@ -1,0 +1,50 @@
+<UserControl x:Class="NovaOS.Settings.Pages.DockPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="https://novaos/ui">
+  <StackPanel>
+    <ui:SettingRow Icon="dock" Title="{ui:T set.dock}" Description="{ui:T set.dock.info}">
+      <ui:NovaSwitch IsChecked="{Binding Dock.Enabled}" AutomationProperties.Name="{ui:T set.dock}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="window" Title="{ui:T set.edge}" Description="{ui:T set.edge.info}">
+      <Border Style="{StaticResource Nova.Segments}">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.bottom}" IsChecked="{Binding Dock.Edge, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=Bottom}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.top}" IsChecked="{Binding Dock.Edge, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=Top}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.left}" IsChecked="{Binding Dock.Edge, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=Left}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.right}" IsChecked="{Binding Dock.Edge, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=Right}" />
+        </StackPanel>
+      </Border>
+    </ui:SettingRow>
+    <ui:SettingRow Icon="apps" Title="{ui:T set.align}" Description="{ui:T set.align.info}">
+      <Border Style="{StaticResource Nova.Segments}">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.center}" IsChecked="{Binding Dock.Alignment, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=Center}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.start}" IsChecked="{Binding Dock.Alignment, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=Start}" />
+        </StackPanel>
+      </Border>
+    </ui:SettingRow>
+    <ui:SettingRow Icon="maximize" Title="{ui:T set.docksize}" Description="{ui:T set.docksize.info}">
+      <StackPanel Orientation="Horizontal">
+        <Slider Width="190" Minimum="44" Maximum="80" SmallChange="2" LargeChange="10" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding Dock.Size}" AutomationProperties.Name="{ui:T set.docksize}" />
+        <TextBlock Style="{StaticResource Nova.Body}" Width="56" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Dock.Size, StringFormat={}{0} px}" />
+      </StackPanel>
+    </ui:SettingRow>
+    <ui:SettingRow Icon="down" Title="{ui:T set.autohide}" Description="{ui:T set.autohide.info}">
+      <ui:NovaSwitch IsChecked="{Binding Dock.AutoHide}" AutomationProperties.Name="{ui:T set.autohide}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="restore" Title="{ui:T set.reserve}" Description="{ui:T set.reserve.info}">
+      <ui:NovaSwitch IsChecked="{Binding Dock.ReserveSpace}" AutomationProperties.Name="{ui:T set.reserve}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="display" Title="{ui:T set.allmonitors}" Description="{ui:T set.allmonitors.info}">
+      <ui:NovaSwitch IsChecked="{Binding Dock.AllMonitors}" AutomationProperties.Name="{ui:T set.allmonitors}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="clock" Title="{ui:T set.seconds}" Description="{ui:T set.seconds.info}">
+      <ui:NovaSwitch IsChecked="{Binding Dock.ShowSeconds}" AutomationProperties.Name="{ui:T set.seconds}" />
+    </ui:SettingRow>
+    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowstaskbar}" Margin="2,14,0,10" />
+    <ui:SettingRow Icon="external" Title="{ui:T set.taskbar}" Description="{ui:T set.taskbar.info}">
+      <Button Content="{ui:T common.openwindows}" Click="OnTaskbar" />
+    </ui:SettingRow>
+  </StackPanel>
+</UserControl>
