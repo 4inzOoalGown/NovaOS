@@ -288,6 +288,36 @@
     </Setter>
   </Style>
   <Style TargetType="TextBox" BasedOn="{StaticResource Nova.TextBox}" />
+  <Style TargetType="PasswordBox">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Nova.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Nova.Field}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Nova.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="PasswordBox">
+          <Border x:Name="Frame" CornerRadius="8" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid>
+              <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                            HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Nova.Accent}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 
   <!-- Schieberegler -->
   <Style x:Key="Nova.SliderPart" TargetType="RepeatButton">

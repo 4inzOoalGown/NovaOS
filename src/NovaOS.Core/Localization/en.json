@@ -1143,5 +1143,10 @@
   "check.winget": "WinGet",
   "check.restore": "Restore points",
   "check.restore.off": "System protection is off or not readable",
-  "check.gamepad": "Controller"
+  "check.gamepad": "Controller",
+  "access.title": "NovaOS is locked",
+  "access.info": "Enter the password to start NovaOS.",
+  "access.start": "Start",
+  "access.password": "Password",
+  "access.wrong": "The password is wrong."
 }

@@ -23,6 +23,7 @@ public partial class App
     private SessionGuard? _guard;
     private NovaShell? _shell;
     private NovaPaths? _paths;
+    private PasswordDialog? _lock;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -63,9 +64,6 @@ public partial class App
         Log.Info($"NovaOS {GetType().Assembly.GetName().Version} auf {Environment.OSVersion.VersionString}, Parameter: {string.Join(' ', e.Args)}");
         if (options.Unknown is not null)
             Log.Error($"Unbekannter Parameter: {options.Unknown}");
-        if (options.Command == StartCommand.Reset)
-            ResetSettings(paths);
-
         DispatcherUnhandledException += OnError;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
@@ -78,6 +76,15 @@ public partial class App
             Log.Error("Fehler im Hintergrund", args.Exception);
             args.SetObserved();
         };
+
+        _instance.Listen(() => Dispatcher.BeginInvoke(Show), () => Dispatcher.BeginInvoke(Leave));
+        if (!Unlock(paths))
+        {
+            Shutdown();
+            return;
+        }
+        if (options.Command == StartCommand.Reset)
+            ResetSettings(paths);
 
         _guard = new SessionGuard(paths.Session);
         _guard.Begin();
@@ -92,7 +99,6 @@ public partial class App
         try
         {
             _shell = new NovaShell(paths, safe, Dispatcher);
-            _instance.Listen(() => Dispatcher.BeginInvoke(_shell.ToggleLauncher), () => Dispatcher.BeginInvoke(_shell.Exit));
             AppRestart.Register();
             WatchStability();
             await _shell.StartAsync(options.Page);
@@ -104,6 +110,37 @@ public partial class App
             Log.Error("Start fehlgeschlagen", error);
             Shutdown(1);
         }
+    }
+
+    private void Show()
+    {
+        if (_lock is not null)
+            _lock.Activate();
+        else
+            _shell?.ToggleLauncher();
+    }
+
+    private void Leave()
+    {
+        if (_shell is not null)
+            _shell.Exit();
+        else
+            Shutdown();
+    }
+
+    // Passwort vor dem Start, false = abgebrochen
+    private bool Unlock(NovaPaths paths)
+    {
+        using (var settings = new SettingsStore(paths.Settings))
+        {
+            Texts.Use(settings.Current.Appearance.Language, System.Globalization.CultureInfo.CurrentUICulture);
+            ThemeManager.Apply(settings.Current.Appearance);
+        }
+        _lock = new PasswordDialog(entered => Access.Matches(entered));
+        var unlocked = _lock.ShowDialog() == true;
+        _lock = null;
+        Log.Info(unlocked ? "Zugang erlaubt" : "Start abgebrochen");
+        return unlocked;
     }
 
     protected override void OnExit(ExitEventArgs e)

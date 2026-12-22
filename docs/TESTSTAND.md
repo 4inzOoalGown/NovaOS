@@ -8,9 +8,9 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 394 Unit-Tests | Linux | alle bestanden |
-| 63 Integrationstests | Wine 9.0, ein Bildschirm | 56 bestanden, 7 übersprungen |
-| 63 Integrationstests | Wine 9.0, zwei Bildschirme | 57 bestanden, 6 übersprungen |
+| 397 Unit-Tests | Linux | alle bestanden |
+| 65 Integrationstests | Wine 9.0, ein Bildschirm | 58 bestanden, 7 übersprungen |
+| 65 Integrationstests | Wine 9.0, zwei Bildschirme | 59 bestanden, 6 übersprungen |
 | Paketprüfung `verify.ps1`, 11 Schritte | Wine 9.0, PowerShell 7 | alle bestanden |
 | Paketprüfung in der Windows-Sandbox | Windows | noch nicht ausgeführt |
 | Alle Tests | Windows | noch nicht ausgeführt |

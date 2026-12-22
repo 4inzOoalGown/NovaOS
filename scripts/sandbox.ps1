@@ -2,7 +2,8 @@
 # Prüft NovaOS in der Windows-Sandbox, der Computer selbst bleibt unverändert
 param(
     [Parameter(Mandatory)] [string] $Zip,
-    [string] $Results = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'NovaOS-Prüfung')
+    [string] $Results = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'NovaOS-Prüfung'),
+    [string] $Password = (Read-Host 'Passwort')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,7 +25,7 @@ Copy-Item (Join-Path $PSScriptRoot 'verify.ps1') $work
 $package = (Get-ChildItem $work -Directory | Select-Object -First 1).Name
 
 $inside = 'C:\NovaOS-Test'
-$command = "powershell.exe -ExecutionPolicy Bypass -NoExit -File $inside\verify.ps1 -Package $inside\$package -Results C:\Ergebnis"
+$command = "powershell.exe -ExecutionPolicy Bypass -NoExit -File $inside\verify.ps1 -Package $inside\$package -Results C:\Ergebnis -Password `"$Password`""
 $settings = @"
 <Configuration>
   <Networking>Disable</Networking>

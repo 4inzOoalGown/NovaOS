@@ -124,4 +124,4 @@ Bis Version 0.3.0 war NovaOS ein Betriebssystem mit eigenem Bootloader, Kernel u
 
 ## Lizenz
 
-NovaOS ist Open Source unter der [GNU General Public License Version 3](LICENSE). Du darfst es nutzen, verändern und weitergeben. Gibst du NovaOS oder eine veränderte Fassung weiter, muss der Quellcode unter derselben Lizenz verfügbar sein. Eine Gewährleistung gibt es nicht. NovaOS enthält keine Windows-Dateien. Fremde Bestandteile stehen unter [Drittanbieter](docs/DRITTANBIETER.md). Windows ist eine Marke von Microsoft, NovaOS steht in keiner Verbindung zu Microsoft.
+Der Quellcode ist öffentlich einsehbar, alle Rechte bleiben beim Inhaber des Repositorys. Nutzung, Veränderung und Weitergabe nur mit dessen Erlaubnis. Eine Gewährleistung gibt es nicht. NovaOS enthält keine Windows-Dateien. Fremde Bestandteile stehen unter [Drittanbieter](docs/DRITTANBIETER.md). Windows ist eine Marke von Microsoft, NovaOS steht in keiner Verbindung zu Microsoft.

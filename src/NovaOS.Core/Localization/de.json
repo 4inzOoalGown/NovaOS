@@ -1143,5 +1143,10 @@
   "check.winget": "WinGet",
   "check.restore": "Wiederherstellungspunkte",
   "check.restore.off": "Systemschutz ist aus oder nicht lesbar",
-  "check.gamepad": "Controller"
+  "check.gamepad": "Controller",
+  "access.title": "NovaOS ist gesperrt",
+  "access.info": "Gib das Passwort ein, um NovaOS zu starten.",
+  "access.start": "Starten",
+  "access.password": "Passwort",
+  "access.wrong": "Das Passwort ist falsch."
 }

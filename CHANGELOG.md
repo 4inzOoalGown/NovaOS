@@ -6,7 +6,6 @@ NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versions
 
 Vorabversion von 1.0. Schwerpunkt ist der Dauerbetrieb.
 
-- NovaOS ist Open Source unter der GPL-3.0
 - [Handbuch](docs/HANDBUCH.md) und [Testplan für Windows 11](docs/WINDOWS-TEST.md)
 - `scripts/verify.ps1` prüft ein fertiges Paket von der Installation bis zum Entfernen, `scripts/sandbox.ps1` tut das in der Windows-Sandbox
 - Behoben: Weit auseinander liegende Abstürze oder Stromausfälle führten in den Notfallmodus

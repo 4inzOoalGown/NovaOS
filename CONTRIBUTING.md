@@ -1,7 +1,5 @@
 # Mitarbeit
 
-Beiträge stehen wie NovaOS unter der [GPL-3.0](LICENSE).
-
 ## Einrichten
 
 - Windows 11 mit .NET SDK 10

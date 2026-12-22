@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)] [string] $Package,
     [Parameter(Mandatory)] [string] $Results,
+    [string] $Password = $env:NOVAOS_PASSWORD,
     [switch] $ThisComputer
 )
 
@@ -103,14 +104,24 @@ Test-Step 'Installieren' {
 }
 
 $program = $null
+$ready = $false
 Test-Step 'Starten' {
     $script:program = Start-Process (Join-Path $target 'NovaOS.exe') -PassThru
     $null = $script:program.Handle
+    if ($Password) {
+        Assert-That (Wait-For { $script:program.Refresh(); $script:program.MainWindowHandle -ne 0 } 30) 'Kein Fenster nach 30 Sekunden'
+        Start-Sleep -Seconds 2
+        $keys = Add-Type -PassThru -Name Keys -Namespace NovaTest -MemberDefinition '[DllImport("user32.dll", EntryPoint = "PostMessageW")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr first, IntPtr second);'
+        foreach ($letter in $Password.ToCharArray()) { $null = $keys::PostMessage($script:program.MainWindowHandle, 0x102, [IntPtr] [int] $letter, [IntPtr] 1) }
+        $null = $keys::PostMessage($script:program.MainWindowHandle, 0x100, [IntPtr] 13, [IntPtr] 1)
+    }
     Assert-That (Wait-For { (Test-Path $log) -and (Select-String -Path $log -Pattern 'NovaOS bereit' -Quiet) } 60) 'Nicht bereit nach 60 Sekunden'
+    $script:ready = $true
     (Select-String -Path $log -Pattern 'bereit nach .*').Matches[0].Value
 }
-Test-Step 'Bild: Start' { Start-Sleep -Seconds 3; Save-Screen '1-start' }
+Test-Step 'Bild: Start' { Assert-That $script:ready 'NovaOS ist nicht gestartet'; Start-Sleep -Seconds 3; Save-Screen '1-start' }
 Test-Step 'Bild: Startmenü' {
+    Assert-That $script:ready 'NovaOS ist nicht gestartet'
     $null = Invoke-Program (Join-Path $target 'NovaOS.exe') -Seconds 20
     Start-Sleep -Seconds 2
     Save-Screen '2-startmenue'
@@ -121,6 +132,7 @@ Test-Step 'Selbstprüfung' {
     Copy-Item (Join-Path $data 'logs\check.txt') $Results
 }
 Test-Step 'Ruhiger Betrieb' {
+    Assert-That $script:ready 'NovaOS ist nicht gestartet'
     $before = $script:program.TotalProcessorTime
     Start-Sleep -Seconds 15
     $script:program.Refresh()
@@ -130,15 +142,19 @@ Test-Step 'Ruhiger Betrieb' {
     '{0:N0} MB' -f ($script:program.WorkingSet64 / 1MB)
 }
 Test-Step 'Beenden' {
+    Assert-That $script:ready 'NovaOS ist nicht gestartet'
     $null = Invoke-Program (Join-Path $target 'NovaOS.exe') '--exit' 20
     Assert-That ($script:program.WaitForExit(20000)) 'NovaOS läuft noch'
     Assert-That ($script:program.ExitCode -eq 0) "Code $($script:program.ExitCode)"
 }
 Test-Step 'Protokoll ohne Fehler' {
+    Assert-That $script:ready 'NovaOS ist nicht gestartet'
     Copy-Item $log $Results
     $errors = @(Select-String -Path $log -Pattern ' FEHLER ')
     Assert-That ($errors.Count -eq 0) "$($errors.Count) Einträge, siehe novaos.log"
 }
+
+if (-not $ready -and $program -and -not $program.HasExited) { $program.Kill() }
 
 Test-Step 'Reparieren' {
     $file = Join-Path $target 'DRITTANBIETER.md'
