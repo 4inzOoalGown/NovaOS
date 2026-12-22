@@ -111,9 +111,20 @@ Test-Step 'Starten' {
     if ($Password) {
         Assert-That (Wait-For { $script:program.Refresh(); $script:program.MainWindowHandle -ne 0 } 30) 'Kein Fenster nach 30 Sekunden'
         Start-Sleep -Seconds 2
+        try {
+            Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+            $dialog = [Windows.Automation.AutomationElement]::FromHandle($script:program.MainWindowHandle)
+            $parts = foreach ($id in 'Input', 'AcceptButton') {
+                $dialog.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty, $id)))
+            }
+            $parts[0].GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Password)
+            $parts[1].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $typed = $true
+        }
+        catch { $typed = $false }
         $keys = Add-Type -PassThru -Name Keys -Namespace NovaTest -MemberDefinition '[DllImport("user32.dll", EntryPoint = "PostMessageW")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr first, IntPtr second);'
-        foreach ($letter in $Password.ToCharArray()) { $null = $keys::PostMessage($script:program.MainWindowHandle, 0x102, [IntPtr] [int] $letter, [IntPtr] 1) }
-        $null = $keys::PostMessage($script:program.MainWindowHandle, 0x100, [IntPtr] 13, [IntPtr] 1)
+        if (-not $typed) { foreach ($letter in $Password.ToCharArray()) { $null = $keys::PostMessage($script:program.MainWindowHandle, 0x102, [IntPtr] [int] $letter, [IntPtr] 1) } }
+        if (-not $typed) { $null = $keys::PostMessage($script:program.MainWindowHandle, 0x100, [IntPtr] 13, [IntPtr] 1) }
     }
     Assert-That (Wait-For { (Test-Path $log) -and (Select-String -Path $log -Pattern 'NovaOS bereit' -Quiet) } 60) 'Nicht bereit nach 60 Sekunden'
     $script:ready = $true

@@ -17,7 +17,7 @@ public class NovaWindow : Window
 
     private readonly bool _backdrop = Backdrop.IsSupported;
     private (double Width, double Height, double MinWidth, double MinHeight)? _size;
-    private double _scale = 1;
+    private double _scale;
 
     static NovaWindow() => DefaultStyleKeyProperty.OverrideMetadata(typeof(NovaWindow), new FrameworkPropertyMetadata(typeof(NovaWindow)));
 

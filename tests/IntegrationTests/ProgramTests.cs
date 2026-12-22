@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Windows.Automation;
 using Microsoft.Win32;
 using NovaOS.Core;
 using NovaOS.Native.Windows;
@@ -13,7 +14,23 @@ public sealed class ProgramTests : IDisposable
 
     private readonly string _folder = Directory.CreateTempSubdirectory("nova-test").FullName;
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    private readonly List<Process> _started = [];
+
+    public void Dispose()
+    {
+        foreach (var program in _started)
+        {
+            try
+            {
+                program.Kill();
+                program.WaitForExit(5000);
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+        Directory.Delete(_folder, recursive: true);
+    }
 
     [Fact]
     public async Task Program_starts_and_leaves_windows_unchanged()
@@ -25,12 +42,11 @@ public sealed class ProgramTests : IDisposable
 
         var password = Environment.GetEnvironmentVariable("NOVAOS_PASSWORD");
         Assert.SkipWhen(string.IsNullOrEmpty(password), "NOVAOS_PASSWORD fehlt");
+        Assert.True(Access.Matches(password!), "NOVAOS_PASSWORD ist nicht das richtige Passwort");
         using var program = Start();
         var log = new NovaPaths(_folder).Log;
         await Locked(program);
-        foreach (var letter in password!)
-            PostMessage(program.MainWindowHandle, 0x102, letter, 1);
-        PostMessage(program.MainWindowHandle, 0x100, 0x0D, 1);
+        await Task.Run(() => Enter(program.MainWindowHandle, password!), TestContext.Current.CancellationToken);
         Assert.True(await WpfHost.Until(() => Read(log).Contains("NovaOS bereit"), 30000), Read(log));
         using (var second = Start("--exit"))
             Assert.True(second.WaitForExit(15000));
@@ -70,6 +86,24 @@ public sealed class ProgramTests : IDisposable
         await Task.Delay(1500, TestContext.Current.CancellationToken);
     }
 
+    // Über die Bedienungshilfen, in Wine über Tastenmeldungen
+    private static void Enter(nint window, string password)
+    {
+        try
+        {
+            var dialog = AutomationElement.FromHandle(window);
+            AutomationElement Part(string id) => dialog.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+            ((ValuePattern)Part("Input").GetCurrentPattern(ValuePattern.Pattern)).SetValue(password);
+            ((InvokePattern)Part("AcceptButton").GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            foreach (var letter in password)
+                PostMessage(window, 0x102, letter, 1);
+            PostMessage(window, 0x100, 0x0D, 1);
+        }
+    }
+
     [DllImport("user32.dll", EntryPoint = "PostMessageW")]
     private static extern bool PostMessage(nint window, uint message, nint first, nint second);
 
@@ -90,7 +124,9 @@ public sealed class ProgramTests : IDisposable
     {
         var start = new ProcessStartInfo(Exe, arguments) { UseShellExecute = false };
         start.Environment[NovaPaths.Override] = _folder;
-        return Process.Start(start)!;
+        var program = Process.Start(start)!;
+        _started.Add(Process.GetProcessById(program.Id));
+        return program;
     }
 
     private static string Read(string path)

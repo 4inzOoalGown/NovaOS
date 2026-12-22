@@ -120,6 +120,8 @@ public sealed class AccessibilityTests
         await Pause();
         var (settings, launcher) = (Window<SettingsWindow>(), Window<LauncherWindow>());
         var (before, small) = (settings.ActualWidth, launcher.ActualWidth);
+        Assert.InRange(settings.ActualWidth, 1, SystemParameters.WorkArea.Width + 1);
+        Assert.InRange(settings.ActualHeight, 1, SystemParameters.WorkArea.Height + 1);
         shell.CloseLauncher();
         shell.Settings.Current.Appearance.TextSize = 150;
         await Pause();
@@ -127,7 +129,7 @@ public sealed class AccessibilityTests
         await Pause();
         var area = SystemParameters.WorkArea;
         Assert.Equal(1.5, ThemeManager.TextScale);
-        Assert.InRange(settings.ActualWidth, before + 1, area.Width + 1);
+        Assert.InRange(settings.ActualWidth, Math.Min(before + 1, area.Width - 1), area.Width + 1);
         Assert.InRange(settings.ActualHeight, settings.MinHeight, area.Height + 1);
         Assert.InRange(launcher.ActualWidth, small * 1.2, area.Width + 1);
         InterfaceTests.Save("Große Schrift Einstellungen", settings);

@@ -214,7 +214,7 @@ public sealed class SystemTests
     public async Task Fixed_size_windows_keep_their_size()
     {
         var monitor = Monitors.All().First(screen => screen.IsPrimary);
-        var (windows, handles) = Open(window => window.ResizeMode = ResizeMode.NoResize, "Nova Fest");
+        var (windows, handles) = Open(window => (window.ResizeMode, window.Width) = (ResizeMode.NoResize, 360), "Nova Fest");
         try
         {
             var before = Frame(handles[0]);

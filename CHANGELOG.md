@@ -17,6 +17,7 @@ Vorabversion von 1.0. Schwerpunkt ist der Dauerbetrieb.
 - Behoben: Einmal nicht lesbare Symbole fehlten bis zum Neustart
 - Behoben: Gesperrte oder entfernte Laufwerke störten den Nova Explorer
 - Behoben: Fehler, wenn kurzzeitig kein Bildschirm angeschlossen ist
+- Behoben: Auf kleinen Bildschirmen öffneten sich Fenster breiter als der Bildschirm
 
 Noch nie unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
 
