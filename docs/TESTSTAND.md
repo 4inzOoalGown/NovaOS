@@ -1,4 +1,4 @@
-# Teststand 0.3.0-alpha
+# Teststand 0.4.0-alpha
 
 Stand: 22.12.2026
 
@@ -8,12 +8,12 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 286 Unit-Tests | Linux | alle bestanden |
-| 32 Integrationstests | Wine 9.0, ein Bildschirm | 28 bestanden, 4 übersprungen |
-| 32 Integrationstests | Wine 9.0, zwei Bildschirme | 29 bestanden, 3 übersprungen |
+| 296 Unit-Tests | Linux | alle bestanden |
+| 36 Integrationstests | Wine 9.0, ein Bildschirm | 31 bestanden, 5 übersprungen |
+| 36 Integrationstests | Wine 9.0, zwei Bildschirme | 32 bestanden, 4 übersprungen |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
-Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt keine Live-Bilder von Fenstern. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
+Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
 
 Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge als Testdaten beschriftet sind. Im Programm selbst gibt es keine erfundenen Benachrichtigungen.
 
@@ -35,6 +35,8 @@ Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge
 - Widgets: alle fünf anzeigen, eines verschieben, im Notiz-Widget schreiben
 - Nova Explorer: Ordner vom Desktop öffnen, Datei zwischen zwei Ansichten ziehen, Strg+Z, Vorschau, Kontextmenü, neuer Tab
 - Nova Monitor: Prozess auswählen und beenden
+- Werbe-ID umschalten, Autostart-Eintrag ausschalten, NovaOS ein- und austragen, alles zurücknehmen, jeweils mit Blick in die Registry von Wine
+- Aufräumen: eine alte Testdatei gefunden und gelöscht, eine neue blieb liegen
 - Alle Einstellungsseiten, Design per Klick, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe
 
 ## Noch ungeprüft
@@ -58,7 +60,10 @@ Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
 | Datenmengen im Netzwerk-Widget | die Testumgebung hat kein Netzwerk |
 | CPU und Ein-/Ausgabe fremder Prozesse | Wine liefert für alle Prozesse dieselben Zeiten |
 | Verläufe für Datenträger, Netzwerk und Grafik | keine Messwerte in der Testumgebung |
-| Autostart-Einträge | in der Testumgebung sind keine vorhanden |
+| Wirkung der Datenschutz-Schalter | geprüft ist nur, dass die Werte richtig geschrieben und zurückgenommen werden |
+| Energiesparplan und Zeiten | Wine kennt keine Energiesparpläne |
+| Papierkorb leeren | bewusst nicht ausgelöst |
+| Start von NovaOS bei der Anmeldung | Wine hat keine Anmeldung |
 | Dienste starten und beenden | braucht die Benutzerkontensteuerung |
 | Nova Explorer mit Netzlaufwerken, OneDrive und sehr großen Ordnern | nicht vorhanden |
 | Store-Apps und Symbole aus dem Windows-Anwendungsordner | in Wine nicht vorhanden |

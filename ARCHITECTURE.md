@@ -111,7 +111,21 @@ ZIP-Dateien werden immer in einen neuen Ordner entpackt. Zeigt auch nur ein Eint
 
 Prozesse werden nur mit `PROCESS_QUERY_LIMITED_INFORMATION` geöffnet und nur, solange das Fenster offen ist. Was Windows nicht freigibt, erscheint als „–“. Datenträger und Grafik kommen aus den Leistungsindikatoren (PDH).
 
-Der Autostart wird nur gelesen. Ob ein Eintrag aktiv ist, speichert Windows in einem undokumentierten Format, deshalb verweist NovaOS dafür auf Windows. Dienste startet und beendet `sc.exe` über die Benutzerkontensteuerung. Prozesse und Dienste für Systemkern, Anmeldung, Defender, Firewall, Windows Update und BitLocker sind gesperrt.
+Dienste startet und beendet `sc.exe` über die Benutzerkontensteuerung. Prozesse und Dienste für Systemkern, Anmeldung, Defender, Firewall, Windows Update und BitLocker sind gesperrt.
+
+## Änderungen an Windows
+
+Jede Änderung läuft über `WindowsChanges`. Der alte Wert steht in `changes.json`, bevor der neue geschrieben wird. Lässt sich die Datei nicht schreiben, ändert NovaOS nichts. Beim Zurücknehmen gilt: Hat inzwischen jemand anderes den Wert geändert, bleibt er stehen.
+
+NovaOS schreibt nur in den Bereich des angemeldeten Benutzers (`HKCU`) und braucht deshalb keine Administratorrechte. Es setzt keine Richtlinien, denn sonst zeigt Windows „Einige Einstellungen werden von Ihrer Organisation verwaltet“. Die Datenschutz-Werte beschreibt Microsoft in [Manage connections from Windows operating system components to Microsoft services](https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services). Die Diagnosedaten selbst lassen sich nur über Windows oder Richtlinien einstellen, deshalb öffnet NovaOS dafür die Seite von Windows.
+
+Ausgeschaltete Autostart-Einträge nimmt NovaOS aus dem Autostart und bewahrt sie in `startup.json` und im Ordner `startup` auf. Windows selbst merkt sich den Schalter aus dem Task-Manager in einem undokumentierten Format, das NovaOS weder liest noch schreibt.
+
+Die Energieeinstellungen nutzen die Power-Funktionen von Windows (`powrprof.dll`).
+
+## Aufräumen
+
+Suchen und Löschen sind getrennt. Vor dem Löschen prüft NovaOS jede Datei erneut: Sie muss im erlaubten Ordner liegen, darf über keine Verknüpfung erreicht werden und muss älter als 24 Stunden sein. Dabei zählt auch das Erstelldatum, weil entpackte Dateien oft ein altes Änderungsdatum tragen. Laufwerke, das Benutzerprofil, persönliche Ordner und alles darüber sind als Ziel gesperrt. Alte Windows-Updates räumt nur Windows selbst auf.
 
 ## Widgets
 

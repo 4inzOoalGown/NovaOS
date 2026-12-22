@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.3.0-alpha
+Stand: Version 0.4.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -63,14 +63,23 @@ Unter Windows 11 ist noch nichts geprüft, Einzelheiten im [Teststand](docs/TEST
 | Netzlaufwerke, OneDrive, „Öffnen mit“ | 🔵 | in der Testumgebung nicht vorhanden |
 | Nova Monitor: Prozesse, Leistung | ✅ | |
 | CPU und Ein-/Ausgabe fremder Prozesse, Datenträger, Grafikkarte | 🔵 | Wine liefert dafür keine brauchbaren Werte |
-| Autostart anzeigen | 🔵 | nur lesend, Umschalten in Windows |
+| Autostart anzeigen | ✅ | |
 | Dienste anzeigen | ✅ | |
 | Dienste starten und beenden | 🔵 | über die Benutzerkontensteuerung |
 | Windows-Einstellungen in Nova Settings | ✅ | öffnet die Seiten von Windows |
 
 ## 0.4 Systemverwaltung
 
-⬜ Nova Privacy, Autostart, Nova Clean mit Übersicht vor jedem Löschen, Energieverwaltung.
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Änderungsprotokoll mit Zurücknehmen | ✅ | sichert den alten Wert vor jeder Änderung |
+| Datenschutz-Schalter | 🔵 | Werte werden richtig geschrieben und zurückgenommen, die Wirkung zeigt erst Windows |
+| Autostart ein- und ausschalten | ✅ | nur Einträge des angemeldeten Benutzers |
+| NovaOS mit Windows starten | 🔵 | Eintrag geprüft, Start bei der Anmeldung nicht |
+| Aufräumen mit Ansicht vor dem Löschen | ✅ | |
+| Papierkorb leeren | 🔵 | nur die Größe geprüft |
+| Große Dateien finden | ✅ | löscht nichts |
+| Energiesparplan und Zeiten | 🔵 | Wine kennt keine Energiesparpläne |
 
 ## 0.5 Gaming
 

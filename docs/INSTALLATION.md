@@ -1,4 +1,4 @@
-# NovaOS 0.3.0-alpha ausprobieren
+# NovaOS 0.4.0-alpha ausprobieren
 
 NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben Windows läuft.
 
@@ -19,7 +19,7 @@ NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben W
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-0.3.0-alpha-win-x64.zip
+Get-FileHash .\NovaOS-0.4.0-alpha-win-x64.zip
 ```
 
 Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Einstellungen werden übernommen.
@@ -39,6 +39,7 @@ Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Ein
 | Desktop anzeigen | Schmale Schaltfläche am Ende des Docks, zweiter Klick holt die Fenster zurück |
 | WLAN, Bluetooth, Lautstärke, virtuelle Desktops | Klick auf die Symbole neben der Uhr |
 | Benachrichtigungen | Einstellungen → Benachrichtigungen → einschalten, dann die Glocke im Dock |
+| Datenschutz, Energie, Aufräumen | Einstellungen von NovaOS öffnen |
 | Dateimanager | Ordner auf dem Desktop öffnen oder im Startmenü „Nova Explorer“ tippen |
 | Prozesse und Leistung | Rechtsklick auf das Dock → „Nova Monitor“ |
 | Design wechseln | Einstellungen → Darstellung |
@@ -69,8 +70,9 @@ Nach zwei Abstürzen in Folge startet NovaOS von selbst im Notfallmodus. Das Pro
 
 ## Entfernen
 
-1. NovaOS beenden.
-2. Den entpackten Ordner löschen.
-3. Den Ordner `%LOCALAPPDATA%\NovaOS` löschen.
+1. In den Einstellungen unter „Sicherung und Rückkehr“ die Änderungen an Windows zurücknehmen und „NovaOS mit Windows starten“ ausschalten. Die alten Werte liegen im Ordner aus Schritt 4.
+2. NovaOS beenden.
+3. Den entpackten Ordner löschen.
+4. Den Ordner `%LOCALAPPDATA%\NovaOS` löschen.
 
 Weitere Spuren legt NovaOS nicht an.

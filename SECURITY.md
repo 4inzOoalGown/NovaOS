@@ -3,7 +3,9 @@
 ## Grundsätze
 
 - NovaOS läuft mit normalen Benutzerrechten.
-- Es verändert keine Systemdateien, Registry-Einträge, Dienste oder Richtlinien.
+- Es verändert keine Systemdateien und keine Richtlinien.
+- Einstellungen von Windows ändert es nur auf Klick, nur für den angemeldeten Benutzer und erst, nachdem der alte Wert gesichert ist.
+- Beim Aufräumen löscht es nur, was du auswählst und bestätigst.
 - Defender, Firewall, Secure Boot, TPM, BitLocker, Benutzerkontensteuerung und Windows Update bleiben unberührt.
 - Es lädt keinen Code in andere Prozesse und liest deren Speicher nicht.
 - Es baut keine Netzwerkverbindungen auf und überträgt keine Daten. Gelesen werden nur Name und Art der Verbindung und die Datenmenge.
@@ -12,10 +14,9 @@
 - Benachrichtigungen liest es erst nach dem Einschalten und mit Zustimmung in Windows. Es speichert sie nicht.
 - Design-Dateien aus fremder Quelle können nur Farben, Transparenz und ein Bild ändern.
 - Dateioperationen laufen über Windows, das Rechte prüft und bei Bedarf nachfragt.
-
 - Prozesse und Dienste beendet es nur nach Rückfrage. Dienste brauchen zusätzlich die Zustimmung in der Benutzerkontensteuerung, die Sicherheitsdienste von Windows sind gesperrt.
 
-Diese Grundsätze gelten für 0.3.0-alpha. Spätere Module wie Nova Update oder Nova Privacy werden Einstellungen ändern können, dann nur auf ausdrücklichen Wunsch, mit Vorschau und umkehrbar.
+Diese Grundsätze gelten für 0.4.0-alpha.
 
 ## Unterstützte Versionen
 

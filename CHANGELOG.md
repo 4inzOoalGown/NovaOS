@@ -2,6 +2,20 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.4.0-alpha (2026-12-22)
+
+Erste Änderungen an Windows, alle freiwillig und umkehrbar.
+
+- Datenschutz: Werbe-ID, Vorschläge, zugeschnittene Empfehlungen, Sprachliste, App-Starts, Online-Spracherkennung, Eingaben und Feedback-Anfragen
+- Änderungsprotokoll: NovaOS sichert jeden alten Wert vorher und stellt ihn auf Knopfdruck wieder her
+- Nova Monitor schaltet Autostart-Einträge deines Benutzers aus und wieder ein
+- NovaOS kann auf Wunsch mit Windows starten
+- Aufräumen: suchen, ansehen, auswählen, bestätigen, löschen
+- Große Dateien in den persönlichen Ordnern finden
+- Energie: Energiesparplan, Zeiten für Bildschirm und Standby
+
+Noch nicht unter Windows 11 getestet, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.3.0-alpha (2026-12-22)
 
 Erste eigene Anwendungen.
