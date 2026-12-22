@@ -14,6 +14,11 @@
 #define strstr nova_strstr
 #define strlcpy nova_strlcpy
 #define strlcat nova_strlcat
+#define strdup nova_strdup
+#define malloc nova_malloc
+#define calloc nova_calloc
+#define realloc nova_realloc
+#define free nova_free
 #define snprintf nova_snprintf
 #define vsnprintf nova_vsnprintf
 #define isdigit nova_isdigit
@@ -32,6 +37,7 @@
 
 #include "../libc/src/ctype.c"
 #include "../libc/src/div64.c"
+#include "../libc/src/malloc.c"
 #include "../libc/src/stdio.c"
 #include "../libc/src/stdlib.c"
 #include "../libc/src/string.c"
@@ -145,12 +151,151 @@ static void test_utf8(void)
     CHECK(utf8_next(&broken) == 0xFFFD && utf8_next(&broken) == 0);
 }
 
+/* Kernelseite des Heaps: ein fester Bereich, der wächst und schrumpft */
+#define ARENA_SIZE (8 * 1024 * 1024)
+static char arena[ARENA_SIZE] __attribute__((aligned(4096)));
+static size_t arena_used, arena_limit = ARENA_SIZE;
+static const char *last_error;
+
+void *heap_extend(size_t bytes)
+{
+    CHECK(bytes && bytes % PAGE == 0);
+    if (bytes > arena_limit - arena_used)
+        return NULL;
+    void *start = arena + arena_used;
+    memset(start, 0xA5, bytes);
+    arena_used += bytes;
+    return start;
+}
+
+void heap_release(size_t bytes)
+{
+    CHECK(bytes % PAGE == 0 && bytes <= arena_used);
+    arena_used -= bytes;
+    memset(arena + arena_used, 0x5A, bytes);
+}
+
+void heap_error(const char *reason, const void *address)
+{
+    (void)address;
+    last_error = reason;
+}
+
+/* Alle Blöcke der Reihe nach ablaufen und Verkettung prüfen */
+static bool heap_consistent(void)
+{
+    size_t previous = 0, used = 0, blocks = 0, free_blocks = 0, listed = 0;
+    bool after_free = false;
+    char *position = arena;
+    struct block *block = NULL;
+    while (position < arena + arena_used) {
+        block = (struct block *)position;
+        bool is_free = block->magic == MAGIC_FREE;
+        if ((!is_free && block->magic != MAGIC_USED) || block->previous_size != previous
+            || block->size < MIN_BLOCK || block->size % ALIGNMENT || (is_free && after_free))
+            return false;
+        used += is_free ? 0 : block->size;
+        blocks += !is_free;
+        free_blocks += is_free;
+        after_free = is_free;
+        previous = block->size;
+        position += block->size;
+    }
+    for (int i = 0; i < BIN_COUNT; i++)
+        for (struct free_block *entry = bins[i]; entry; entry = entry->next, listed++)
+            if (entry->head.magic != MAGIC_FREE || bin_index(entry->head.size) != i)
+                return false;
+    return position == arena + arena_used && block == last && listed == free_blocks
+        && used == statistics.used && blocks == statistics.blocks
+        && statistics.size == arena_used && heap_end == arena + arena_used;
+}
+
+static void test_malloc(void)
+{
+    enum { SLOTS = 300 };
+    static unsigned char *slots[SLOTS];
+    static size_t sizes[SLOTS];
+    uint32_t random = 42;
+    bool aligned = true, intact = true, consistent = true;
+
+    for (int step = 0; step < 60000; step++) {
+        random = random * 1664525u + 1013904223u;
+        int i = (int)((random >> 8) % SLOTS);
+        size_t size = (random >> 20) % (step % 50 ? 300 : 40000);
+        for (size_t j = 0; slots[i] && j < sizes[i]; j++)
+            intact = intact && slots[i][j] == (unsigned char)(i + j);
+        if (random >> 5 & 1) {
+            unsigned char *moved = realloc(slots[i], size);
+            if (moved) {
+                size_t kept = !slots[i] ? 0 : size < sizes[i] ? size : sizes[i];
+                for (size_t j = 0; j < kept; j++)
+                    intact = intact && moved[j] == (unsigned char)(i + j);
+                slots[i] = moved;
+                sizes[i] = size;
+            }
+        } else {
+            free(slots[i]);
+            slots[i] = malloc(size);
+            sizes[i] = slots[i] ? size : 0;
+        }
+        aligned = aligned && (uintptr_t)slots[i] % 16 == 0;
+        for (size_t j = 0; slots[i] && j < sizes[i]; j++)
+            slots[i][j] = (unsigned char)(i + j);
+        if (step % 100 == 0)
+            consistent = consistent && heap_consistent();
+    }
+    CHECK(aligned && intact && consistent && !last_error);
+    CHECK(statistics.blocks > SLOTS / 2);
+    for (int i = 0; i < SLOTS; i++)
+        free(slots[i]);
+    CHECK(heap_consistent() && statistics.used == 0 && statistics.blocks == 0);
+    CHECK(arena_used < TRIM_BYTES);
+
+    unsigned *zeroed = calloc(100, sizeof(unsigned));
+    bool zero = zeroed != NULL;
+    for (int i = 0; i < 100; i++)
+        zero = zero && zeroed[i] == 0;
+    CHECK(zero);
+    free(zeroed);
+    CHECK(calloc(SIZE_MAX / 2, 4) == NULL && malloc(SIZE_MAX) == NULL && malloc(SIZE_MAX / 2) == NULL);
+    char *copy = strdup("Nova");
+    CHECK(strcmp(copy, "Nova") == 0);
+    free(copy);
+    free(NULL);
+
+    /* Speichermangel */
+    void *big = malloc(ARENA_SIZE - 64 * 1024);
+    CHECK(big && !malloc(ARENA_SIZE / 2) && heap_consistent());
+    free(big);
+    CHECK(heap_consistent() && !last_error);
+
+    /* Fehler erkennen */
+    char *first = malloc(32), *second = malloc(32), *third = malloc(32);
+    free(second);
+    CHECK(!last_error);
+    free(second);
+    CHECK(last_error && strcmp(last_error, "Speicher doppelt freigegeben") == 0);
+    last_error = NULL;
+    free(first + 8);
+    CHECK(last_error);
+    last_error = NULL;
+    free(arena + ARENA_SIZE);
+    CHECK(last_error);
+    last_error = NULL;
+    second = malloc(32);
+    memset(second, 'x', 48);
+    free(second);
+    CHECK(last_error && strcmp(last_error, "Über das Ende des Blocks geschrieben") == 0);
+    (void)third;
+}
+
 int main(void)
 {
     test_string();
     test_format();
     test_numbers();
     test_utf8();
+    test_malloc();
     printf("%d von %d libc-Prüfungen bestanden\n", checks - failures, checks);
     return failures != 0;
 }

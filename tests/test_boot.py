@@ -41,7 +41,7 @@ def test_bootscreen():
         vm.wait_screen("Weiter mit beliebiger Taste")
         screen = vm.screen()
         contains(screen, f"Version {VERSION}", "Segmente und Interrupts", "Systemtimer (1000 Hz)")
-        equal(screen.count("[  OK  ]"), 7)
+        equal(screen.count("[  OK  ]"), 8)
         assert "FEHL" not in screen
         colors = {attribute & 15 for _, attribute in vm.cells()[:15 * 80]}
         assert {9, 11, 13, 15} <= colors, f"Logofarben fehlen: {colors}"
@@ -70,13 +70,66 @@ def test_commands():
         assert date in ("Donnerstag, 29. Februar 2024", "Freitag, 1. März 2024"), date
 
 
-def test_memory_sizes():
-    for memory, low, high in (("16", 15, 16), ("512", 511, 512), ("3G", 3071, 3072)):
-        with Machine(IMAGE, memory=memory) as vm:
-            vm.boot()
-            match = re.search(r"Nutzbar\s+(\d+),\d MiB", vm.run("memory"))
-            assert match and low <= int(match[1]) <= high, vm.screen()
-            contains(vm.run("memory karte"), "nutzbar", "reserviert")
+def mebibytes(text, name):
+    match = re.search(name + r"\s+(\d+),(\d) MiB", text)
+    assert match, f"{name!r} fehlt in:\n{text}"
+    return int(match[1]) + int(match[2]) / 10
+
+
+def check_memory(memory, low, high):
+    with Machine(IMAGE, memory=memory) as vm:
+        vm.boot()
+        before = vm.run("memory")
+        total, used, free = (mebibytes(before, name) for name in ("Nutzbar", "Belegt", "Frei"))
+        assert low <= total <= high, before
+        assert abs(total - used - free) < 0.21 and 0.5 < used < 5, before
+        contains(vm.run("memory karte"), "nutzbar", "reserviert")
+        equal(vm.run("memory test"), "Speichertest bestanden.")
+        # Bis auf Seitentabellen ist alles wieder frei
+        assert mebibytes(vm.run("memory"), "Frei") > free - 0.6, vm.screen()
+
+
+def test_memory_small():
+    check_memory("16", 15, 16)
+    check_memory("128", 127, 128)
+
+
+def test_memory_medium():
+    check_memory("512", 511, 512)
+    check_memory("600", 599, 600)
+
+
+def test_memory_large():
+    check_memory("3G", 3071, 3072)
+    with Machine(IMAGE, memory="3G", extra=("-M", "q35")) as vm:
+        vm.boot()
+        contains(vm.run("memory"), "Über 4 GiB", "1024,0 MiB, mit 32 Bit nicht nutzbar")
+
+
+def test_low_memory():
+    with Machine(IMAGE, memory="2") as vm:
+        vm.boot()
+        free = mebibytes(vm.run("memory"), "Frei")
+        contains(vm.run("memory test"), "zu wenig freier Speicher")
+        equal(mebibytes(vm.run("memory"), "Frei"), free)
+
+
+def test_heap_usage():
+    """Historie liegt auf dem Heap und wird wieder freigegeben"""
+    def blocks():
+        return int(re.search(r"in (\d+) Blöcken", vm.run("memory"))[1])
+
+    with Machine(IMAGE) as vm:
+        vm.boot()
+        first = blocks()
+        vm.run("echo a")
+        equal(blocks(), first + 2)
+        for i in range(35):
+            vm.type(f"x{i}\n")
+        vm.wait_prompt()
+        equal(blocks(), 32)
+        vm.run("history clear")
+        equal(blocks(), 1)
 
 
 def test_editing():
@@ -191,15 +244,28 @@ def test_keymaps():
 def test_panic():
     for argument, message in (("", "Testweise vom Terminal ausgelöst"),
                               (" div", "Ausnahme 0: Division durch Null"),
-                              (" gpf", "Ausnahme 13: Allgemeine Schutzverletzung (Fehlercode 00001234)")):
+                              (" gpf", "Ausnahme 13: Allgemeine Schutzverletzung (Fehlercode 00001234)"),
+                              (" heap", "Heap: Speicher doppelt freigegeben (0xe0")):
         with Machine(IMAGE) as vm:
             vm.boot()
             vm.type("panic" + argument + "\n")
             vm.wait_screen("Das System wurde angehalten")
-            contains(vm.screen(), "KERNEL-PANIC", message, "Aufrufkette: 0010")
+            contains(vm.screen(), "KERNEL-PANIC", message, "Aufrufkette: c010")
             contains(vm.serial(), message)
             vm.type("a")
             assert "nova>" not in vm.screen()
+
+
+def test_page_faults():
+    for argument, messages in (
+            ("null", ("Ausnahme 14: Seitenfehler", "Lesen an Adresse 00000000, Seite ist nicht vorhanden")),
+            ("code", ("Ausnahme 14: Seitenfehler", "Schreiben an Adresse c010", "Seite ist geschützt")),
+            ("stack", ("Ausnahme 8: Doppelfehler", "Der Kernelstack ist übergelaufen"))):
+        with Machine(IMAGE) as vm:
+            vm.boot()
+            vm.type(f"panic {argument}\n")
+            vm.wait_screen("Das System wurde angehalten")
+            contains(vm.screen(), *messages, "Aufrufkette: c010")
 
 
 def test_reboot_and_shutdown():
