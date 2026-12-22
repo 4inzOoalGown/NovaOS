@@ -111,11 +111,15 @@ public sealed class AppService(SettingsStore settings, LaunchHistory history, Di
 
     public bool IsPinnedToDock(string id) => Contains(settings.Current.Dock.Pinned, id);
 
-    public bool IsPinnedToLauncher(string id) => Contains(settings.Current.Launcher.Pinned, id);
+    public bool IsPinnedToLauncher(string id) => PinBoard.Contains(settings.Current.Launcher.Pinned, id);
 
     public void ToggleDockPin(string id, string name) => settings.Current.Dock.Pinned = Toggle(settings.Current.Dock.Pinned, id, name);
 
-    public void ToggleLauncherPin(string id, string name) => settings.Current.Launcher.Pinned = Toggle(settings.Current.Launcher.Pinned, id, name);
+    public void ToggleLauncherPin(string id, string name)
+    {
+        var pinned = settings.Current.Launcher.Pinned;
+        settings.Current.Launcher.Pinned = PinBoard.Contains(pinned, id) ? PinBoard.Remove(pinned, id) : PinBoard.Add(pinned, id, name);
+    }
 
     public void Dispose() => _worker.Dispose();
 

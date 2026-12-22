@@ -25,5 +25,21 @@ public partial class NovaDialog
         dialog.ShowDialog();
     }
 
+    // null = abgebrochen
+    public static string? Ask(string title, string message, string accept, string initial = "")
+    {
+        var dialog = new NovaDialog { Input = { Visibility = Visibility.Visible, Text = initial } };
+        dialog.Heading.Text = title;
+        dialog.Message.Text = message;
+        dialog.AcceptButton.Content = accept;
+        System.Windows.Automation.AutomationProperties.SetName(dialog.Input, message);
+        dialog.Loaded += (_, _) =>
+        {
+            dialog.Input.Focus();
+            dialog.Input.SelectAll();
+        };
+        return dialog.ShowDialog() == true ? dialog.Input.Text : null;
+    }
+
     private void OnAccept(object sender, RoutedEventArgs e) => DialogResult = true;
 }

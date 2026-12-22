@@ -17,7 +17,9 @@ public partial class LauncherWindow
 {
     private readonly INovaShell _shell;
     private readonly LauncherViewModel _model;
-    private bool _allowClose;
+    private bool _allowClose, _dialogOpen;
+    private PinTile? _pressed, _dragged;
+    private Point _pressedAt;
 
     public LauncherWindow(INovaShell shell)
     {
@@ -27,7 +29,11 @@ public partial class LauncherWindow
         DataContext = _model;
         PreviewKeyDown += OnKey;
         PreviewTextInput += OnText;
-        Deactivated += (_, _) => Hide();
+        Deactivated += (_, _) =>
+        {
+            if (!_dialogOpen && _dragged is null)
+                Hide();
+        };
         Closing += (_, e) => e.Cancel = !_allowClose;
     }
 
@@ -62,6 +68,10 @@ public partial class LauncherWindow
                 _model.Query = "";
                 Search.Focus();
                 break;
+            case Key.Escape when _model.View == LauncherView.Folder:
+                _model.CloseFolder();
+                Search.Focus();
+                break;
             case Key.Escape:
                 Hide();
                 break;
@@ -86,7 +96,7 @@ public partial class LauncherWindow
     // Tippen landet immer in der Suche
     private void OnText(object sender, TextCompositionEventArgs e)
     {
-        if (Search.IsKeyboardFocused || string.IsNullOrWhiteSpace(e.Text) || char.IsControl(e.Text[0]))
+        if (Keyboard.FocusedElement is TextBox || string.IsNullOrWhiteSpace(e.Text) || char.IsControl(e.Text[0]))
             return;
         Search.Focus();
         Search.AppendText(e.Text);
@@ -125,11 +135,196 @@ public partial class LauncherWindow
     private void OnBack(object sender, RoutedEventArgs e)
     {
         _model.ShowAll = false;
+        _model.CloseFolder();
         Search.Focus();
     }
 
     private void OnAppMenu(object sender, ContextMenuEventArgs e) =>
         ShowMenu((FrameworkElement)sender, ((AppItem)((FrameworkElement)sender).DataContext).App, e);
+
+    // Angeheftetes: öffnen, ziehen, ablegen
+    private void OnPin(object sender, RoutedEventArgs e)
+    {
+        var tile = (PinTile)((FrameworkElement)sender).DataContext;
+        if (tile.IsFolder)
+            _model.Open(tile);
+        else if (tile.App is { } app)
+            Launch(app.App, false);
+    }
+
+    private void OnPinDown(object sender, MouseButtonEventArgs e)
+    {
+        _pressed = (PinTile)((FrameworkElement)sender).DataContext;
+        _pressedAt = e.GetPosition(this);
+    }
+
+    private void OnPinMove(object sender, MouseEventArgs e)
+    {
+        var button = (FrameworkElement)sender;
+        if (e.LeftButton != MouseButtonState.Pressed || _pressed is null || _pressed != button.DataContext)
+            return;
+        var moved = e.GetPosition(this) - _pressedAt;
+        if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
+            return;
+        _dragged = _pressed;
+        _pressed = null;
+        button.ReleaseMouseCapture();
+        DragDrop.DoDragDrop(button, new DataObject(typeof(PinTile).FullName!, _dragged.Id), DragDropEffects.Move);
+        _dragged = null;
+        ClearHints();
+        // Während des Ziehens bleibt das Startmenü offen, auch wenn es kurz den Fokus verliert
+        if (!IsActive)
+        {
+            WindowActions.Activate(Handle);
+            Activate();
+        }
+    }
+
+    private void OnPinDragOver(object sender, DragEventArgs e)
+    {
+        var area = (FrameworkElement)sender;
+        var target = (PinTile)area.DataContext;
+        e.Handled = true;
+        e.Effects = DragDropEffects.None;
+        if (_dragged is null || _dragged == target)
+        {
+            ClearHints();
+            return;
+        }
+        var part = e.GetPosition(area).X / Math.Max(1, area.ActualWidth);
+        var canGroup = !_dragged.IsFolder && _model.View == LauncherView.Home;
+        var hint = canGroup && part is > 0.25 and < 0.75 ? DropHint.Into : part < 0.5 ? DropHint.Before : DropHint.After;
+        ClearHints(except: target);
+        target.Hint = hint;
+        e.Effects = DragDropEffects.Move;
+    }
+
+    private void OnPinDragLeave(object sender, DragEventArgs e) => ((PinTile)((FrameworkElement)sender).DataContext).Hint = DropHint.None;
+
+    private void OnPinDrop(object sender, DragEventArgs e)
+    {
+        var target = (PinTile)((FrameworkElement)sender).DataContext;
+        var (source, hint) = (_dragged, target.Hint);
+        e.Handled = true;
+        ClearHints();
+        if (source is not null)
+            _model.Drop(source, target, hint);
+    }
+
+    private void ClearHints(PinTile? except = null)
+    {
+        foreach (var tile in _model.Pinned.Concat(_model.FolderApps))
+            if (tile != except)
+                tile.Hint = DropHint.None;
+    }
+
+    // Dasselbe ohne Ziehen
+    private void OnPinMenu(object sender, ContextMenuEventArgs e)
+    {
+        var owner = (FrameworkElement)sender;
+        var tile = (PinTile)owner.DataContext;
+        if (tile.IsFolder)
+        {
+            e.Handled = true;
+            var menu = new ContextMenu { PlacementTarget = owner };
+            menu.Add("folder", Texts.Get("common.open"), () => _model.Open(tile));
+            menu.Add("edit", Texts.Get("common.rename"), () =>
+            {
+                _model.Open(tile);
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                {
+                    FolderName.Focus();
+                    FolderName.SelectAll();
+                });
+            });
+            AddShift(menu, tile);
+            menu.AddSeparator();
+            menu.Add("unpin", Texts.Get("launcher.folder.dissolve"), () => _model.Dissolve(tile));
+            menu.IsOpen = true;
+            return;
+        }
+        if (tile.App is null)
+            return;
+        ShowMenu(owner, tile.App.App, e, menu =>
+        {
+            AddShift(menu, tile);
+            if (_model.View == LauncherView.Folder)
+            {
+                menu.Add("external", Texts.Get("launcher.folder.remove"), () => _model.Ungroup(tile.Id));
+                return;
+            }
+            var partners = _model.Pinned.Where(other => other != tile).ToList();
+            if (partners.Count == 0)
+                return;
+            var folderMenu = menu.AddSubmenu("folder", Texts.Get("launcher.folder.add"));
+            foreach (var folder in partners.Where(other => other.IsFolder))
+                folderMenu.Add("folder", folder.Name, () => _model.Group(tile.Id, folder.Id));
+            folderMenu.AddSeparator();
+            foreach (var other in partners.Where(other => !other.IsFolder).Take(12))
+                folderMenu.Add("plus", Texts.Format("launcher.folder.with", other.Name), () => _model.Group(tile.Id, other.Id));
+        });
+    }
+
+    private void AddShift(ContextMenu menu, PinTile tile)
+    {
+        var tiles = _model.View == LauncherView.Folder ? _model.FolderApps : _model.Pinned;
+        var index = tiles.IndexOf(tile);
+        menu.AddSeparator();
+        menu.Add("left", Texts.Get("launcher.move.left"), () => _model.Shift(tile, -1), index > 0);
+        menu.Add("right", Texts.Get("launcher.move.right"), () => _model.Shift(tile, 1), index >= 0 && index < tiles.Count - 1);
+    }
+
+    private void OnFolderNameKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+        FolderName.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        Search.Focus();
+        e.Handled = true;
+    }
+
+    // Kategorien
+    private void OnChip(object sender, RoutedEventArgs e) => _model.Category = ((CategoryChip)((FrameworkElement)sender).DataContext).Key;
+
+    private void OnNewCategory(object sender, RoutedEventArgs e) => NewCategory(null);
+
+    private void NewCategory(string? appId)
+    {
+        if (Ask(Texts.Get("launcher.categories"), Texts.Get("launcher.category.name"), Texts.Get("common.create")) is { } name)
+            _model.AddCategory(name, appId);
+    }
+
+    private void OnChipMenu(object sender, ContextMenuEventArgs e)
+    {
+        e.Handled = true;
+        var owner = (FrameworkElement)sender;
+        if (((CategoryChip)owner.DataContext).Key is not { } category)
+            return;
+        var menu = new ContextMenu { PlacementTarget = owner };
+        menu.Add("edit", Texts.Get("common.rename"), () =>
+        {
+            if (Ask(Texts.Get("launcher.categories"), Texts.Get("launcher.category.name"), Texts.Get("common.save"), category) is { } name)
+                _model.RenameCategory(category, name);
+        });
+        menu.Add("trash", Texts.Get("launcher.category.remove"), () => _model.RemoveCategory(category));
+        menu.IsOpen = true;
+    }
+
+    // Das Startmenü bleibt hinter der Rückfrage offen
+    private string? Ask(string title, string message, string accept, string initial = "")
+    {
+        _dialogOpen = true;
+        try
+        {
+            return NovaOS.UI.Controls.NovaDialog.Ask(title, message, accept, initial);
+        }
+        finally
+        {
+            _dialogOpen = false;
+            WindowActions.Activate(Handle);
+            Activate();
+        }
+    }
 
     private void OnResultMenu(object sender, ContextMenuEventArgs e)
     {
@@ -169,7 +364,7 @@ public partial class LauncherWindow
         menu.IsOpen = true;
     }
 
-    private void ShowMenu(FrameworkElement owner, AppEntry app, ContextMenuEventArgs e)
+    private void ShowMenu(FrameworkElement owner, AppEntry app, ContextMenuEventArgs e, Action<ContextMenu>? extend = null)
     {
         e.Handled = true;
         var menu = new ContextMenu { PlacementTarget = owner };
@@ -186,6 +381,13 @@ public partial class LauncherWindow
         menu.AddSeparator();
         AddPin(menu, _shell.Apps.IsPinnedToLauncher(app.Id), "launcher", () => _shell.Apps.ToggleLauncherPin(app.Id, app.Name));
         AddPin(menu, _shell.Apps.IsPinnedToDock(app.Id), "dock", () => _shell.Apps.ToggleDockPin(app.Id, app.Name));
+        extend?.Invoke(menu);
+        menu.AddSeparator();
+        var categoryMenu = menu.AddSubmenu("apps", Texts.Get("launcher.categories"));
+        foreach (var chip in _model.Chips.Where(chip => chip.Key is not null))
+            categoryMenu.Add(null, chip.Name, () => _model.ToggleCategory(chip.Key!, app.Id), check: _model.IsIn(chip.Key!, app.Id));
+        categoryMenu.AddSeparator();
+        categoryMenu.Add("plus", Texts.Get("launcher.category.new"), () => NewCategory(app.Id));
         menu.AddSeparator();
         menu.Add("trash", Texts.Get("launcher.uninstall"), () =>
         {

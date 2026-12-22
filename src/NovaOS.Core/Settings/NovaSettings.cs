@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using NovaOS.Core.Appearance;
+using NovaOS.Core.Apps;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Mvvm;
 
@@ -13,7 +14,12 @@ public enum IconSize { Small, Medium, Large }
 public enum LauncherKey { CtrlAltSpace, CtrlSpace, AltSpace, None }
 public enum OverviewKey { CtrlAltW, CtrlAltUp, None }
 
-public sealed record PinnedApp(string Id, string Name);
+// Apps gesetzt = Ordner im Startmenü
+public sealed record PinnedApp(string Id, string Name, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<PinnedApp>? Apps = null)
+{
+    [JsonIgnore]
+    public bool IsFolder => Apps is not null;
+}
 
 public sealed class NovaSettings
 {
@@ -46,19 +52,15 @@ public sealed class NovaSettings
         if (!NovaColor.TryParse(Appearance.Accent, out _))
             Appearance.Accent = AppearanceSettings.DefaultAccent;
         Dock.Size = Math.Clamp(Dock.Size, DockSettings.MinSize, DockSettings.MaxSize);
-        Dock.Pinned = Clean(Dock.Pinned);
-        Launcher.Pinned = Clean(Launcher.Pinned);
+        Dock.Pinned = PinBoard.Clean(Dock.Pinned, folders: false);
+        Launcher.Pinned = PinBoard.Clean(Launcher.Pinned, folders: true);
+        Launcher.Categories = Categories.Clean(Launcher.Categories);
         if (string.IsNullOrWhiteSpace(Desktop.Wallpaper))
             Desktop.Wallpaper = DesktopSettings.WallpaperAuto;
         Desktop.IconCells ??= [];
         Desktop.Wallpapers ??= [];
         Windows.Gap = Math.Clamp(Windows.Gap, 0, WindowSettings.MaxGap);
     }
-
-    private static List<PinnedApp> Clean(List<PinnedApp>? apps) =>
-        (apps ?? []).Where(app => !string.IsNullOrWhiteSpace(app?.Id) && !string.IsNullOrWhiteSpace(app.Name))
-            .DistinctBy(app => app.Id, StringComparer.OrdinalIgnoreCase)
-            .ToList();
 }
 
 public sealed class AppearanceSettings : ObservableObject
@@ -154,11 +156,13 @@ public sealed class LauncherSettings : ObservableObject
     private bool _searchFiles = true;
     private LauncherKey _key = LauncherKey.CtrlAltSpace;
     private List<PinnedApp> _pinned = [];
+    private List<AppCategory> _categories = [];
 
     public bool ShowRecent { get => _showRecent; set => Set(ref _showRecent, value); }
     public bool SearchFiles { get => _searchFiles; set => Set(ref _searchFiles, value); }
     public LauncherKey Key { get => _key; set => Set(ref _key, value); }
     public List<PinnedApp> Pinned { get => _pinned; set => Set(ref _pinned, value); }
+    public List<AppCategory> Categories { get => _categories; set => Set(ref _categories, value); }
 }
 
 public sealed class WindowSettings : ObservableObject

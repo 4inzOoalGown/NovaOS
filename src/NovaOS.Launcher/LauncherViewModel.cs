@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows.Data;
 using System.Windows.Media;
+using NovaOS.Core.Apps;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Mvvm;
@@ -78,7 +79,32 @@ public sealed class ResultItem(SearchResult result, AppItem? app, AppService app
     }
 }
 
-public enum LauncherView { Home, All, Results }
+public enum LauncherView { Home, All, Results, Folder }
+
+public enum DropHint { None, Before, After, Into }
+
+// Angeheftete Anwendung oder Ordner
+public sealed class PinTile(PinnedApp pin, AppItem? app, IReadOnlyList<AppItem> apps) : ObservableObject
+{
+    private DropHint _hint;
+
+    public PinnedApp Pin { get; } = pin;
+    public AppItem? App { get; } = app;
+    public IReadOnlyList<AppItem> Apps { get; } = apps;
+    public IReadOnlyList<AppItem> Preview { get; } = apps.Take(4).ToList();
+    public string Id => Pin.Id;
+    public bool IsFolder => Pin.IsFolder;
+    public string Name => IsFolder ? Pin.Name : App?.Name ?? Pin.Name;
+    public DropHint Hint { get => _hint; set => Set(ref _hint, value); }
+}
+
+public sealed class CategoryChip(string? key, string name, bool isSelected)
+{
+    // null = alle Anwendungen
+    public string? Key { get; } = key;
+    public string Name { get; } = name;
+    public bool IsSelected { get; } = isSelected;
+}
 
 public sealed class LauncherViewModel : ObservableObject
 {
@@ -88,6 +114,7 @@ public sealed class LauncherViewModel : ObservableObject
     private string _query = "";
     private int _selected = -1;
     private bool _showAll, _isSearchingFiles;
+    private string? _folderId, _category;
     private CancellationTokenSource? _fileSearch;
 
     public LauncherViewModel(INovaShell shell)
@@ -108,7 +135,8 @@ public sealed class LauncherViewModel : ObservableObject
         Refresh();
     }
 
-    public ObservableCollection<AppItem> Pinned { get; } = [];
+    public ObservableCollection<PinTile> Pinned { get; } = [];
+    public ObservableCollection<PinTile> FolderApps { get; } = [];
     public ObservableCollection<AppItem> Recent { get; } = [];
     public ObservableCollection<ResultItem> Results { get; } = [];
     public ICollectionView? AllApps { get; private set; }
@@ -136,7 +164,41 @@ public sealed class LauncherViewModel : ObservableObject
         }
     }
 
-    public LauncherView View => !string.IsNullOrWhiteSpace(Query) ? LauncherView.Results : ShowAll ? LauncherView.All : LauncherView.Home;
+    public LauncherView View => !string.IsNullOrWhiteSpace(Query) ? LauncherView.Results
+        : ShowAll ? LauncherView.All
+        : OpenFolder is not null ? LauncherView.Folder : LauncherView.Home;
+
+    public PinTile? OpenFolder => _folderId is null ? null : Pinned.FirstOrDefault(tile => tile.IsFolder && tile.Id == _folderId);
+
+    public string FolderName
+    {
+        get => OpenFolder?.Name ?? "";
+        set
+        {
+            if (OpenFolder is { } folder && value != folder.Name)
+                Pins = PinBoard.Rename(Pins, folder.Id, value);
+        }
+    }
+
+    public IReadOnlyList<CategoryChip> Chips { get; private set; } = [];
+    public bool IsCategoryEmpty => _category is not null && AllApps?.IsEmpty == true;
+
+    // null = alle Anwendungen
+    public string? Category
+    {
+        get => _category;
+        set
+        {
+            if (!Set(ref _category, value))
+                return;
+            RefreshChips();
+            AllApps?.Refresh();
+            Raise(nameof(IsCategoryEmpty));
+        }
+    }
+
+    private List<PinnedApp> Pins { get => _shell.Settings.Current.Launcher.Pinned; set => _shell.Settings.Current.Launcher.Pinned = value; }
+    private List<AppCategory> AllCategories { get => _shell.Settings.Current.Launcher.Categories; set => _shell.Settings.Current.Launcher.Categories = value; }
     public bool HasRecent => Recent.Count > 0;
     public bool HasPinned => Pinned.Count > 0;
     public bool HasResults => Results.Count > 0 || IsSearchingFiles;
@@ -147,6 +209,80 @@ public sealed class LauncherViewModel : ObservableObject
     {
         Query = "";
         ShowAll = false;
+        CloseFolder();
+    }
+
+    public void Open(PinTile folder)
+    {
+        _folderId = folder.IsFolder ? folder.Id : null;
+        ShowFolder();
+    }
+
+    public void CloseFolder()
+    {
+        _folderId = null;
+        ShowFolder();
+    }
+
+    // Ablegen neben oder auf einem anderen Eintrag
+    public void Drop(PinTile source, PinTile target, DropHint hint)
+    {
+        if (source == target || hint == DropHint.None)
+            return;
+        if (OpenFolder is { } folder)
+        {
+            var apps = folder.Pin.Apps!.Select(app => app.Id).ToList();
+            Pins = PinBoard.MoveInFolder(Pins, folder.Id, source.Id, Slot(apps, source.Id, target.Id, hint));
+        }
+        else if (hint == DropHint.Into)
+            Pins = PinBoard.Group(Pins, source.Id, target.Id, Texts.Get("launcher.folder.new"));
+        else
+            Pins = PinBoard.Move(Pins, source.Id, Slot(Pins.Select(pin => pin.Id).ToList(), source.Id, target.Id, hint));
+    }
+
+    // Eine Stelle nach links oder rechts
+    public void Shift(PinTile tile, int by)
+    {
+        if (OpenFolder is { } folder)
+            Pins = PinBoard.MoveInFolder(Pins, folder.Id, tile.Id, folder.Pin.Apps!.FindIndex(app => app.Id == tile.Id) + by);
+        else
+            Pins = PinBoard.Move(Pins, tile.Id, Pins.FindIndex(pin => pin.Id == tile.Id) + by);
+    }
+
+    public void Group(string appId, string targetId) => Pins = PinBoard.Group(Pins, appId, targetId, Texts.Get("launcher.folder.new"));
+
+    public void Ungroup(string appId) => Pins = PinBoard.Ungroup(Pins, appId);
+
+    public void Dissolve(PinTile folder) => Pins = PinBoard.Remove(Pins, folder.Id);
+
+    public bool IsIn(string category, string appId) => Categories.Has(AllCategories, category, appId);
+
+    public void ToggleCategory(string category, string appId) => AllCategories = Categories.Toggle(AllCategories, category, appId);
+
+    public void AddCategory(string? name, string? appId = null)
+    {
+        if (Categories.CleanName(name) is not { } clean)
+            return;
+        var categories = Categories.Add(AllCategories, clean);
+        AllCategories = appId is null || Categories.Has(categories, clean, appId) ? categories : Categories.Toggle(categories, clean, appId);
+    }
+
+    public void RenameCategory(string category, string? name)
+    {
+        var selected = _category == category;
+        AllCategories = Categories.Rename(AllCategories, category, name);
+        if (selected && Categories.CleanName(name) is { } clean && Categories.Find(AllCategories, clean) is not null)
+            Category = clean;
+    }
+
+    public void RemoveCategory(string category) => AllCategories = Categories.Remove(AllCategories, category);
+
+    // Zielstelle, nachdem die Quelle entnommen wurde
+    private static int Slot(List<string> ids, string source, string target, DropHint hint)
+    {
+        var from = ids.IndexOf(source);
+        var to = ids.IndexOf(target) + (hint == DropHint.After ? 1 : 0);
+        return from >= 0 && from < to ? to - 1 : to;
     }
 
     // Startet das Ergebnis; false = Startmenü bleibt offen
@@ -180,11 +316,23 @@ public sealed class LauncherViewModel : ObservableObject
     private void Refresh()
     {
         var catalog = _shell.Apps.Catalog;
-        Fill(Pinned, _shell.Settings.Current.Launcher.Pinned.Select(pin => pin.Id));
+        Pinned.Clear();
+        foreach (var pin in Pins)
+        {
+            var apps = (pin.Apps ?? []).Select(app => ItemOf(app.Id)).OfType<AppItem>().ToList();
+            if (pin.IsFolder ? apps.Count > 0 : ItemOf(pin.Id) is not null)
+                Pinned.Add(new PinTile(pin, pin.IsFolder ? null : ItemOf(pin.Id), apps));
+        }
+        ShowFolder();
+        if (_category is not null && Categories.Find(AllCategories, _category) is null)
+            _category = null;
         var all = new CollectionViewSource { Source = catalog.Apps.Select(app => ItemOf(app.Id)!).OrderBy(app => app.Group == "#" ? 0 : 1).ToList() };
         all.GroupDescriptions.Add(new PropertyGroupDescription(nameof(AppItem.Group)));
         AllApps = all.View;
+        AllApps.Filter = item => _category is null || Categories.Has(AllCategories, _category, ((AppItem)item).App.Id);
         Raise(nameof(AllApps));
+        RefreshChips();
+        Raise(nameof(IsCategoryEmpty));
         Raise(nameof(HasPinned));
         Raise(nameof(IsLoading));
         RefreshRecent();
@@ -248,6 +396,27 @@ public sealed class LauncherViewModel : ObservableObject
     }
 
     private void RaiseView() => Raise(nameof(View));
+
+    private void ShowFolder()
+    {
+        FolderApps.Clear();
+        if (OpenFolder is { } folder)
+            foreach (var app in folder.Apps)
+                FolderApps.Add(new PinTile(new PinnedApp(app.App.Id, app.Name), app, []));
+        else
+            _folderId = null;
+        Raise(nameof(OpenFolder));
+        Raise(nameof(FolderName));
+        RaiseView();
+    }
+
+    private void RefreshChips()
+    {
+        Chips = [new CategoryChip(null, Texts.Get("launcher.category.all"), _category is null),
+            .. AllCategories.Select(category => new CategoryChip(category.Name, category.Name, category.Name == _category))];
+        Raise(nameof(Chips));
+        Raise(nameof(Category));
+    }
 
     private void Fill(ObservableCollection<AppItem> target, IEnumerable<string> ids)
     {

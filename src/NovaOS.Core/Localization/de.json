@@ -372,5 +372,21 @@
   "search.files.pending": "Dateien werden gesucht …",
   "common.copypath": "Pfad kopieren",
   "set.searchfiles": "Dateien und Ordner finden",
-  "set.searchfiles.info": "Nutzt den Suchindex von Windows. Fehlt er, durchsucht NovaOS Desktop, Dokumente, Downloads, Bilder, Musik und Videos. Nichts verlässt diesen PC."
+  "set.searchfiles.info": "Nutzt den Suchindex von Windows. Fehlt er, durchsucht NovaOS Desktop, Dokumente, Downloads, Bilder, Musik und Videos. Nichts verlässt diesen PC.",
+  "launcher.folder.new": "Neuer Ordner",
+  "launcher.folder.name": "Ordnername",
+  "launcher.folder.dissolve": "Ordner auflösen",
+  "launcher.folder.remove": "Aus Ordner lösen",
+  "launcher.folder.add": "In Ordner legen",
+  "launcher.folder.with": "Neuer Ordner mit {0}",
+  "launcher.move.left": "Nach links",
+  "launcher.move.right": "Nach rechts",
+  "launcher.categories": "Kategorien",
+  "launcher.category.all": "Alle",
+  "launcher.category.new": "Neue Kategorie …",
+  "launcher.category.name": "Wie soll die Kategorie heißen?",
+  "launcher.category.remove": "Kategorie löschen",
+  "launcher.category.empty": "In dieser Kategorie ist noch nichts. Rechtsklick auf eine App, dann „Kategorien“.",
+  "common.create": "Anlegen",
+  "common.save": "Speichern"
 }

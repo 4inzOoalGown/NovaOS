@@ -89,6 +89,48 @@ public sealed partial class InterfaceTests
                 search.Query = "2+2";
                 Assert.Equal("= 4", search.Results[0].Title);
                 search.Query = "";
+
+                Assert.True(search.Pinned.Count >= 3, "Zu wenige Anwendungen angeheftet");
+                var (first, second, third) = (search.Pinned[0], search.Pinned[1], search.Pinned[2]);
+                search.Drop(second, first, DropHint.Into);
+                Assert.True(search.Pinned[0].IsFolder);
+                Assert.Equal([first.Id, second.Id], search.Pinned[0].Apps.Select(app => app.App.Id));
+                search.Open(search.Pinned[0]);
+                Assert.Equal(LauncherView.Folder, search.View);
+                search.FolderName = "  Werkzeuge ";
+                Assert.Equal("Werkzeuge", search.OpenFolder!.Name);
+                await Rendered();
+                Save("Ordner", launcher);
+                search.Drop(search.FolderApps[1], search.FolderApps[0], DropHint.Before);
+                Assert.Equal(second.Id, search.OpenFolder!.Apps[0].App.Id);
+                search.Shift(search.FolderApps[0], 1);
+                Assert.Equal(first.Id, search.OpenFolder!.Apps[0].App.Id);
+                search.CloseFolder();
+                Assert.Equal(LauncherView.Home, search.View);
+                search.Drop(search.Pinned[1], search.Pinned[0], DropHint.Before);
+                Assert.Equal(third.Id, search.Pinned[0].Id);
+                Assert.True(shell.Apps.IsPinnedToLauncher(second.Id));
+                search.Dissolve(search.Pinned[1]);
+                Assert.DoesNotContain(search.Pinned, tile => tile.IsFolder);
+                Assert.Equal([third.Id, first.Id, second.Id], search.Pinned.Take(3).Select(tile => tile.Id));
+
+                var sample = shell.Apps.Catalog.Apps[0];
+                search.AddCategory(" Prüfkategorie ", sample.Id);
+                search.AddCategory("Leer");
+                search.ShowAll = true;
+                search.Category = "Prüfkategorie";
+                await Rendered();
+                Assert.Equal(sample.Id, Assert.IsType<AppItem>(Assert.Single(search.AllApps!.Cast<object>())).App.Id);
+                Save("Kategorien", launcher);
+                search.Category = "Leer";
+                Assert.True(search.IsCategoryEmpty);
+                search.RenameCategory("Leer", "Später");
+                Assert.Equal("Später", search.Category);
+                search.RemoveCategory("Später");
+                search.RemoveCategory("Prüfkategorie");
+                Assert.Null(search.Category);
+                Assert.Equal(shell.Apps.Catalog.Apps.Count, search.AllApps!.Cast<object>().Count());
+                search.ShowAll = false;
                 foreach (var page in SettingsViewModel.Pages)
                 {
                     shell.OpenSettings(page.Id);
@@ -289,7 +331,7 @@ public sealed partial class InterfaceTests
     [GeneratedRegex(@"(?:Icon|Kind)=""([a-z][a-z-]*)""")]
     private static partial Regex IconInXaml();
 
-    [GeneratedRegex(@"(?:enu\.Add\(|Kind = )""([a-z][a-z-]*)""")]
+    [GeneratedRegex(@"(?:enu\.Add(?:Submenu)?\(|Kind = )""([a-z][a-z-]*)""")]
     private static partial Regex IconInCode();
 
     private sealed class Listener(List<string> errors) : TraceListener

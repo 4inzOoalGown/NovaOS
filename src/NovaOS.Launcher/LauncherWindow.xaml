@@ -3,6 +3,7 @@
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:ui="https://novaos/ui"
                 xmlns:services="clr-namespace:NovaOS.UI.Services;assembly=NovaOS.UI"
+                xmlns:local="clr-namespace:NovaOS.Launcher"
                 x:Name="Self" Title="{ui:T launcher.title}" Topmost="True" Width="640" Height="700">
   <ui:GlassWindow.Resources>
     <ContextMenu x:Key="EmptyMenu" />
@@ -20,14 +21,41 @@
         </DataTrigger>
       </DataTemplate.Triggers>
     </DataTemplate>
-    <DataTemplate x:Key="PinnedApp" DataType="{x:Type services:AppItem}">
-      <Button Style="{StaticResource Nova.GhostButton}" Padding="4,10" Height="92" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
-              Click="OnApp" ContextMenuOpening="OnAppMenu" ContextMenu="{StaticResource EmptyMenu}">
-        <StackPanel Width="86">
-          <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource AppIcon}" HorizontalAlignment="Center" />
-          <TextBlock Style="{StaticResource Nova.Body}" FontSize="12" Text="{Binding Name}" TextAlignment="Center" Margin="0,8,0,0" />
-        </StackPanel>
-      </Button>
+    <DataTemplate x:Key="PinTile" DataType="{x:Type local:PinTile}">
+      <Grid AllowDrop="True" Background="Transparent" DragOver="OnPinDragOver" DragLeave="OnPinDragLeave" Drop="OnPinDrop">
+        <Button Style="{StaticResource Nova.GhostButton}" Padding="4,10" Height="92" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                Click="OnPin" PreviewMouseLeftButtonDown="OnPinDown" PreviewMouseMove="OnPinMove" ContextMenuOpening="OnPinMenu" ContextMenu="{StaticResource EmptyMenu}">
+          <StackPanel Width="86">
+            <Grid Width="40" Height="40" HorizontalAlignment="Center">
+              <ContentPresenter x:Name="Single" Content="{Binding App}" ContentTemplate="{StaticResource AppIcon}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Border x:Name="Folder" CornerRadius="9" Padding="4" Background="{DynamicResource Nova.Field}" BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1" Visibility="Collapsed">
+                <ItemsControl ItemsSource="{Binding Preview}" Focusable="False">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="2" Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate><Image Source="{Binding Icon}" Margin="1" RenderOptions.BitmapScalingMode="HighQuality" /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </Grid>
+            <TextBlock Style="{StaticResource Nova.Body}" FontSize="12" Text="{Binding Name}" TextAlignment="Center" Margin="0,6,0,0" />
+          </StackPanel>
+        </Button>
+        <Border x:Name="Into" CornerRadius="9" BorderThickness="2" BorderBrush="{DynamicResource Nova.AccentText}" Background="{DynamicResource Nova.AccentSoft}"
+                IsHitTestVisible="False" Visibility="Collapsed" />
+        <Border x:Name="Before" Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-1,10" Background="{DynamicResource Nova.AccentText}"
+                IsHitTestVisible="False" Visibility="Collapsed" />
+        <Border x:Name="After" Width="3" CornerRadius="1.5" HorizontalAlignment="Right" Margin="-1,10" Background="{DynamicResource Nova.AccentText}"
+                IsHitTestVisible="False" Visibility="Collapsed" />
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsFolder}" Value="True">
+          <Setter TargetName="Single" Property="Visibility" Value="Collapsed" />
+          <Setter TargetName="Folder" Property="Visibility" Value="Visible" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Hint}" Value="Into"><Setter TargetName="Into" Property="Visibility" Value="Visible" /></DataTrigger>
+        <DataTrigger Binding="{Binding Hint}" Value="Before"><Setter TargetName="Before" Property="Visibility" Value="Visible" /></DataTrigger>
+        <DataTrigger Binding="{Binding Hint}" Value="After"><Setter TargetName="After" Property="Visibility" Value="Visible" /></DataTrigger>
+      </DataTemplate.Triggers>
     </DataTemplate>
     <DataTemplate x:Key="RowApp" DataType="{x:Type services:AppItem}">
       <Button Style="{StaticResource Nova.GhostButton}" HorizontalContentAlignment="Left" Padding="10,7" ToolTip="{Binding Name}"
@@ -83,7 +111,7 @@
             <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T launcher.pinned}" VerticalAlignment="Center" />
           </DockPanel>
           <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T launcher.loading}" Margin="4,8" Visibility="{Binding IsLoading, Converter={x:Static ui:VisibleConverter.Instance}}" />
-          <ItemsControl ItemsSource="{Binding Pinned}" ItemTemplate="{StaticResource PinnedApp}" Focusable="False">
+          <ItemsControl ItemsSource="{Binding Pinned}" ItemTemplate="{StaticResource PinTile}" Focusable="False">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="6" VerticalAlignment="Top" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           </ItemsControl>
           <StackPanel Visibility="{Binding HasRecent, Converter={x:Static ui:VisibleConverter.Instance}}">
@@ -106,6 +134,30 @@
         </StackPanel>
       </ScrollViewer>
 
+      <!-- Ordner -->
+      <DockPanel Grid.Row="1" Margin="24,8,14,0">
+        <DockPanel.Style>
+          <Style TargetType="DockPanel" BasedOn="{StaticResource Page}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding View}" Value="Folder"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </DockPanel.Style>
+        <DockPanel DockPanel.Dock="Top" Margin="4,6,10,12">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Click="OnBack" Foreground="{DynamicResource Nova.AccentText}">
+            <StackPanel Orientation="Horizontal">
+              <ui:NovaIcon Kind="left" Size="13" Margin="0,1,6,0" />
+              <TextBlock Text="{ui:T common.back}" />
+            </StackPanel>
+          </Button>
+          <TextBox x:Name="FolderName" Width="300" HorizontalAlignment="Left" FontWeight="SemiBold" MaxLength="40" KeyDown="OnFolderNameKey"
+                   Text="{Binding FolderName, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{ui:T launcher.folder.name}" />
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding FolderApps}" ItemTemplate="{StaticResource PinTile}" Focusable="False" VerticalAlignment="Top">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="6" VerticalAlignment="Top" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </DockPanel>
+
       <!-- Alle Anwendungen -->
       <DockPanel Grid.Row="1" Margin="24,8,8,0">
         <DockPanel.Style>
@@ -124,6 +176,24 @@
           </Button>
           <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T launcher.all}" VerticalAlignment="Center" />
         </DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,16,6">
+          <ItemsControl ItemsSource="{Binding Chips}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:CategoryChip}">
+                <RadioButton Style="{StaticResource Nova.Segment}" GroupName="Category" Margin="0,0,4,4" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                             Click="OnChip" ContextMenuOpening="OnChipMenu" ContextMenu="{StaticResource EmptyMenu}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Style="{StaticResource Nova.IconButton}" Width="32" Height="32" Margin="0,0,0,4" Click="OnNewCategory"
+                  ToolTip="{ui:T launcher.category.new}" AutomationProperties.Name="{ui:T launcher.category.new}">
+            <ui:NovaIcon Kind="plus" Size="15" />
+          </Button>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Nova.Body}" Foreground="{DynamicResource Nova.TextMuted}" TextWrapping="Wrap" TextTrimming="None"
+                   Text="{ui:T launcher.category.empty}" Margin="6,26,24,0"
+                   Visibility="{Binding IsCategoryEmpty, Converter={x:Static ui:VisibleConverter.Instance}}" />
         <ListBox x:Name="AllList" Style="{StaticResource Nova.List}" ItemsSource="{Binding AllApps}" ItemTemplate="{StaticResource RowApp}" IsTabStop="False">
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
