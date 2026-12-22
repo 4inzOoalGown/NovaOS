@@ -1,6 +1,8 @@
 # Bestandteile Dritter
 
-NovaOS enthält neben .NET eine fremde Bibliothek:
+NovaOS selbst steht unter der GPL-3.0. Die Bestandteile hier behalten ihre eigenen Lizenzen.
+
+Das fertige Paket enthält die .NET-Laufzeit mit WPF und den Windows-Schnittstellen für .NET von Microsoft, siehe <https://github.com/dotnet/core/blob/main/license-information.md>. Dazu kommt eine weitere Bibliothek:
 
 ## Microsoft.WindowsPackageManager.ComInterop 1.29.380
 

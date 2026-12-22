@@ -160,5 +160,5 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 | Dieselbe Prüfung in der Windows-Sandbox | 🔵 | braucht Windows 11 Pro |
 | Veröffentlichung über GitHub Actions | 🔵 | Actions ist wegen der Abrechnung gesperrt |
 | Bestandener Test unter Windows 11 | ⬜ | Voraussetzung für 1.0.0 |
-| Lizenz und Veröffentlichung als Open Source | ⬜ | Lizenz noch nicht festgelegt |
+| Lizenz und Veröffentlichung als Open Source | ✅ | GPL-3.0 |
 | Signierte Programmdateien | ⬜ | braucht ein Zertifikat |

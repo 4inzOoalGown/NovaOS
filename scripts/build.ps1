@@ -45,6 +45,7 @@ try {
         Invoke-Step 'Veröffentlichen' { dotnet publish src/NovaOS.Desktop -c Release -r win-x64 --self-contained -p:DebugType=none -o $folder --nologo }
         Copy-Item (Join-Path $root 'docs/INSTALLATION.md') (Join-Path $folder 'LIESMICH.md')
         Copy-Item (Join-Path $root 'docs/DRITTANBIETER.md') (Join-Path $folder 'DRITTANBIETER.md')
+        Copy-Item (Join-Path $root 'LICENSE') (Join-Path $folder 'LICENSE.txt')
         $files = Get-ChildItem $folder -Recurse -File | ForEach-Object {
             [ordered] @{
                 path = $_.FullName.Substring($folder.Length + 1).Replace('\', '/')
