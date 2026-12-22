@@ -1,0 +1,192 @@
+using System.Windows.Threading;
+using NovaOS.Core.Diagnostics;
+using NovaOS.Core.Localization;
+using NovaOS.Core.Mvvm;
+using NovaOS.Core.Settings;
+using NovaOS.Native.Hardware;
+
+namespace NovaOS.UI.Services;
+
+// Uhrzeit und Messwerte für Dock und Desktop
+public sealed class StatusService : ObservableObject, IDisposable
+{
+    private readonly SettingsStore _settings;
+    private readonly DispatcherTimer _timer;
+    private readonly SystemStatus _system = new();
+    private int _ticks;
+    private bool _busy, _paused;
+    private string _time = "", _date = "", _shortDate = "";
+    private NetworkKind _network;
+    private BatteryState? _battery;
+    private VolumeState? _volume;
+    private double? _cpu;
+    private MemoryUsage? _memory;
+    private DiskUsage? _disk;
+
+    public sealed record DiskUsage(string Name, long Total, long Free)
+    {
+        public double Percent => Total == 0 ? 0 : 100.0 * (Total - Free) / Total;
+    }
+
+    private sealed record Sample(NetworkKind? Network, BatteryState? Battery, VolumeState? Volume, double? Cpu, MemoryUsage? Memory, DiskUsage? Disk);
+
+    public StatusService(SettingsStore settings, Dispatcher dispatcher)
+    {
+        _settings = settings;
+        _timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(1) };
+        _timer.Tick += (_, _) => Tick();
+        _timer.Start();
+        Texts.Changed += UpdateAll;
+        Tick();
+    }
+
+    public string Time { get => _time; private set => Set(ref _time, value); }
+    public string Date { get => _date; private set => Set(ref _date, value); }
+    public string ShortDate { get => _shortDate; private set => Set(ref _shortDate, value); }
+
+    public string NetworkIcon => _network switch
+    {
+        NetworkKind.None => "offline",
+        NetworkKind.Ethernet => "ethernet",
+        NetworkKind.Wireless => "wifi",
+        _ => "globe",
+    };
+    public string NetworkText => Texts.Get($"network.{_network.ToString().ToLowerInvariant()}");
+
+    public bool HasBattery => _battery is not null;
+    public string BatteryIcon => _battery switch
+    {
+        null => "battery0",
+        { IsCharging: true } => "charging",
+        { Percent: < 15 } => "battery0",
+        { Percent: < 40 } => "battery1",
+        { Percent: < 75 } => "battery2",
+        _ => "battery3",
+    };
+    public string BatteryPercent => _battery is null ? "" : Texts.Format("format.percent", _battery.Percent);
+    public string BatteryText => _battery is null ? Texts.Get("battery.none")
+        : Texts.Format(_battery.IsCharging ? "battery.charging" : _battery.OnMains ? "battery.mains" : "battery.discharging", _battery.Percent);
+
+    public VolumeState? Volume => _volume;
+    public string VolumeIcon => _volume is null or { IsMuted: true } or { Level: 0 } ? "mute" : _volume.Level < 0.5 ? "volume-low" : "volume";
+    public string VolumeText => _volume is null ? Texts.Get("volume.none")
+        : _volume.IsMuted ? Texts.Get("volume.muted")
+        : Texts.Format("volume.level", Math.Round(_volume.Level * 100));
+
+    public double CpuValue => _cpu ?? 0;
+    public string CpuText => _cpu is { } value ? Texts.Format("format.percent", Math.Round(value)) : "–";
+    public double MemoryValue => _memory?.Percent ?? 0;
+    public string MemoryText => _memory is { } value
+        ? Texts.Format("format.used", Gigabytes(value.Total - value.Available), Gigabytes(value.Total)) : "–";
+    public double DiskValue => _disk?.Percent ?? 0;
+    public string DiskText => _disk is { } value ? Texts.Format("format.free", Gigabytes(value.Free)) : "–";
+    public string DiskName => _disk?.Name ?? "";
+
+    // Während eines Vollbildprogramms ruht die Abfrage
+    public void Pause(bool paused)
+    {
+        if (_paused == paused)
+            return;
+        _paused = paused;
+        if (paused)
+            _timer.Stop();
+        else
+        {
+            _timer.Start();
+            Tick();
+        }
+    }
+
+    public void SetVolume(double level)
+    {
+        if (AudioVolume.SetLevel(level))
+            ReadVolume();
+    }
+
+    public void ToggleMute()
+    {
+        if (_volume is not null && AudioVolume.SetMuted(!_volume.IsMuted))
+            ReadVolume();
+    }
+
+    public void Dispose()
+    {
+        _timer.Stop();
+        Texts.Changed -= UpdateAll;
+    }
+
+    private void Tick()
+    {
+        UpdateClock();
+        if (_ticks++ % 2 == 0)
+            Measure(slow: _ticks % 10 == 1);
+    }
+
+    private void UpdateClock()
+    {
+        var now = DateTime.Now;
+        Time = now.ToString(_settings.Current.Dock.ShowSeconds ? "T" : "t", Texts.Culture);
+        Date = now.ToString(Texts.Get("format.date"), Texts.Culture);
+        ShortDate = now.ToString("d", Texts.Culture);
+    }
+
+    private async void Measure(bool slow)
+    {
+        if (_busy)
+            return;
+        _busy = true;
+        try
+        {
+            Apply(await Task.Run(() => new Sample(slow ? SystemStatus.Network() : null, SystemStatus.Battery(), AudioVolume.Read(),
+                _system.CpuPercent(), SystemStatus.Memory(), slow ? ReadDisk() : _disk)));
+        }
+        catch (Exception error)
+        {
+            Log.Error("Systemstatus nicht gelesen", error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Apply(Sample sample)
+    {
+        if (sample.Network is { } network && Set(ref _network, network, nameof(NetworkIcon)))
+            Raise(nameof(NetworkText));
+        if (Set(ref _battery, sample.Battery, nameof(HasBattery)))
+            RaiseAll(nameof(BatteryIcon), nameof(BatteryPercent), nameof(BatteryText));
+        ApplyVolume(sample.Volume);
+        if (Set(ref _cpu, sample.Cpu, nameof(CpuValue)))
+            Raise(nameof(CpuText));
+        if (Set(ref _memory, sample.Memory, nameof(MemoryValue)))
+            Raise(nameof(MemoryText));
+        if (Set(ref _disk, sample.Disk, nameof(DiskValue)))
+            RaiseAll(nameof(DiskText), nameof(DiskName));
+    }
+
+    private void ReadVolume() => ApplyVolume(AudioVolume.Read());
+
+    private void ApplyVolume(VolumeState? volume)
+    {
+        if (Set(ref _volume, volume, nameof(Volume)))
+            RaiseAll(nameof(VolumeIcon), nameof(VolumeText));
+    }
+
+    private void UpdateAll()
+    {
+        UpdateClock();
+        Raise("");
+    }
+
+    private void RaiseAll(params ReadOnlySpan<string> names)
+    {
+        foreach (var name in names)
+            Raise(name);
+    }
+
+    private static DiskUsage? ReadDisk() =>
+        SystemStatus.SystemDrive() is { } drive ? new DiskUsage(drive.Name.TrimEnd('\\'), drive.TotalSize, drive.AvailableFreeSpace) : null;
+
+    private static double Gigabytes(double bytes) => bytes / (1024 * 1024 * 1024);
+}

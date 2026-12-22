@@ -1,0 +1,592 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:NovaOS.UI.Controls"
+                    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+
+  <!-- Schrift -->
+  <FontFamily x:Key="Nova.Font">Segoe UI Variable Text, Segoe UI Variable, Segoe UI</FontFamily>
+  <FontFamily x:Key="Nova.DisplayFont">Segoe UI Variable Display, Segoe UI Variable, Segoe UI</FontFamily>
+
+  <Style x:Key="Nova.Body" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style x:Key="Nova.Caption" TargetType="TextBlock" BasedOn="{StaticResource Nova.Body}">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.TextMuted}" />
+  </Style>
+  <Style x:Key="Nova.Subtitle" TargetType="TextBlock" BasedOn="{StaticResource Nova.Body}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Nova.Title" TargetType="TextBlock" BasedOn="{StaticResource Nova.Body}">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.DisplayFont}" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style x:Key="Nova.Window" TargetType="Window">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+
+  <!-- Tastaturfokus -->
+  <Style x:Key="Nova.Focus">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-2" CornerRadius="9" BorderThickness="2" BorderBrush="{DynamicResource Nova.AccentText}" SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Nova.InnerFocus">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border CornerRadius="8" BorderThickness="2" BorderBrush="{DynamicResource Nova.AccentText}" SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Schaltflächen -->
+  <Style x:Key="Nova.Button" TargetType="ButtonBase">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="Background" Value="{DynamicResource Nova.Field}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Nova.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Nova.Focus}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ButtonBase">
+          <Grid>
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" />
+            <Border x:Name="Overlay" CornerRadius="8" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource Nova.Hover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource Nova.Pressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource Nova.Button}" />
+
+  <Style x:Key="Nova.AccentButton" TargetType="Button" BasedOn="{StaticResource Nova.Button}">
+    <Setter Property="Background" Value="{DynamicResource Nova.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.OnAccent}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Nova.GhostButton" TargetType="ButtonBase" BasedOn="{StaticResource Nova.Button}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,8" />
+  </Style>
+  <Style x:Key="Nova.IconButton" TargetType="ButtonBase" BasedOn="{StaticResource Nova.GhostButton}">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <!-- Auswahl nebeneinander -->
+  <Style x:Key="Nova.Segment" TargetType="RadioButton">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.TextMuted}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Nova.Focus}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Frame" CornerRadius="7" Padding="14,7" Background="Transparent">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Accent}" />
+              <Setter Property="Foreground" Value="{DynamicResource Nova.OnAccent}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Nova.Segments" TargetType="Border">
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource Nova.Field}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Nova.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- Navigation -->
+  <Style x:Key="Nova.Navigation" TargetType="ListBoxItem">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.TextMuted}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Nova.InnerFocus}" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Frame" CornerRadius="8" Padding="12,10" Background="Transparent">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.AccentSoft}" />
+              <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Listen -->
+  <Style x:Key="Nova.List" TargetType="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+    <Setter Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="True" />
+    <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+    <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
+            <ItemsPresenter />
+          </ScrollViewer>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Nova.ListItem" TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Frame" CornerRadius="8" Padding="10,7" Background="Transparent">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.AccentSoft}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Schalter -->
+  <Style TargetType="ui:NovaSwitch">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Nova.Focus}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:NovaSwitch">
+          <Border x:Name="Track" Width="42" Height="24" CornerRadius="12" BorderThickness="1"
+                  Background="{DynamicResource Nova.Track}" BorderBrush="{DynamicResource Nova.Border}">
+            <Ellipse x:Name="Thumb" Width="16" Height="16" HorizontalAlignment="Left" Margin="3,0" Fill="{DynamicResource Nova.TextMuted}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Nova.Accent}" />
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Nova.Accent}" />
+              <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource Nova.OnAccent}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Eingabefelder -->
+  <Style x:Key="Nova.TextBox" TargetType="TextBox">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Nova.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Nova.Field}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Nova.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="Frame" CornerRadius="8" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Nova.Accent}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource Nova.TextBox}" />
+
+  <!-- Schieberegler -->
+  <Style x:Key="Nova.SliderPart" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent" Height="24">
+            <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Slider">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="IsMoveToPointEnabled" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Nova.Focus}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Track x:Name="PART_Track">
+            <Track.DecreaseRepeatButton>
+              <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource Nova.SliderPart}" Background="{DynamicResource Nova.Accent}" />
+            </Track.DecreaseRepeatButton>
+            <Track.IncreaseRepeatButton>
+              <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource Nova.SliderPart}" Background="{DynamicResource Nova.Track}" />
+            </Track.IncreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb>
+                <Thumb.Template>
+                  <ControlTemplate TargetType="Thumb">
+                    <Ellipse Width="18" Height="18" Fill="{DynamicResource Nova.Accent}" Stroke="{DynamicResource Nova.Surface}" StrokeThickness="4" />
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Balken -->
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Nova.Hover}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="2" Background="{TemplateBinding Background}" />
+            <Border x:Name="PART_Indicator" CornerRadius="2" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Bildlaufleisten -->
+  <Style x:Key="Nova.ScrollPart" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="MinWidth" Value="10" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Border Background="Transparent">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource Nova.ScrollPart}" />
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource Nova.ScrollPart}" />
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb MinHeight="28">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Background="Transparent">
+                        <Border x:Name="Bar" Width="4" CornerRadius="2" Background="{DynamicResource Nova.TextMuted}" Opacity="0.5" />
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="Bar" Property="Width" Value="6" />
+                          <Setter TargetName="Bar" Property="Opacity" Value="0.9" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollViewer">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="{TemplateBinding Background}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}"
+                                    CanContentScroll="{TemplateBinding CanContentScroll}" CanHorizontallyScroll="False" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Minimum="0"
+                       Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                       Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Hinweise und Kontextmenüs -->
+  <Style TargetType="ToolTip">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Border CornerRadius="7" Padding="10,6" Background="{DynamicResource Nova.Surface}"
+                  BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1">
+            <ContentPresenter />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ContextMenu">
+    <Setter Property="FontFamily" Value="{StaticResource Nova.Font}" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Margin="0,0,14,14" MinWidth="210" CornerRadius="10" Padding="5" Background="{DynamicResource Nova.Surface}"
+                  BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1">
+            <Border.Effect>
+              <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Opacity="0.35" />
+            </Border.Effect>
+            <ScrollViewer MaxHeight="640">
+              <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+            </ScrollViewer>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Frame" CornerRadius="7" Padding="10,7" Background="Transparent">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="26" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <ContentPresenter ContentSource="Icon" HorizontalAlignment="Left" VerticalAlignment="Center" />
+              <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" MaxWidth="320" RecognizesAccessKey="False" />
+              <TextBlock Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center" Text="{TemplateBinding InputGestureText}"
+                         FontSize="12" Foreground="{DynamicResource Nova.TextMuted}" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Frame" Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Margin="8,5" Background="{DynamicResource Nova.Border}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Karten -->
+  <Style x:Key="Nova.CardFrame" TargetType="Border">
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="18,16" />
+    <Setter Property="Background" Value="{DynamicResource Nova.Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Nova.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style TargetType="ui:SettingRow">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:SettingRow">
+          <Border Style="{StaticResource Nova.CardFrame}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <ui:NovaIcon x:Name="Symbol" Kind="{TemplateBinding Icon}" Size="20" Margin="0,0,16,0" Foreground="{DynamicResource Nova.AccentText}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,20,0">
+                <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{TemplateBinding Title}" />
+                <TextBlock x:Name="Details" Style="{StaticResource Nova.Caption}" Text="{TemplateBinding Description}"
+                           TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0" LineHeight="17" />
+              </StackPanel>
+              <ContentPresenter Grid.Column="2" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Icon" Value="{x:Null}">
+              <Setter TargetName="Symbol" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="Description" Value="{x:Null}">
+              <Setter TargetName="Details" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Programmfenster -->
+  <Style x:Key="Nova.CaptionButton" TargetType="Button" BasedOn="{StaticResource Nova.IconButton}">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+  </Style>
+  <Style TargetType="ui:NovaWindow" BasedOn="{StaticResource Nova.Window}">
+    <Setter Property="Background" Value="{DynamicResource Nova.Background}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:NovaWindow">
+          <Grid Background="{TemplateBinding Background}">
+            <Border x:Name="Frame" BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1" IsHitTestVisible="False" />
+            <Grid x:Name="Body">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition />
+              </Grid.RowDefinitions>
+              <DockPanel LastChildFill="True" Margin="16,0,4,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button x:Name="Minimize" Style="{StaticResource Nova.CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}"
+                          AutomationProperties.Name="{ui:T window.minimize}">
+                    <ui:NovaIcon Kind="minimize" Size="15" />
+                  </Button>
+                  <Button x:Name="Maximize" Style="{StaticResource Nova.CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}"
+                          AutomationProperties.Name="{ui:T window.maximize}">
+                    <ui:NovaIcon x:Name="MaximizeIcon" Kind="maximize" Size="15" />
+                  </Button>
+                  <Button Style="{StaticResource Nova.CaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}"
+                          AutomationProperties.Name="{ui:T window.close}">
+                    <ui:NovaIcon Kind="close" Size="15" />
+                  </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <ui:NovaLogo Size="18" Margin="0,0,10,0" />
+                  <TextBlock Style="{StaticResource Nova.Caption}" Text="{TemplateBinding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DockPanel>
+              <ContentPresenter Grid.Row="1" />
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="WindowState" Value="Maximized">
+              <Setter TargetName="Body" Property="Margin" Value="7" />
+              <Setter TargetName="Frame" Property="BorderThickness" Value="0" />
+              <Setter TargetName="MaximizeIcon" Property="Kind" Value="restore" />
+            </Trigger>
+            <Trigger Property="ResizeMode" Value="NoResize">
+              <Setter TargetName="Minimize" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="Maximize" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>
