@@ -32,7 +32,7 @@ Für Skripte: `NovaOS-Setup.exe --install --quiet`, dazu bei Bedarf `--profile=f
 
 ## Bedienen
 
-Ausführlich im [Handbuch](https://github.com/4inzOoalGown/NovaOS/blob/feature/windows-desktop/docs/HANDBUCH.md).
+Ausführlich im [Handbuch](https://github.com/4inzOoalGown/NovaOS/blob/main/docs/HANDBUCH.md).
 
 | Aktion | Weg |
 | --- | --- |
