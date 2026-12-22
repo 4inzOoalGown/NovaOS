@@ -1,5 +1,19 @@
 # Änderungen
 
+## 0.3.0 (2026-12-22)
+
+Dateisystem und Dateibefehle.
+
+- Treiber für IDE-Festplatten (ATA, LBA28 und LBA48)
+- Dateisystem NovaFS: Dateien und Ordner bleiben nach einem Neustart erhalten und überstehen einen Stromausfall
+- Neue Befehle `ls`, `cd`, `mkdir`, `touch`, `cat`, `rm` und `nano`
+- Texteditor mit Ausschneiden, Einfügen und Suchen
+- Autovervollständigung für Dateinamen, auch mit Leerzeichen und Umlauten
+- Die Eingabezeile zeigt den aktuellen Ordner, `info` zeigt Festplatte und freien Platz
+- `make` behält die Dateien in einem vorhandenen Abbild
+- `help` ist zweispaltig
+- Behoben: Strg mit Buchstaben wirkte bei aktiver Feststelltaste nicht
+
 ## 0.2.0 (2026-12-22)
 
 Speicherverwaltung.

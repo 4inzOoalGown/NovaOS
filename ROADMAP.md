@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.2.0
+Stand: Version 0.3.0
 
 - ✅ fertig und automatisch in QEMU getestet
 - 🟡 teilweise vorhanden
@@ -31,8 +31,8 @@ Stand: Version 0.2.0
 | cpu | ✅ | |
 | memory | ✅ | echte Auslastung, Speicherkarte und Speichertest |
 | Historie, Autovervollständigung, Farben | ✅ | Historie geht beim Neustart verloren |
-| ls, cd, mkdir, touch, cat, rm | ⬜ | brauchen NovaFS |
-| nano | ⬜ | braucht NovaFS |
+| ls, cd, mkdir, touch, cat, rm | ✅ | |
+| nano | ✅ | eigener kleiner Editor, kein Rückgängig |
 
 ## Phase 3: Systemfunktionen
 
@@ -41,9 +41,9 @@ Stand: Version 0.2.0
 | Physische Speicherverwaltung | ✅ | bis 4 GiB |
 | Virtuelle Speicherverwaltung, Paging | 🟡 | Kernelbereich fertig; eigene Adressräume pro Prozess mit 0.4 |
 | Heap mit malloc und free | ✅ | bis 256 MiB; noch ohne Sperren für Multitasking |
-| Festplattentreiber (ATA) | ⬜ | 0.3 |
-| NovaFS, persistente Daten | ⬜ | 0.3 |
-| Dateibefehle und Editor | ⬜ | 0.3 |
+| Festplattentreiber | 🟡 | IDE mit bis zu 4 Laufwerken; SATA (AHCI) und DMA fehlen |
+| NovaFS, persistente Daten | ✅ | übersteht Stromausfall; Dateien werden am Stück gelesen und geschrieben |
+| Dateibefehle und Editor | ✅ | |
 | Multitasking, Prozesse, Scheduler | ⬜ | 0.4 |
 | Benutzermodus, System Calls | ⬜ | 0.4 |
 | Maustreiber | ⬜ | 0.5 |

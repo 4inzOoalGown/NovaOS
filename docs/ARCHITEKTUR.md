@@ -21,9 +21,11 @@ Diese Seite erklärt, wie NovaOS startet und wie die Teile zusammenspielen. Im Q
 | 0 | Stufe 1 |
 | 1 bis 16 | Stufe 2 |
 | ab 17 | Kernel |
-| ab 2048 | frei, vorgesehen für NovaFS |
+| ab 2048 | Dateisystem, siehe [NOVAFS.md](NOVAFS.md) |
 
 Die Lage von Stufe 2 und Kernel ist nur im `Makefile` festgelegt und gilt für Bootloader und `tools/mkimage.c`.
+
+Gibt es das Abbild schon, ersetzt `mkimage` nur Bootloader und Kernel und übernimmt das Dateisystem. Ist es beschädigt oder hat das Abbild eine andere Größe, bricht `mkimage` ab, statt Dateien zu verwerfen. Ein neues Dateisystem enthält die Dateien aus `rootfs/`.
 
 ### Kernel-Header
 
@@ -95,9 +97,15 @@ Alles, was `kprintf` ausgibt, geht zusätzlich an COM1. `klog` schreibt nur dort
 
 Der Interrupt übersetzt Scancodes und legt Ereignisse in eine Warteschlange, das Terminal holt sie mit `keyboard_wait` ab. Eine neue Belegung ist ein weiterer Eintrag in `kernel/drivers/keymaps.h`.
 
+## Festplatten
+
+`kernel/drivers/ata.c` sucht an den beiden klassischen IDE-Kanälen nach bis zu vier Festplatten. Übertragen wird mit PIO: Der Prozessor kopiert jedes Wort selbst und wartet auf das Laufwerk. Das ist einfach, aber langsam; während eines Zugriffs läuft nichts anderes. Antwortet ein Laufwerk fünf Sekunden nicht, meldet der Treiber einen Fehler.
+
+`kernel/fs/storage.c` bindet die erste Festplatte mit gültigem NovaFS ein. Pfade wandelt `path_resolve` in absolute Pfade um, `novafs_*` kennt keinen aktuellen Ordner. Welche Festplatten beschrieben werden und wie das Dateisystem aufgebaut ist, steht in [NOVAFS.md](NOVAFS.md).
+
 ## Neuer Terminalbefehl
 
-In `kernel/terminal/commands.c` eine Funktion `run_name(int argc, char **argv)` schreiben und in die Tabelle `commands` eintragen. Hilfe und Autovervollständigung übernehmen ihn automatisch.
+In `kernel/terminal/commands.c` eine Funktion `run_name(int argc, char **argv)` schreiben und in die Tabelle `commands` eintragen. Dateibefehle stehen in `commands_files.c`; damit Tab bei ihnen Dateinamen vorschlägt, gehören sie auch in die Liste `file_commands` in `terminal.c`. Hilfe und Autovervollständigung übernehmen ihn automatisch.
 
 ## Fehlersuche
 
@@ -116,4 +124,5 @@ gdb build/kernel.elf -ex "target remote :1234" -ex "break kernel_main" -ex conti
 ## Tests
 
 - `tests/test_libc.c` prüft die Standardbibliothek direkt auf dem Entwicklungsrechner, den Heap mit zufälliger Last.
-- `tests/test_boot.py` startet das Abbild in QEMU, drückt Tasten und vergleicht den Inhalt des VGA-Speichers. QEMU läuft dabei mit `-snapshot`, das Abbild bleibt unverändert.
+- `tests/test_novafs.c` prüft das Dateisystem, auch mit Stromausfällen, siehe [NOVAFS.md](NOVAFS.md).
+- `tests/test_boot.py` startet das Abbild in QEMU, drückt Tasten und vergleicht den Inhalt des VGA-Speichers. QEMU läuft dabei mit `-snapshot` oder mit einer Kopie, das Abbild bleibt unverändert.
