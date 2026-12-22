@@ -146,10 +146,13 @@ static void push(uint32_t code)
     uint32_t next = (queue_head + 1) % QUEUE_SIZE;
     if (next == queue_tail)
         return;
+    bool control = (control_left || control_right) && !alt_right;
+    if (control && code >= 'A' && code <= 'Z')
+        code += 'a' - 'A';
     queue[queue_head] = (struct key_event) {
         .code = code,
         .shift = shift_left || shift_right,
-        .control = (control_left || control_right) && !alt_right,
+        .control = control,
         .alt = alt_left,
     };
     queue_head = next;

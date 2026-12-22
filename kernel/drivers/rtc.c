@@ -31,14 +31,6 @@ static uint8_t from_bcd(uint8_t value)
     return (uint8_t)((value >> 4) * 10 + (value & 0x0F));
 }
 
-static uint8_t weekday(int year, int month, int day)
-{
-    static const uint8_t offsets[] = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 };
-    if (month < 3)
-        year--;
-    return (uint8_t)((year + year / 4 - year / 100 + year / 400 + offsets[month - 1] + day) % 7);
-}
-
 void rtc_read(struct date_time *now)
 {
     uint8_t century_register = acpi_century_register();
@@ -63,8 +55,18 @@ void rtc_read(struct date_time *now)
     now->second = raw[0];
     now->minute = raw[1];
     now->hour = raw[2];
-    now->day = raw[3];
+    now->day = raw[3] ? raw[3] : 1;
     now->month = raw[4] >= 1 && raw[4] <= 12 ? raw[4] : 1;
     now->year = (uint16_t)((raw[6] >= 19 && raw[6] <= 99 ? raw[6] : 20) * 100 + raw[5]);
-    now->weekday = weekday(now->year, now->month, now->day);
+
+    struct date_time calculated;
+    date_from_seconds(date_to_seconds(now), &calculated);
+    now->weekday = calculated.weekday;
+}
+
+uint64_t rtc_seconds(void)
+{
+    struct date_time now;
+    rtc_read(&now);
+    return date_to_seconds(&now);
 }

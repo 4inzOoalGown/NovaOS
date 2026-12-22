@@ -50,6 +50,7 @@ endif
 
 C_SOURCES := $(sort $(shell find kernel libc -name '*.c'))
 ASM_SOURCES := $(sort $(shell find kernel -name '*.asm'))
+ROOTFS := $(sort $(wildcard rootfs/*))
 OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(ASM_SOURCES:%.asm=$(BUILD)/%.asm.o)
 VERSION_HEADER := $(BUILD)/include/nova/version.h
 
@@ -62,8 +63,8 @@ endif
 
 all: $(IMAGE)
 
-$(IMAGE): $(BUILD)/mkimage $(BUILD)/stage1.bin $(BUILD)/stage2.bin $(BUILD)/kernel.bin
-	$(Q)$(BUILD)/mkimage $@ $(IMAGE_MIB) $(filter %.bin,$^)
+$(IMAGE): $(BUILD)/mkimage $(BUILD)/stage1.bin $(BUILD)/stage2.bin $(BUILD)/kernel.bin $(ROOTFS)
+	$(Q)$(BUILD)/mkimage $@ $(IMAGE_MIB) $(filter %.bin,$^) $(ROOTFS)
 
 $(BUILD)/%.bin: boot/%.asm boot/disk.inc Makefile
 	@mkdir -p $(@D)
@@ -87,9 +88,10 @@ $(BUILD)/%.asm.o: %.asm
 	@echo "  NASM    $<"
 	$(Q)$(NASM) -f elf32 -g $< -o $@
 
-$(BUILD)/mkimage: tools/mkimage.c Makefile
+$(BUILD)/mkimage: tools/mkimage.c kernel/fs/novafs.c kernel/include/nova/novafs.h Makefile
 	@mkdir -p $(@D)
-	$(Q)$(HOSTCC) -O2 -Wall -Wextra -DSTAGE2_SECTORS=$(STAGE2_SECTORS) -DKERNEL_LBA=$(KERNEL_LBA) $< -o $@
+	$(Q)$(HOSTCC) -O2 -Wall -Wextra -DSTAGE2_SECTORS=$(STAGE2_SECTORS) -DKERNEL_LBA=$(KERNEL_LBA) \
+		-Ikernel/include tools/mkimage.c kernel/fs/novafs.c -o $@
 
 # Wird nur neu geschrieben, wenn sich die Version ändert
 $(VERSION_HEADER): FORCE
@@ -113,6 +115,8 @@ test-unit:
 		-isystem $(shell $(HOSTCC) -print-file-name=include) -Ilibc/include \
 		tests/test_libc.c -o $(BUILD)/test_libc
 	$(Q)$(BUILD)/test_libc
+	$(Q)$(HOSTCC) -std=gnu11 -O2 -g -Wall -Wextra -Ikernel/include tests/test_novafs.c -o $(BUILD)/test_novafs
+	$(Q)$(BUILD)/test_novafs
 
 test-boot: $(IMAGE)
 	$(Q)$(PYTHON) tests/test_boot.py $(IMAGE)
@@ -124,8 +128,8 @@ help:
 	@echo "make            Bootfähiges Abbild bauen ($(IMAGE))"
 	@echo "make run        NovaOS in QEMU starten"
 	@echo "make debug      In QEMU starten und auf GDB warten"
-	@echo "make test       Tests für libc und Startvorgang"
+	@echo "make test       Tests für libc, NovaFS und das ganze System"
 	@echo "make V=1        Alle Compileraufrufe anzeigen"
-	@echo "make clean      Build-Verzeichnis löschen"
+	@echo "make clean      Build-Verzeichnis löschen, auch deine Dateien im Abbild"
 
 -include $(C_SOURCES:%.c=$(BUILD)/%.d)

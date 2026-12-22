@@ -10,8 +10,8 @@
 
 #define TAGLINE_ROW   16
 #define STEPS_ROW     18
-#define STEPS_PER_COLUMN 4
-#define HINT_ROW      23
+#define STEPS_PER_COLUMN 5
+#define HINT_ROW      24
 #define DISPLAY_MS    3000
 
 static int step_count;

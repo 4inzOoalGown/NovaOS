@@ -31,11 +31,13 @@
 #define isprint nova_isprint
 #define toupper nova_toupper
 #define tolower nova_tolower
+#define qsort nova_qsort
 #define __udivmoddi4 nova_udivmoddi4
 #define __udivdi3 nova_udivdi3
 #define __umoddi3 nova_umoddi3
 
 #include "../libc/src/ctype.c"
+#include "../libc/src/date.c"
 #include "../libc/src/div64.c"
 #include "../libc/src/malloc.c"
 #include "../libc/src/stdio.c"
@@ -289,6 +291,55 @@ static void test_malloc(void)
     (void)third;
 }
 
+static int compare_ints(const void *a, const void *b)
+{
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+
+static void test_sort(void)
+{
+    int values[200];
+    for (int count = 0; count <= 200; count += count < 10 ? 1 : 38) {
+        long sum = 0, sorted_sum = 0;
+        bool sorted = true;
+        for (int i = 0; i < count; i++)
+            sum += values[i] = (i * 7919 + 13) % 101 - 50;
+        qsort(values, (size_t)count, sizeof(int), compare_ints);
+        for (int i = 0; i < count; i++) {
+            sorted_sum += values[i];
+            sorted = sorted && (i == 0 || values[i - 1] <= values[i]);
+        }
+        CHECK(sorted && sum == sorted_sum);
+    }
+}
+
+static void test_date(void)
+{
+    static const struct { struct date_time date; uint64_t seconds; } cases[] = {
+        { { 1970, 1, 1, 0, 0, 0, 4 }, 0 },
+        { { 2000, 2, 29, 12, 0, 0, 2 }, 951825600 },
+        { { 2024, 12, 31, 23, 59, 59, 2 }, 1735689599 },
+        { { 2026, 12, 22, 14, 3, 27, 2 }, 1797948207 },
+        { { 2100, 3, 1, 0, 0, 0, 1 }, 4107542400 },
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        struct date_time date;
+        CHECK(date_to_seconds(&cases[i].date) == cases[i].seconds);
+        date_from_seconds(cases[i].seconds, &date);
+        CHECK(memcmp(&date, &cases[i].date, sizeof(date)) == 0);
+    }
+    /* Jeder Tag von 1970 bis 2199 */
+    bool same = true;
+    for (uint64_t day = 0; day < 84000; day++) {
+        struct date_time date;
+        date_from_seconds(day * 86400 + 4711, &date);
+        same = same && date_to_seconds(&date) == day * 86400 + 4711
+            && date.month >= 1 && date.month <= 12 && date.day >= 1 && date.day <= 31;
+    }
+    CHECK(same);
+}
+
 int main(void)
 {
     test_string();
@@ -296,6 +347,8 @@ int main(void)
     test_numbers();
     test_utf8();
     test_malloc();
+    test_sort();
+    test_date();
     printf("%d von %d libc-Prüfungen bestanden\n", checks - failures, checks);
     return failures != 0;
 }

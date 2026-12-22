@@ -1,5 +1,6 @@
 /* Kernelstart */
 #include <nova/acpi.h>
+#include <nova/ata.h>
 #include <nova/bootinfo.h>
 #include <nova/bootscreen.h>
 #include <nova/console.h>
@@ -12,6 +13,7 @@
 #include <nova/panic.h>
 #include <nova/rtc.h>
 #include <nova/serial.h>
+#include <nova/storage.h>
 #include <nova/system.h>
 #include <nova/terminal.h>
 #include <nova/timer.h>
@@ -83,6 +85,12 @@ void kernel_main(uint32_t magic, uint32_t boot_address)
     bootscreen_step("PS/2-Tastatur", keyboard_init() ? STEP_OK : STEP_MISSING);
     bootscreen_step("ACPI", acpi_init() ? STEP_OK : STEP_MISSING);
     bootscreen_step("Echtzeituhr", clock_plausible() ? STEP_OK : STEP_FAILED);
+
+    ata_init();
+    bootscreen_step("Festplatte", ata_disk_count() ? STEP_OK : STEP_MISSING);
+    enum novafs_result storage = storage_init();
+    bootscreen_step("NovaFS", storage == NOVAFS_OK ? STEP_OK
+                              : storage == NOVAFS_NOT_MOUNTED ? STEP_MISSING : STEP_FAILED);
 
     bootscreen_finish();
     console_clear();

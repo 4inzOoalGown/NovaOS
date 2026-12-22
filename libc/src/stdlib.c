@@ -1,4 +1,4 @@
-/* Umwandlungen */
+/* Umwandlungen und Sortieren */
 #include <ctype.h>
 #include <stdlib.h>
 
@@ -28,4 +28,35 @@ bool parse_u32(const char *text, uint32_t *value)
     }
     *value = result;
     return true;
+}
+
+static void swap(char *a, char *b, size_t size)
+{
+    while (size--) {
+        char saved = *a;
+        *a++ = *b;
+        *b++ = saved;
+    }
+}
+
+static void sift_down(char *base, size_t root, size_t count, size_t size,
+                      int (*compare)(const void *, const void *))
+{
+    for (size_t child; (child = 2 * root + 1) < count; root = child) {
+        if (child + 1 < count && compare(base + child * size, base + (child + 1) * size) < 0)
+            child++;
+        if (compare(base + root * size, base + child * size) >= 0)
+            return;
+        swap(base + root * size, base + child * size, size);
+    }
+}
+
+void qsort(void *base, size_t count, size_t size, int (*compare)(const void *, const void *))
+{
+    for (size_t root = count / 2; root-- > 0;)
+        sift_down(base, root, count, size, compare);
+    for (size_t end = count; end-- > 1;) {
+        swap(base, (char *)base + end * size, size);
+        sift_down(base, 0, end, size, compare);
+    }
 }
