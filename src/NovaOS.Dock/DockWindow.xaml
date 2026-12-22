@@ -106,6 +106,18 @@
       </StackPanel>
 
       <StackPanel x:Name="StatusArea" DataContext="{Binding Status}">
+        <Button x:Name="BellButton" Style="{StaticResource StatusButton}" Click="OnBell" DataContext="{Binding DataContext.Notifications, ElementName=Self}"
+                ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}"
+                Visibility="{Binding IsEnabled, Converter={x:Static ui:VisibleConverter.Instance}}">
+          <Grid>
+            <ui:NovaIcon Kind="bell" />
+            <Border MinWidth="15" Height="15" CornerRadius="7.5" Padding="3,0" Margin="0,-6,-8,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Background="{DynamicResource Nova.Accent}" Visibility="{Binding HasUnread, Converter={x:Static ui:VisibleConverter.Instance}}">
+              <TextBlock FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Nova.OnAccent}" Text="{Binding UnreadText}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+        </Button>
         <Button x:Name="QuickButton" Style="{StaticResource DockButton}" Click="OnQuick" MouseWheel="OnVolumeWheel"
                 AutomationProperties.Name="{ui:T quick.title}">
           <Button.ToolTip>

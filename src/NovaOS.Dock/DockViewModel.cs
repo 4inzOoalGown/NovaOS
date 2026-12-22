@@ -25,6 +25,7 @@ public sealed class DockViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<DockItem> Items { get; } = [];
     public StatusService Status => _shell.Status;
+    public NotificationService Notifications => _shell.Notifications;
     public bool IsDragging { get; set; }
 
     // null = Fenster aller Bildschirme

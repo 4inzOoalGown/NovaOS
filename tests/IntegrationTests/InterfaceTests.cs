@@ -11,10 +11,12 @@ using System.Windows.Threading;
 using NovaOS.Core;
 using NovaOS.Core.Apps;
 using NovaOS.Core.Layout;
+using NovaOS.Core.Notifications;
 using NovaOS.Core.Settings;
 using NovaOS.Core.Windowing;
 using NovaOS.Desktop;
 using NovaOS.Dock;
+using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.Overview;
 using NovaOS.Settings;
@@ -151,6 +153,100 @@ public sealed partial class InterfaceTests
             });
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    // Testdaten, keine echten Benachrichtigungen
+    private sealed class SampleNotifications : INotificationSource
+    {
+        public List<AppNotification> Items { get; } =
+        [
+            new(1, "Testprogramm A", "test.a", "Testdaten: erste Meldung", "Dieser Text stammt aus dem automatischen Test.", DateTimeOffset.Now.AddMinutes(-3)),
+            new(2, "Testprogramm B", "test.b", "Testdaten: zweite Meldung", "", DateTimeOffset.Now.AddHours(-2)),
+            new(3, "Testprogramm A", "test.a", "Testdaten: dritte Meldung", "Zeile eins\nZeile zwei", DateTimeOffset.Now),
+        ];
+
+        public NotificationAccess Access { get; private set; } = NotificationAccess.Unknown;
+
+        public Task<NotificationAccess> RequestAsync() => Task.FromResult(Access = NotificationAccess.Allowed);
+
+        public Task<IReadOnlyList<AppNotification>?> ReadAsync() => Task.FromResult<IReadOnlyList<AppNotification>?>(Items.ToList());
+
+        public bool Remove(uint id) => Items.RemoveAll(item => item.Id == id) > 0;
+
+        public bool Clear()
+        {
+            Items.Clear();
+            return true;
+        }
+    }
+
+    [Fact]
+    public async Task Notifications_appear_only_after_consent()
+    {
+        var folder = Directory.CreateTempSubdirectory("nova-test").FullName;
+        try
+        {
+            await WpfHost.Run(async () =>
+            {
+                var source = new SampleNotifications();
+                using var shell = new NovaShell(new NovaPaths(folder), safeMode: true, Dispatcher.CurrentDispatcher, source);
+                var service = shell.Notifications;
+                Assert.Equal(NotificationState.Off, service.State);
+                Assert.False(service.IsEnabled);
+
+                shell.Settings.Current.Notifications.Enabled = true;
+                Assert.True(await WpfHost.Until(() => service.State == NotificationState.Ready && service.Unread == 3));
+                Assert.Equal("3", service.UnreadText);
+
+                var monitor = Monitors.All()[0];
+                var flyout = new NotificationFlyout(shell);
+                flyout.ShowAt(new PixelRect(0, monitor.Bounds.Bottom - 60, monitor.Bounds.Right, monitor.Bounds.Bottom), monitor, DockEdge.Bottom, 900);
+                await Rendered();
+                var texts = flyout.FindVisualChildren<TextBlock>().Select(text => text.Text).ToList();
+                Assert.Contains("Testprogramm A", texts);
+                Assert.Contains("Testdaten: zweite Meldung", texts);
+                Assert.Equal(0, service.Unread);
+                Save("Benachrichtigungen", flyout);
+
+                shell.Settings.Current.Notifications.ShowContent = false;
+                await Rendered();
+                texts = flyout.FindVisualChildren<TextBlock>().Select(text => text.Text).ToList();
+                Assert.DoesNotContain(texts, text => text.Contains("Testdaten") || text.Contains("automatischen Test"));
+                Assert.Contains("Testprogramm B", texts);
+
+                service.Center.Remove(2);
+                await Rendered();
+                Assert.DoesNotContain("Testprogramm B", flyout.FindVisualChildren<TextBlock>().Select(text => text.Text));
+                Assert.Equal(2, source.Items.Count);
+                flyout.CloseOnce();
+
+                shell.Settings.Current.Notifications.Enabled = false;
+                Assert.Equal(NotificationState.Off, service.State);
+                Assert.Empty(service.Center.Items);
+            });
+        }
+        finally
+        {
+            WpfHost.Run(() =>
+            {
+                foreach (var window in Application.Current.Windows.Cast<Window>().ToArray())
+                    window.Close();
+            });
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Windows_notifications_report_their_real_state()
+    {
+        var source = new WindowsNotifications();
+        var center = new NotificationCenter(source);
+        await center.EnableAsync(ask: false);
+        Assert.NotEqual(NotificationState.Off, center.State);
+        if (WpfHost.IsWine)
+            Assert.Equal(NotificationState.Unavailable, center.State);
+        if (center.State != NotificationState.Ready)
+            Assert.Empty(center.Items);
     }
 
     private static async Task Rendered() => await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

@@ -6,6 +6,7 @@ using NovaOS.Core.Apps;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
+using NovaOS.Core.Notifications;
 using NovaOS.Core.Settings;
 using NovaOS.Core.Windowing;
 using NovaOS.Dock;
@@ -36,7 +37,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     private SettingsWindow? _settingsWindow;
     private bool _started, _exiting, _refusalShown;
 
-    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher)
+    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null)
     {
         _dispatcher = dispatcher;
         IsSafeMode = safeMode;
@@ -51,6 +52,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         Windows = new WindowService(Settings, dispatcher);
         Windows.Refused += OnRefused;
         Status = new StatusService(Settings, dispatcher);
+        Notifications = new NotificationService(Settings, notifications ?? new WindowsNotifications(), dispatcher);
         _overview = new OverviewService(this, dispatcher);
         _messages = new SystemMessages();
         _messages.HotKeyPressed += OnHotKey;
@@ -63,6 +65,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     public AppService Apps { get; }
     public WindowService Windows { get; }
     public StatusService Status { get; }
+    public NotificationService Notifications { get; }
     public bool IsSafeMode { get; }
     public bool HotKeyFailed { get; private set; }
     public bool OverviewKeyFailed { get; private set; }
@@ -175,6 +178,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         _files?.Dispose();
         _messages.Dispose();
         Status.Dispose();
+        Notifications.Dispose();
         Windows.Dispose();
         Apps.Dispose();
         Settings.Dispose();
@@ -193,7 +197,12 @@ public sealed class NovaShell : INovaShell, IDisposable
         {
             var window = new DockWindow(this, monitor);
             window.Placed += PlaceDesktops;
-            window.FullscreenChanged += () => Status.Pause(_docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered));
+            window.FullscreenChanged += () =>
+            {
+                var covered = _docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered);
+                Status.Pause(covered);
+                Notifications.Pause(covered);
+            };
             return window;
         });
 

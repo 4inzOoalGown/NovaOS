@@ -10,6 +10,7 @@ public interface INovaShell
     AppService Apps { get; }
     WindowService Windows { get; }
     StatusService Status { get; }
+    NotificationService Notifications { get; }
     bool IsSafeMode { get; }
     bool HotKeyFailed { get; }
     bool OverviewKeyFailed { get; }

@@ -477,6 +477,8 @@ public partial class DockWindow
     }
 
     // Status
+    private void OnBell(object sender, RoutedEventArgs e) => ToggleFlyout<NotificationFlyout>(BellButton, () => new NotificationFlyout(_shell));
+
     private void OnQuick(object sender, RoutedEventArgs e) => ToggleFlyout<QuickFlyout>(QuickButton, () => new QuickFlyout(_shell));
 
     private void OnClock(object sender, RoutedEventArgs e) => ToggleFlyout<CalendarFlyout>(ClockButton, () => new CalendarFlyout(_shell));

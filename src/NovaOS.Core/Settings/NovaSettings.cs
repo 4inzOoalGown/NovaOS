@@ -26,9 +26,10 @@ public sealed class NovaSettings
     public DockSettings Dock { get; set; } = new();
     public LauncherSettings Launcher { get; set; } = new();
     public WindowSettings Windows { get; set; } = new();
+    public NotificationSettings Notifications { get; set; } = new();
 
     [JsonIgnore]
-    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows];
+    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications];
 
     // Ungültige Werte korrigieren
     public void Normalize()
@@ -39,6 +40,7 @@ public sealed class NovaSettings
         Dock ??= new();
         Launcher ??= new();
         Windows ??= new();
+        Notifications ??= new();
 
         Appearance.Transparency = Math.Clamp(Appearance.Transparency, 0, 100);
         if (!NovaColor.TryParse(Appearance.Accent, out _))
@@ -172,4 +174,13 @@ public sealed class WindowSettings : ObservableObject
     public bool DesktopButton { get => _desktopButton; set => Set(ref _desktopButton, value); }
     public OverviewKey OverviewKey { get => _overviewKey; set => Set(ref _overviewKey, value); }
     public int Gap { get => _gap; set => Set(ref _gap, value); }
+}
+
+public sealed class NotificationSettings : ObservableObject
+{
+    private bool _enabled;
+    private bool _showContent = true;
+
+    public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
+    public bool ShowContent { get => _showContent; set => Set(ref _showContent, value); }
 }

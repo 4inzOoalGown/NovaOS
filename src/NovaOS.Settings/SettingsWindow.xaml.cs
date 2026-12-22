@@ -50,6 +50,7 @@ public partial class SettingsWindow
             "dock" => new DockPage(),
             "windows" => new WindowsPage(),
             "launcher" => new LauncherPage(),
+            "notifications" => new NotificationsPage(),
             "system" => new SystemPage(),
             "backup" => new BackupPage(),
             _ => new AboutPage(),
