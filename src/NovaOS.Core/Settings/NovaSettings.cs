@@ -59,6 +59,8 @@ public sealed class NovaSettings
             Desktop.Wallpaper = DesktopSettings.WallpaperAuto;
         Desktop.IconCells ??= [];
         Desktop.Wallpapers ??= [];
+        Desktop.WidgetPlaces ??= [];
+        Desktop.Notes = (Desktop.Notes ?? "") is { Length: > DesktopSettings.MaxNotes } notes ? notes[..DesktopSettings.MaxNotes] : Desktop.Notes ?? "";
         Windows.Gap = Math.Clamp(Windows.Gap, 0, WindowSettings.MaxGap);
     }
 }
@@ -86,6 +88,13 @@ public sealed class DesktopSettings : ObservableObject
     public const string WallpaperNight = "nova-night";
     public const string WallpaperDay = "nova-day";
     public const string WallpaperPlain = "plain";
+    public const int MaxNotes = 4000;
+
+    // Mitgelieferte Hintergründe, alles andere ist der Pfad eines eigenen Bilds
+    public static readonly IReadOnlyList<string> BuiltInWallpapers =
+        [WallpaperAuto, WallpaperNight, WallpaperDay, "aurora", "dusk", "graphite", WallpaperPlain];
+
+    public static bool IsBuiltIn(string wallpaper) => BuiltInWallpapers.Contains(wallpaper, StringComparer.OrdinalIgnoreCase);
 
     private bool _enabled = true;
     private string _wallpaper = WallpaperAuto;
@@ -94,7 +103,10 @@ public sealed class DesktopSettings : ObservableObject
     private IconSize _iconSize = IconSize.Medium;
     private bool _showClock = true;
     private bool _showStatus = true;
+    private bool _showCalendar, _showNetwork, _showNotes;
+    private string _notes = "";
     private Dictionary<string, string> _wallpapers = [];
+    private Dictionary<string, WidgetPlace> _widgetPlaces = [];
 
     public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
     public string Wallpaper { get => _wallpaper; set => Set(ref _wallpaper, value); }
@@ -103,7 +115,25 @@ public sealed class DesktopSettings : ObservableObject
     public IconSize IconSize { get => _iconSize; set => Set(ref _iconSize, value); }
     public bool ShowClock { get => _showClock; set => Set(ref _showClock, value); }
     public bool ShowStatus { get => _showStatus; set => Set(ref _showStatus, value); }
+    public bool ShowCalendar { get => _showCalendar; set => Set(ref _showCalendar, value); }
+    public bool ShowNetwork { get => _showNetwork; set => Set(ref _showNetwork, value); }
+    public bool ShowNotes { get => _showNotes; set => Set(ref _showNotes, value); }
+    public string Notes { get => _notes; set => Set(ref _notes, value); }
     public Dictionary<string, GridCell> IconCells { get; set; } = [];
+
+    // Vom Benutzer verschobene Widgets
+    public Dictionary<string, WidgetPlace> WidgetPlaces { get => _widgetPlaces; set => Set(ref _widgetPlaces, value); }
+
+    // null = zurück an den vorgegebenen Platz
+    public void SetWidgetPlace(string widget, WidgetPlace? place)
+    {
+        var all = new Dictionary<string, WidgetPlace>(WidgetPlaces);
+        if (place is { } value)
+            all[widget] = value;
+        else
+            all.Remove(widget);
+        WidgetPlaces = all;
+    }
 
     // Abweichender Hintergrund je Bildschirm
     public Dictionary<string, string> Wallpapers { get => _wallpapers; set => Set(ref _wallpapers, value); }

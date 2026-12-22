@@ -7,18 +7,35 @@
       <ui:NovaSwitch IsChecked="{Binding Desktop.Enabled}" AutomationProperties.Name="{ui:T set.desktop}" />
     </ui:SettingRow>
     <ui:SettingRow Icon="image" Title="{ui:T set.wallpaper}" Description="{ui:T set.wallpaper.info}">
-      <StackPanel>
-      <Border Style="{StaticResource Nova.Segments}">
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.auto}" IsChecked="{Binding Desktop.Wallpaper, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=nova}" />
-          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.night}" IsChecked="{Binding Desktop.Wallpaper, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=nova-night}" />
-          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.day}" IsChecked="{Binding Desktop.Wallpaper, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=nova-day}" />
-          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.plain}" IsChecked="{Binding Desktop.Wallpaper, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=plain}" />
-        </StackPanel>
-      </Border>
-        <Button Content="{ui:T set.wallpaper.own}" HorizontalAlignment="Right" Margin="0,8,0,0" Click="OnPicture" />
-      </StackPanel>
+      <Button Content="{ui:T set.wallpaper.own}" Click="OnPicture" />
     </ui:SettingRow>
+    <ItemsControl x:Name="Gallery" Focusable="False" Margin="0,2,0,0">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Button Width="126" Margin="0,0,8,8" Click="OnWallpaper" FocusVisualStyle="{StaticResource Nova.Focus}" AutomationProperties.Name="{Binding Title}">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="Frame" CornerRadius="11" Padding="4" BorderThickness="2" BorderBrush="Transparent" Background="{DynamicResource Nova.Card}">
+                  <StackPanel>
+                    <Border Height="66" CornerRadius="7" Background="{Binding Preview}" BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1" />
+                    <TextBlock Style="{StaticResource Nova.Body}" FontSize="12.5" Text="{Binding Title}" Margin="5,6,5,3" />
+                  </StackPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
+                  </Trigger>
+                  <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Nova.AccentText}" />
+                  </DataTrigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
     <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.icons}" Margin="2,14,0,10" />
     <ui:SettingRow Icon="file" Title="{ui:T set.icons}" Description="{ui:T set.icons.info}">
       <ui:NovaSwitch IsChecked="{Binding Desktop.ShowIcons}" AutomationProperties.Name="{ui:T set.icons}" />
@@ -41,6 +58,18 @@
     </ui:SettingRow>
     <ui:SettingRow Icon="cpu" Title="{ui:T set.status}" Description="{ui:T set.status.info}">
       <ui:NovaSwitch IsChecked="{Binding Desktop.ShowStatus}" AutomationProperties.Name="{ui:T set.status}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="calendar" Title="{ui:T set.calendar}" Description="{ui:T set.calendar.info}">
+      <ui:NovaSwitch IsChecked="{Binding Desktop.ShowCalendar}" AutomationProperties.Name="{ui:T set.calendar}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="globe" Title="{ui:T set.network}" Description="{ui:T set.network.info}">
+      <ui:NovaSwitch IsChecked="{Binding Desktop.ShowNetwork}" AutomationProperties.Name="{ui:T set.network}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="edit" Title="{ui:T set.notes}" Description="{ui:T set.notes.info}">
+      <ui:NovaSwitch IsChecked="{Binding Desktop.ShowNotes}" AutomationProperties.Name="{ui:T set.notes}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="restart" Title="{ui:T set.widgets.move}" Description="{ui:T set.widgets.move.info}">
+      <Button Content="{ui:T set.widgets.reset}" Click="OnResetWidgets" />
     </ui:SettingRow>
   </StackPanel>
 </UserControl>

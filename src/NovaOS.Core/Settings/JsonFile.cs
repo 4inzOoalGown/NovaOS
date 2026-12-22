@@ -22,6 +22,10 @@ public static class JsonFile
         return JsonSerializer.Deserialize<T>(stream, Options);
     }
 
+    public static string ToText<T>(T value) => JsonSerializer.Serialize(value, Options);
+
+    public static T? FromText<T>(string text) where T : class => JsonSerializer.Deserialize<T>(text, Options);
+
     public static bool TryRead<T>(string path, out T? value) where T : class
     {
         value = null;

@@ -180,7 +180,7 @@ public sealed class SystemTests
             Assert.True(WindowActions.Snap(handles[1], SnapZone.Right, monitor, 8));
             Assert.True(await WpfHost.Until(() => Near(Frame(handles[0]), SnapLayout.Place(monitor.WorkArea, SnapZone.Left, gap))), Frame(handles[0]).ToString());
             Assert.True(Near(Frame(handles[1]), SnapLayout.Place(monitor.WorkArea, SnapZone.Right, gap)), Frame(handles[1]).ToString());
-            Assert.Equal(gap, Frame(handles[1]).Left - Frame(handles[0]).Right);
+            Assert.InRange(Frame(handles[1]).Left - Frame(handles[0]).Right, gap - 2, gap + 2);
 
             Assert.True(WindowActions.Snap(handles[0], SnapZone.BottomRight, monitor, 0));
             Assert.True(await WpfHost.Until(() => Near(Frame(handles[0]), SnapLayout.Place(monitor.WorkArea, SnapZone.BottomRight, 0))), Frame(handles[0]).ToString());

@@ -1,5 +1,6 @@
 using System.Windows.Threading;
 using NovaOS.Core.Diagnostics;
+using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Mvvm;
 using NovaOS.Core.Settings;
@@ -23,13 +24,16 @@ public sealed class StatusService : ObservableObject, IDisposable
     private MemoryUsage? _memory;
     private DiskUsage? _disk;
     private IReadOnlyList<RadioInfo> _radios = [];
+    private (long Received, long Sent, long Time)? _traffic;
+    private string _downText = "–", _upText = "–";
 
     public sealed record DiskUsage(string Name, long Total, long Free)
     {
         public double Percent => Total == 0 ? 0 : 100.0 * (Total - Free) / Total;
     }
 
-    private sealed record Sample(NetworkKind? Network, BatteryState? Battery, VolumeState? Volume, double? Cpu, MemoryUsage? Memory, DiskUsage? Disk);
+    private sealed record Sample(NetworkKind? Network, BatteryState? Battery, VolumeState? Volume, double? Cpu, MemoryUsage? Memory, DiskUsage? Disk,
+        (long Received, long Sent)? Traffic);
 
     public StatusService(SettingsStore settings, Dispatcher dispatcher)
     {
@@ -78,6 +82,10 @@ public sealed class StatusService : ObservableObject, IDisposable
     public IReadOnlyList<RadioInfo> Radios => _radios;
     public bool BluetoothOn => _radios.Any(radio => radio is { Type: RadioType.Bluetooth, IsOn: true });
     public string BluetoothText => Texts.Get(BluetoothOn ? "bluetooth.on" : "bluetooth.off");
+
+    // Datenmenge je Sekunde, nur gemessen, solange das Netzwerk-Widget sichtbar ist
+    public string DownText { get => _downText; private set => Set(ref _downText, value); }
+    public string UpText { get => _upText; private set => Set(ref _upText, value); }
 
     public double CpuValue => _cpu ?? 0;
     public string CpuText => _cpu is { } value ? Texts.Format("format.percent", Math.Round(value)) : "–";
@@ -154,8 +162,9 @@ public sealed class StatusService : ObservableObject, IDisposable
         _busy = true;
         try
         {
+            var traffic = _settings.Current.Desktop is { Enabled: true, ShowNetwork: true };
             Apply(await Task.Run(() => new Sample(slow ? SystemStatus.Network() : null, SystemStatus.Battery(), AudioVolume.Read(),
-                _system.CpuPercent(), SystemStatus.Memory(), slow ? ReadDisk() : _disk)));
+                _system.CpuPercent(), SystemStatus.Memory(), slow ? ReadDisk() : _disk, traffic ? SystemStatus.Traffic() : null)));
         }
         catch (Exception error)
         {
@@ -180,6 +189,23 @@ public sealed class StatusService : ObservableObject, IDisposable
             Raise(nameof(MemoryText));
         if (Set(ref _disk, sample.Disk, nameof(DiskValue)))
             RaiseAll(nameof(DiskText), nameof(DiskName));
+        ApplyTraffic(sample.Traffic);
+    }
+
+    private void ApplyTraffic((long Received, long Sent)? now)
+    {
+        var time = Environment.TickCount64;
+        if (now is { } current && _traffic is { } last && time > last.Time && current.Received >= last.Received && current.Sent >= last.Sent)
+        {
+            var seconds = (time - last.Time) / 1000.0;
+            DownText = ByteRate.Format((current.Received - last.Received) / seconds, Texts.Culture);
+            UpText = ByteRate.Format((current.Sent - last.Sent) / seconds, Texts.Culture);
+        }
+        else
+        {
+            DownText = UpText = "–";
+        }
+        _traffic = now is { } value ? (value.Received, value.Sent, time) : null;
     }
 
     private void ReadVolume() => ApplyVolume(AudioVolume.Read());

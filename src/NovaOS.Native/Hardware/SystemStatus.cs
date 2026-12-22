@@ -58,6 +58,28 @@ public sealed class SystemStatus
         }
     }
 
+    // Empfangene und gesendete Bytes aller aktiven Netzwerkkarten seit dem Start
+    public static (long Received, long Sent)? Traffic()
+    {
+        try
+        {
+            long received = 0, sent = 0;
+            foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (adapter.OperationalStatus != OperationalStatus.Up || adapter.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
+                    continue;
+                var statistics = adapter.GetIPStatistics();
+                received += statistics.BytesReceived;
+                sent += statistics.BytesSent;
+            }
+            return (received, sent);
+        }
+        catch (Exception error) when (error is NetworkInformationException or PlatformNotSupportedException)
+        {
+            return null;
+        }
+    }
+
     // Verbindung mit Standardgateway
     public static NetworkKind Network()
     {

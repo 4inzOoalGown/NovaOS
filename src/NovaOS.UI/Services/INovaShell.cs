@@ -1,3 +1,4 @@
+using NovaOS.Core.Appearance;
 using NovaOS.Core.Settings;
 using NovaOS.Native.Shell;
 
@@ -11,6 +12,7 @@ public interface INovaShell
     WindowService Windows { get; }
     StatusService Status { get; }
     NotificationService Notifications { get; }
+    DesignStore Designs { get; }
     bool IsSafeMode { get; }
     bool HotKeyFailed { get; }
     bool OverviewKeyFailed { get; }

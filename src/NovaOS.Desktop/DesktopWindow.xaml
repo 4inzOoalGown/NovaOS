@@ -88,12 +88,28 @@
         </Canvas>
       </Grid>
 
-      <StackPanel x:Name="Widgets" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,36,44,0" IsHitTestVisible="False" DataContext="{Binding Status}">
-        <StackPanel x:Name="Clock" Margin="0,0,0,24">
+      <Canvas x:Name="WidgetLayer" DataContext="{Binding Status}">
+        <Canvas.Resources>
+          <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Width" Value="270" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource Nova.Glass}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Nova.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="SizeAll" />
+          </Style>
+        </Canvas.Resources>
+
+        <StackPanel x:Name="Clock" Tag="clock" Background="Transparent" Cursor="SizeAll" AutomationProperties.Name="{ui:T set.clock}"
+                    MouseLeftButtonDown="OnWidgetDown" MouseMove="OnWidgetMove" MouseLeftButtonUp="OnWidgetUp" ContextMenuOpening="OnWidgetMenu" SizeChanged="OnWidgetSize">
+          <StackPanel.ContextMenu><ContextMenu /></StackPanel.ContextMenu>
           <TextBlock Text="{Binding Time}" FontFamily="{StaticResource Nova.DisplayFont}" FontSize="68" FontWeight="Light" TextAlignment="Right" Foreground="{Binding LabelBrush, ElementName=Self}" />
           <TextBlock Text="{Binding Date}" FontSize="16" TextAlignment="Right" Margin="0,-2,4,0" Foreground="{Binding LabelBrush, ElementName=Self}" />
         </StackPanel>
-        <Border x:Name="Status" Width="270" HorizontalAlignment="Right" CornerRadius="14" Padding="18,16,18,4" Background="{DynamicResource Nova.Glass}" BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1">
+
+        <Border x:Name="Status" Tag="status" Style="{StaticResource Card}" Padding="18,16,18,4" AutomationProperties.Name="{ui:T set.status}"
+                MouseLeftButtonDown="OnWidgetDown" MouseMove="OnWidgetMove" MouseLeftButtonUp="OnWidgetUp" ContextMenuOpening="OnWidgetMenu" SizeChanged="OnWidgetSize">
+          <Border.ContextMenu><ContextMenu /></Border.ContextMenu>
           <StackPanel>
             <StackPanel.Resources>
               <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}"><Setter Property="Margin" Value="0,6,0,13" /></Style>
@@ -117,7 +133,73 @@
             <ProgressBar Value="{Binding DiskValue, Mode=OneWay}" />
           </StackPanel>
         </Border>
-      </StackPanel>
+
+        <Border x:Name="Calendar" Tag="calendar" Style="{StaticResource Card}" Padding="14,12,14,10" AutomationProperties.Name="{ui:T set.calendar}"
+                MouseLeftButtonDown="OnWidgetDown" MouseMove="OnWidgetMove" MouseLeftButtonUp="OnWidgetUp" ContextMenuOpening="OnWidgetMenu" SizeChanged="OnWidgetSize">
+          <Border.ContextMenu><ContextMenu /></Border.ContextMenu>
+          <StackPanel>
+            <TextBlock x:Name="MonthName" Style="{StaticResource Nova.Subtitle}" Margin="6,2,0,6" />
+            <ItemsControl x:Name="Weekdays" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><TextBlock Style="{StaticResource Nova.Caption}" FontSize="11.5" Text="{Binding}" TextAlignment="Center" Margin="0,3" /></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl x:Name="Days" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border x:Name="Cell" Width="30" Height="30" CornerRadius="15" Margin="0,1">
+                    <TextBlock x:Name="Number" Text="{Binding Date.Day}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource Nova.Text}" />
+                  </Border>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding InMonth}" Value="False">
+                      <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource Nova.TextMuted}" />
+                      <Setter TargetName="Number" Property="Opacity" Value="0.5" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsToday}" Value="True">
+                      <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Nova.Accent}" />
+                      <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource Nova.OnAccent}" />
+                      <Setter TargetName="Number" Property="FontWeight" Value="SemiBold" />
+                      <Setter TargetName="Number" Property="Opacity" Value="1" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="Network" Tag="network" Style="{StaticResource Card}" Padding="18,14,18,14" AutomationProperties.Name="{ui:T set.network}"
+                MouseLeftButtonDown="OnWidgetDown" MouseMove="OnWidgetMove" MouseLeftButtonUp="OnWidgetUp" ContextMenuOpening="OnWidgetMenu" SizeChanged="OnWidgetSize">
+          <Border.ContextMenu><ContextMenu /></Border.ContextMenu>
+          <StackPanel>
+            <TextBlock Style="{StaticResource Nova.Caption}" Text="{Binding NetworkText}" Margin="0,0,0,9" />
+            <DockPanel>
+              <ui:NovaIcon DockPanel.Dock="Left" Kind="down" Size="15" Margin="0,0,10,0" Foreground="{DynamicResource Nova.Secondary}" />
+              <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Body}" FontSize="13" Text="{Binding DownText}" />
+              <TextBlock Style="{StaticResource Nova.Body}" FontSize="13" Text="{ui:T widget.download}" />
+            </DockPanel>
+            <DockPanel Margin="0,8,0,0">
+              <ui:NovaIcon DockPanel.Dock="Left" Kind="up" Size="15" Margin="0,0,10,0" Foreground="{DynamicResource Nova.AccentText}" />
+              <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Body}" FontSize="13" Text="{Binding UpText}" />
+              <TextBlock Style="{StaticResource Nova.Body}" FontSize="13" Text="{ui:T widget.upload}" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="Notes" Tag="notes" Style="{StaticResource Card}" Padding="14,10,10,10" AutomationProperties.Name="{ui:T set.notes}"
+                MouseLeftButtonDown="OnWidgetDown" MouseMove="OnWidgetMove" MouseLeftButtonUp="OnWidgetUp" ContextMenuOpening="OnWidgetMenu" SizeChanged="OnWidgetSize">
+          <Border.ContextMenu><ContextMenu /></Border.ContextMenu>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Nova.Caption}" FontWeight="SemiBold" Text="{ui:T set.notes}" Margin="4,2,0,6" />
+            <TextBox x:Name="NotesBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="92" MaxHeight="280" MaxLength="4000" Padding="2" Cursor="IBeam"
+                     Background="Transparent" BorderThickness="0" VerticalScrollBarVisibility="Auto" FontSize="13.5"
+                     DataContext="{Binding DataContext.Settings.Current.Desktop, ElementName=Self}"
+                     Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{ui:T set.notes}" />
+          </DockPanel>
+        </Border>
+      </Canvas>
     </Grid>
   </Grid>
 </Window>

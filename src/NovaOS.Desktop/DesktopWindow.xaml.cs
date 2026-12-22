@@ -9,6 +9,7 @@ using NovaOS.Core.Appearance;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Settings;
+using NovaOS.Core.Time;
 using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.UI.Services;
@@ -37,6 +38,11 @@ public partial class DesktopWindow
     private Point _dragStart;
     private DesktopItem? _pressed;
     private bool _selectOnRelease;
+    private HashSet<GridCell> _covered = [];
+    private FrameworkElement? _widget;
+    private Point _widgetStart, _widgetOrigin;
+    private bool _widgetMoved;
+    private DateOnly _calendarDay;
 
     public DesktopWindow(INovaShell shell, MonitorInfo monitor, DesktopFiles? files)
     {
@@ -52,6 +58,7 @@ public partial class DesktopWindow
         shell.Settings.Changed += OnSettingsChanged;
         ThemeManager.Changed += LoadPicture;
         Texts.Changed += RefreshNames;
+        shell.Status.PropertyChanged += OnStatusChanged;
         Closed += OnClosed;
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
     }
@@ -109,7 +116,7 @@ public partial class DesktopWindow
         Area.Margin = new Thickness((work.Left - bounds.Left) / scale, (work.Top - bounds.Top) / scale, 0, 0);
         Area.Width = work.Width / scale;
         Area.Height = work.Height / scale;
-        LayoutIcons();
+        LayoutWidgets();
     }
 
     private void ApplyOptions()
@@ -128,18 +135,136 @@ public partial class DesktopWindow
             _files.ReloadIcons();
         }
         Icons.Visibility = options.ShowIcons && _files is not null ? Visibility.Visible : Visibility.Collapsed;
-        Clock.Visibility = options.ShowClock && _monitor.IsPrimary ? Visibility.Visible : Visibility.Collapsed;
-        Status.Visibility = options.ShowStatus && _monitor.IsPrimary ? Visibility.Visible : Visibility.Collapsed;
+        Show(Clock, options.ShowClock);
+        Show(Status, options.ShowStatus);
+        Show(Calendar, options.ShowCalendar);
+        Show(Network, options.ShowNetwork);
+        Show(Notes, options.ShowNotes);
+        NotesBox.DataContext = options;
+        if (options.ShowCalendar)
+            ShowCalendar(force: true);
+        LayoutWidgets();
+    }
+
+    // Widgets gibt es nur auf dem Hauptbildschirm
+    private void Show(FrameworkElement widget, bool wanted) =>
+        widget.Visibility = wanted && _monitor.IsPrimary ? Visibility.Visible : Visibility.Collapsed;
+
+    private IEnumerable<FrameworkElement> ShownWidgets => WidgetLayer.Children.OfType<FrameworkElement>().Where(widget => widget.Visibility == Visibility.Visible);
+
+    // Verschobene Widgets behalten ihren Platz, Symbole weichen aus
+    private void LayoutWidgets()
+    {
+        if (_handle == 0 || double.IsNaN(Area.Width))
+            return;
+        var widgets = ShownWidgets.ToList();
+        foreach (var widget in widgets)
+            widget.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var places = WidgetLayout.Arrange(Area.Width, Area.Height,
+            widgets.Select(widget => ((string)widget.Tag, widget.DesiredSize.Width, widget.DesiredSize.Height)).ToList(), Options.WidgetPlaces);
+        foreach (var widget in widgets)
+        {
+            Canvas.SetLeft(widget, places[(string)widget.Tag].X);
+            Canvas.SetTop(widget, places[(string)widget.Tag].Y);
+        }
         LayoutIcons();
+    }
+
+    private void ShowCalendar(bool force = false)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (!force && today == _calendarDay)
+            return;
+        _calendarDay = today;
+        var format = Texts.Culture.DateTimeFormat;
+        MonthName.Text = today.ToString("MMMM yyyy", Texts.Culture);
+        Weekdays.ItemsSource = Enumerable.Range(0, 7).Select(day => format.AbbreviatedDayNames[((int)format.FirstDayOfWeek + day) % 7]).ToList();
+        Days.ItemsSource = MonthGrid.Build(today.Year, today.Month, format.FirstDayOfWeek, today);
+    }
+
+    private void OnStatusChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(StatusService.Date) or "" && Calendar.Visibility == Visibility.Visible)
+            ShowCalendar(force: e.PropertyName == "");
+    }
+
+    private void OnWidgetSize(object sender, SizeChangedEventArgs e)
+    {
+        if (_widget is null)
+            LayoutWidgets();
+    }
+
+    private void OnWidgetDown(object sender, MouseButtonEventArgs e)
+    {
+        // Im Textfeld wird geschrieben, nicht gezogen
+        for (var source = e.OriginalSource as DependencyObject; source is not null && source != sender; source = VisualTreeHelper.GetParent(source))
+            if (source is TextBox)
+                return;
+        Activate();
+        _widget = (FrameworkElement)sender;
+        _widgetStart = e.GetPosition(WidgetLayer);
+        _widgetOrigin = new Point(Canvas.GetLeft(_widget), Canvas.GetTop(_widget));
+        _widgetMoved = false;
+        _widget.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void OnWidgetMove(object sender, MouseEventArgs e)
+    {
+        if (_widget != sender || !_widget.IsMouseCaptured)
+            return;
+        var moved = e.GetPosition(WidgetLayer) - _widgetStart;
+        if (!_widgetMoved && Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
+            return;
+        _widgetMoved = true;
+        var (x, y) = WidgetLayout.Clamp(Area.Width, Area.Height, _widgetOrigin.X + moved.X, _widgetOrigin.Y + moved.Y, _widget.ActualWidth, _widget.ActualHeight);
+        Canvas.SetLeft(_widget, x);
+        Canvas.SetTop(_widget, y);
+    }
+
+    private void OnWidgetUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_widget != sender)
+            return;
+        var widget = _widget;
+        _widget = null;
+        widget.ReleaseMouseCapture();
+        e.Handled = true;
+        if (_widgetMoved)
+            Options.SetWidgetPlace((string)widget.Tag, WidgetLayout.PlaceOf(Area.Width, Canvas.GetLeft(widget), Canvas.GetTop(widget), widget.ActualWidth));
+    }
+
+    private void OnWidgetMenu(object sender, ContextMenuEventArgs e)
+    {
+        var widget = (FrameworkElement)sender;
+        var name = (string)widget.Tag;
+        var menu = widget.ContextMenu!;
+        menu.Items.Clear();
+        Activate();
+        menu.Add("close", Texts.Get("widget.hide"), () =>
+        {
+            switch (name)
+            {
+                case "clock": Options.ShowClock = false; break;
+                case "status": Options.ShowStatus = false; break;
+                case "calendar": Options.ShowCalendar = false; break;
+                case "network": Options.ShowNetwork = false; break;
+                default: Options.ShowNotes = false; break;
+            }
+        });
+        menu.Add("restart", Texts.Get("widget.reset"), () => Options.SetWidgetPlace(name, null), Options.WidgetPlaces.ContainsKey(name));
+        menu.AddSeparator();
+        menu.Add("settings", Texts.Get("widget.settings"), () => _shell.OpenSettings("desktop"));
     }
 
     // Hintergrund und Schriftfarbe
     private void LoadPicture()
     {
         var wallpaper = Options.WallpaperFor(_monitor.Id);
-        Picture.Source = Wallpaper.Load(wallpaper, _monitor.Bounds.Width);
-        var custom = wallpaper is not (DesktopSettings.WallpaperAuto or DesktopSettings.WallpaperNight or DesktopSettings.WallpaperDay or DesktopSettings.WallpaperPlain);
-        var light = wallpaper == DesktopSettings.WallpaperDay || (!custom && wallpaper != DesktopSettings.WallpaperNight && !ThemeManager.Current.IsDark);
+        Picture.Source = Wallpapers.Load(wallpaper, _monitor.Bounds.Width);
+        var custom = !DesktopSettings.IsBuiltIn(wallpaper);
+        var light = wallpaper == DesktopSettings.WallpaperDay
+            || (wallpaper is DesktopSettings.WallpaperAuto or DesktopSettings.WallpaperPlain && !ThemeManager.Current.IsDark);
         LabelBrush = ThemeManager.ToBrush(NovaColor.Parse(light ? "#0F172A" : "#F8FAFC"));
         LabelBack = custom ? ThemeManager.ToBrush(NovaColor.Parse("#090C14").WithAlpha(0.5)) : Brushes.Transparent;
     }
@@ -149,7 +274,9 @@ public partial class DesktopWindow
         if (_files is null || _handle == 0)
             return;
         _grid = new DesktopGrid(Math.Max(1, Area.Width - 2 * IconMargin), Math.Max(1, Area.Height - 2 * IconMargin), CellWidth, CellHeight);
-        var cells = _grid.Arrange(_files.Items.Select(item => item.Path), Options.AutoArrange ? null : Options.IconCells);
+        _covered = _grid.Covered(ShownWidgets.Select(widget =>
+            (Canvas.GetLeft(widget) - IconMargin, Canvas.GetTop(widget) - IconMargin, widget.DesiredSize.Width, widget.DesiredSize.Height)));
+        var cells = _grid.Arrange(_files.Items.Select(item => item.Path), Options.AutoArrange ? null : Options.IconCells, _covered);
         foreach (var item in _files.Items)
             MoveItem(item, cells[item.Path]);
     }
@@ -162,7 +289,7 @@ public partial class DesktopWindow
 
     private void OnSettingsChanged(object? section, string? property)
     {
-        if (section is not (null or DesktopSettings))
+        if (section is not (null or DesktopSettings) || property == nameof(DesktopSettings.Notes))
             return;
         var picture = property is nameof(DesktopSettings.Wallpaper) or nameof(DesktopSettings.Wallpapers);
         if (property is null || picture)
@@ -321,7 +448,7 @@ public partial class DesktopWindow
         if (Options.AutoArrange)
             return;
         var current = _files!.Items.ToDictionary(item => item.Path, item => item.Cell, StringComparer.OrdinalIgnoreCase);
-        var cells = _grid.Move(current, keys, (int)Math.Round(moved.X / CellWidth), (int)Math.Round(moved.Y / CellHeight));
+        var cells = _grid.Move(current, keys, (int)Math.Round(moved.X / CellWidth), (int)Math.Round(moved.Y / CellHeight), _covered);
         foreach (var item in _files.Items)
             MoveItem(item, cells[item.Path]);
         Options.IconCells = cells;
@@ -539,14 +666,10 @@ public partial class DesktopWindow
         var id = _monitor.Id;
         wallpaperMenu.Add(null, Texts.Get("desktop.wallpaper.same"), () => Options.SetWallpaperFor(id, null), check: own is null);
         wallpaperMenu.AddSeparator();
-        foreach (var (name, text) in new[]
-        {
-            (DesktopSettings.WallpaperAuto, "option.auto"), (DesktopSettings.WallpaperNight, "option.night"),
-            (DesktopSettings.WallpaperDay, "option.day"), (DesktopSettings.WallpaperPlain, "option.plain"),
-        })
-            wallpaperMenu.Add(null, Texts.Get(text), () => Options.SetWallpaperFor(id, name), check: own == name);
+        foreach (var name in DesktopSettings.BuiltInWallpapers)
+            wallpaperMenu.Add(null, Wallpapers.NameOf(name), () => Options.SetWallpaperFor(id, name), check: own == name);
         wallpaperMenu.AddSeparator();
-        var custom = own is not (null or DesktopSettings.WallpaperAuto or DesktopSettings.WallpaperNight or DesktopSettings.WallpaperDay or DesktopSettings.WallpaperPlain);
+        var custom = own is not null && !DesktopSettings.IsBuiltIn(own);
         wallpaperMenu.Add(null, Texts.Get("set.wallpaper.own"), () =>
         {
             if (Pictures.Choose(this) is { } path)
@@ -580,6 +703,7 @@ public partial class DesktopWindow
         _shell.Settings.Changed -= OnSettingsChanged;
         ThemeManager.Changed -= LoadPicture;
         Texts.Changed -= RefreshNames;
+        _shell.Status.PropertyChanged -= OnStatusChanged;
     }
 
     private static DesktopItem ItemOf(object container) => (DesktopItem)((FrameworkElement)container).DataContext;

@@ -11,11 +11,29 @@ public sealed class DesktopGrid(double width, double height, double cellWidth, d
 
     public (double X, double Y) Position(GridCell cell) => (cell.Column * cellWidth, cell.Row * cellHeight);
 
-    // Gespeicherte Plätze zuerst
-    public Dictionary<string, GridCell> Arrange(IEnumerable<string> keys, IReadOnlyDictionary<string, GridCell>? saved = null)
+    // Zellen, die eine Fläche berühren, etwa unter einem Widget
+    public HashSet<GridCell> Covered(IEnumerable<(double X, double Y, double Width, double Height)> areas)
+    {
+        var cells = new HashSet<GridCell>();
+        foreach (var (x, y, areaWidth, areaHeight) in areas)
+        {
+            if (areaWidth <= 0 || areaHeight <= 0)
+                continue;
+            var (first, last) = (CellAt(x, y), CellAt(x + areaWidth - 0.01, y + areaHeight - 0.01));
+            if (x >= Columns * cellWidth || y >= Rows * cellHeight || x + areaWidth <= 0 || y + areaHeight <= 0)
+                continue;
+            for (var column = first.Column; column <= last.Column; column++)
+                for (var row = first.Row; row <= last.Row; row++)
+                    cells.Add(new GridCell(column, row));
+        }
+        return cells;
+    }
+
+    // Gespeicherte Plätze zuerst, gesperrte Zellen bleiben frei
+    public Dictionary<string, GridCell> Arrange(IEnumerable<string> keys, IReadOnlyDictionary<string, GridCell>? saved = null, IReadOnlySet<GridCell>? blocked = null)
     {
         var result = new Dictionary<string, GridCell>(StringComparer.OrdinalIgnoreCase);
-        var used = new HashSet<GridCell>();
+        var used = new HashSet<GridCell>(blocked ?? new HashSet<GridCell>());
         var open = new List<string>();
         foreach (var key in keys)
         {
@@ -34,11 +52,11 @@ public sealed class DesktopGrid(double width, double height, double cellWidth, d
     }
 
     // Mehrere Symbole verschieben
-    public Dictionary<string, GridCell> Move(IReadOnlyDictionary<string, GridCell> current, IReadOnlyCollection<string> moved, int columns, int rows)
+    public Dictionary<string, GridCell> Move(IReadOnlyDictionary<string, GridCell> current, IReadOnlyCollection<string> moved, int columns, int rows, IReadOnlySet<GridCell>? blocked = null)
     {
         var result = new Dictionary<string, GridCell>(current, StringComparer.OrdinalIgnoreCase);
         var set = new HashSet<string>(moved, StringComparer.OrdinalIgnoreCase);
-        var used = current.Where(pair => !set.Contains(pair.Key)).Select(pair => pair.Value).ToHashSet();
+        var used = current.Where(pair => !set.Contains(pair.Key)).Select(pair => pair.Value).Concat(blocked ?? new HashSet<GridCell>()).ToHashSet();
         foreach (var key in moved)
         {
             if (!current.TryGetValue(key, out var from))

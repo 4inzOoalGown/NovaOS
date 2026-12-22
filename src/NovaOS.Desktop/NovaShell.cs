@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
 using NovaOS.Core;
+using NovaOS.Core.Appearance;
 using NovaOS.Core.Apps;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Layout;
@@ -42,6 +43,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         _dispatcher = dispatcher;
         IsSafeMode = safeMode;
         Settings = new SettingsStore(paths.Settings);
+        Designs = new DesignStore(paths.Designs);
         Log.Info($"Einstellungen: {Settings.Origin}");
         ApplyLanguage();
         ThemeManager.Apply(Settings.Current.Appearance);
@@ -66,6 +68,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     public WindowService Windows { get; }
     public StatusService Status { get; }
     public NotificationService Notifications { get; }
+    public DesignStore Designs { get; }
     public bool IsSafeMode { get; }
     public bool HotKeyFailed { get; private set; }
     public bool OverviewKeyFailed { get; private set; }
