@@ -33,4 +33,12 @@ Das Skript baut alles und führt alle Tests aus. Die Integrationstests öffnen d
 ## Vor einem Commit
 
 1. `scripts/build.ps1` läuft ohne Fehler und Warnungen durch
-2. `CHANGELOG.md`, `ROADMAP.md` und `docs/TESTSTAND.md` sind aktuell
+2. `CHANGELOG.md`, `ROADMAP.md`, `docs/TESTSTAND.md` und `docs/HANDBUCH.md` sind aktuell
+
+## Veröffentlichen
+
+1. Version in `Directory.Build.props` setzen, für eine fertige Version `VersionSuffix` leer lassen
+2. `scripts/build.ps1 -Package` ausführen und das Paket mit `scripts/sandbox.ps1` prüfen
+3. [Test unter Windows 11](docs/WINDOWS-TEST.md) durchgehen, Ergebnisse in den Teststand eintragen
+4. Tag `v` plus Version pushen, zum Beispiel `v1.0.0`. GitHub baut, prüft und legt einen Entwurf an
+5. Entwurf ansehen und von Hand veröffentlichen

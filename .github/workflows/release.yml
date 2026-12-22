@@ -1,0 +1,45 @@
+name: Veröffentlichung
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Bauen, testen, packen
+        shell: pwsh
+        run: ./scripts/build.ps1 -Package
+      - name: Version mit dem Tag vergleichen
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem artifacts/NovaOS-*.zip
+          if ($zip.Name -ne "NovaOS-$($env:GITHUB_REF_NAME.TrimStart('v'))-win-x64.zip") { throw "$($zip.Name) passt nicht zu $env:GITHUB_REF_NAME" }
+      - name: Paket prüfen
+        shell: powershell
+        run: ./scripts/verify.ps1 -Package (Get-ChildItem artifacts -Directory -Filter NovaOS-*).FullName -Results artifacts/verify
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Prüfung
+          path: artifacts/verify
+      - name: Entwurf anlegen
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $options = @('--draft', '--verify-tag', '--title', "NovaOS $($env:GITHUB_REF_NAME.TrimStart('v'))", '--notes', 'Siehe CHANGELOG.md')
+          if ($env:GITHUB_REF_NAME.Contains('-')) { $options += '--prerelease' }
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts/NovaOS-*.zip, artifacts/NovaOS-*.sha256).FullName @options

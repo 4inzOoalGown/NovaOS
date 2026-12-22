@@ -1,4 +1,4 @@
-# Teststand 0.9.0-beta
+# Teststand 1.0.0-rc1
 
 Stand: 22.12.2026
 
@@ -8,9 +8,11 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 390 Unit-Tests | Linux | alle bestanden |
-| 61 Integrationstests | Wine 9.0, ein Bildschirm | 54 bestanden, 7 übersprungen |
-| 61 Integrationstests | Wine 9.0, zwei Bildschirme | 55 bestanden, 6 übersprungen |
+| 394 Unit-Tests | Linux | alle bestanden |
+| 63 Integrationstests | Wine 9.0, ein Bildschirm | 56 bestanden, 7 übersprungen |
+| 63 Integrationstests | Wine 9.0, zwei Bildschirme | 57 bestanden, 6 übersprungen |
+| Paketprüfung `verify.ps1`, 11 Schritte | Wine 9.0, PowerShell 7 | alle bestanden |
+| Paketprüfung in der Windows-Sandbox | Windows | noch nicht ausgeführt |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
@@ -21,7 +23,15 @@ Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge
 
 Eine Testreihe öffnet alle Fenster und Seiten und meldet jedes Bedienelement, das für Bildschirmleser keinen Namen hat. Eine zweite prüft die Farben mit vier Beispielpaletten für Kontrastdesigns.
 
+## Dauerbetrieb
+
+Ein Test öffnet und schließt acht Fenster je viermal und prüft, dass nichts davon im Speicher bleibt. Ein zweiter baut die Bildschirme wiederholt neu auf.
+
+Mit dem fertigen Programm wurde die Fensterübersicht 200-mal geöffnet und geschlossen. Es gab keinen Fehler im Protokoll. Der Arbeitsspeicher wuchs dabei um rund 90 MB. Mit einer häufigeren Speicherbereinigung von .NET blieb er dagegen bei 176 MB. Es ist also kein Leck, .NET gibt den Speicher nur spät frei. Wie früh das auf einem üblichen PC geschieht, ist nicht gemessen. Ein Lauf über mehrere Tage steht aus.
+
 ## Leistung
+
+Diese Werte stammen von 0.9.0-beta und wurden für 1.0.0-rc1 nicht neu verglichen.
 
 Gemessen mit dem fertigen Programm in Wine auf vier Prozessorkernen, jeweils vier Starts, der erste nach dem Kopieren nicht gewertet. Unter Windows werden die Werte andere sein.
 

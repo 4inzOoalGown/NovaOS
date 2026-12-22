@@ -2,6 +2,24 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 1.0.0-rc1 (2026-12-22)
+
+Vorabversion von 1.0. Schwerpunkt ist der Dauerbetrieb.
+
+- [Handbuch](docs/HANDBUCH.md) und [Testplan für Windows 11](docs/WINDOWS-TEST.md)
+- `scripts/verify.ps1` prüft ein fertiges Paket von der Installation bis zum Entfernen, `scripts/sandbox.ps1` tut das in der Windows-Sandbox
+- Behoben: Weit auseinander liegende Abstürze oder Stromausfälle führten in den Notfallmodus
+- Behoben: Fünf Fehler über beliebig lange Zeit beendeten NovaOS, jetzt zählen nur fünf innerhalb von fünf Minuten
+- Behoben: War die Zwischenablage von einem anderen Programm belegt, kam es zu einem Fehler
+- Behoben: Das Protokoll konnte im laufenden Betrieb über 1 MB wachsen
+- Behoben: Beim Entfernen mit Daten blieb der Bericht der Selbstprüfung liegen
+- Behoben: Konnten Einstellungen nicht gespeichert werden, gab es keinen neuen Versuch
+- Behoben: Einmal nicht lesbare Symbole fehlten bis zum Neustart
+- Behoben: Gesperrte oder entfernte Laufwerke störten den Nova Explorer
+- Behoben: Fehler, wenn kurzzeitig kein Bildschirm angeschlossen ist
+
+Noch nie unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.9.0-beta (2026-12-22)
 
 Leistung und Barrierefreiheit.

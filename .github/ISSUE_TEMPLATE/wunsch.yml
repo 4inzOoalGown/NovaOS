@@ -1,0 +1,11 @@
+name: Wunsch
+description: Idee für NovaOS
+labels: [wunsch]
+body:
+  - type: textarea
+    id: wish
+    attributes:
+      label: Was fehlt dir?
+      description: Wobei würde es dir helfen?
+    validations:
+      required: true

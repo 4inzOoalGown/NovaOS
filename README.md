@@ -4,9 +4,9 @@
 
 NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und eine eigene Fensterverwaltung über Windows 11, dazu einen Dateimanager und eine Prozessübersicht. Der Windows-Kernel, alle Treiber und alle Programme bleiben unverändert, damit Spiele, Hardware und Anti-Cheat weiter funktionieren können.
 
-**Stand: 0.9.0-beta.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
+**Stand: 1.0.0-rc1, Vorabversion von 1.0.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
 
-> **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md). Hilfreich ist der Bericht der Selbstprüfung: Einstellungen → Über NovaOS → „Prüfen“.
+> **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md). 1.0.0 erscheint erst nach dem [Test unter Windows 11](docs/WINDOWS-TEST.md).
 
 ![Desktop mit Widgets, Dock und Startmenü](docs/bilder/desktop.jpg)
 
@@ -54,7 +54,7 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 
 ## Ausprobieren
 
-1. `NovaOS-0.9.0-beta-win-x64.zip` entpacken
+1. `NovaOS-1.0.0-rc1-win-x64.zip` entpacken
 2. `NovaOS-Setup.exe` starten und NovaOS installieren, oder ohne Installation direkt `NovaOS.exe` starten
 3. Beenden mit Rechtsklick auf Dock oder Desktop, dann „NovaOS beenden“
 
@@ -82,7 +82,7 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 | Selbstprüfung | Zeigt, welche Windows-Funktionen auf deinem PC antworten, mit Bericht ohne persönliche Daten |
 | Sicherung und Rückkehr | Tägliche Sicherungen der Einstellungen, Änderungsprotokoll, jede Änderung an Windows einzeln oder ganz zurücknehmen, Wiederherstellungspunkte, Neustart nach Abstürzen, Notfallmodus, vollständig entfernen |
 
-Neu in 0.9 sind Kontrastdesigns, große Schrift, das Dock per Tastatur, weniger Last im Leerlauf und die Selbstprüfung. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
+Neu in 1.0.0-rc1 sind das Handbuch, eine automatische Prüfung des Pakets, auch in der Windows-Sandbox, und viele Korrekturen für den Dauerbetrieb. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
 
 Was Windows nicht erlaubt, baut NovaOS nicht nach: Fenster anderer Programme lassen sich nicht zwischen virtuellen Desktops verschieben, und Benachrichtigungen zeigt NovaOS nur, wenn Windows sie herausgibt und du zugestimmt hast.
 
@@ -110,7 +110,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Package
 
 ## Dokumentation
 
+- [Handbuch](docs/HANDBUCH.md)
 - [Installation, Notfall und Entfernen](docs/INSTALLATION.md)
+- [Test unter Windows 11](docs/WINDOWS-TEST.md)
 - [Teststand](docs/TESTSTAND.md)
 - [Architektur](ARCHITECTURE.md)
 - [Roadmap](ROADMAP.md) und [Änderungen](CHANGELOG.md)

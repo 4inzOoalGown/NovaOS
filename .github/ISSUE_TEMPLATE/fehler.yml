@@ -1,0 +1,30 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie beschrieben
+labels: [fehler]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was passiert?
+      description: Was hast du getan, was ist passiert, was hast du erwartet?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version von NovaOS
+      placeholder: 1.0.0-rc1
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Bericht der Selbstprüfung
+      description: "Einstellungen → Über NovaOS → „Prüfen“ → „Kopieren“, oder `NovaOS.exe --check`. Er enthält keine Namen, Konten oder Dateien."
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Auszug aus dem Protokoll
+      description: "`%LOCALAPPDATA%\\NovaOS\\logs\\novaos.log`. Es kann Namen von Dateien und Programmen enthalten, bitte vorher durchsehen."
+      render: text

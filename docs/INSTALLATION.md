@@ -1,4 +1,4 @@
-# NovaOS 0.9.0-beta ausprobieren
+# NovaOS 1.0.0-rc1 ausprobieren
 
 NovaOS läuft als normales Programm neben Windows. Du kannst es installieren oder ohne Installation direkt aus dem entpackten Ordner starten.
 
@@ -19,7 +19,7 @@ NovaOS läuft als normales Programm neben Windows. Du kannst es installieren ode
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-0.9.0-beta-win-x64.zip
+Get-FileHash .\NovaOS-1.0.0-rc1-win-x64.zip
 ```
 
 Nach der Installation kannst du den entpackten Ordner löschen. NovaOS steht im Startmenü von Windows.
@@ -31,6 +31,8 @@ Das Setup aus dem neuen oder demselben Paket noch einmal starten. Es beendet Nov
 Für Skripte: `NovaOS-Setup.exe --install --quiet`, dazu bei Bedarf `--profile=full`, `desktop` oder `gaming`, `--folder=…`, `--autostart` und `--desktop-link`. Der Rückgabewert 0 heißt gelungen.
 
 ## Bedienen
+
+Ausführlich im [Handbuch](https://github.com/4inzOoalGown/NovaOS/blob/feature/windows-desktop/docs/HANDBUCH.md).
 
 | Aktion | Weg |
 | --- | --- |
@@ -80,7 +82,7 @@ Im Ordner von NovaOS in die Adresszeile `cmd` eingeben, dann:
 | `NovaOS.exe --no-glass` | nur ohne Glaseffekte, zum Beispiel bei schwarzen Flächen |
 | `NovaOS.exe --reset` | Startet mit Standardeinstellungen, die alten bleiben als `settings.json.reset` erhalten |
 
-Nach einem Absturz startet NovaOS von selbst neu, nach dem zweiten in Folge im Notfallmodus. Stürzt auch der ab, bleibt NovaOS aus. Das Protokoll liegt in `%LOCALAPPDATA%\NovaOS\logs\novaos.log`. Es bleibt auf dem PC, kann aber Namen von Dateien und Programmen enthalten.
+Nach einem Absturz startet NovaOS von selbst neu, nach dem zweiten in Folge im Notfallmodus. Läuft es zehn Minuten ohne Absturz, zählen frühere nicht mehr. Stürzt auch der ab, bleibt NovaOS aus. Das Protokoll liegt in `%LOCALAPPDATA%\NovaOS\logs\novaos.log`. Es bleibt auf dem PC, kann aber Namen von Dateien und Programmen enthalten.
 
 Für eine Fehlermeldung hilft der Bericht der Selbstprüfung. Er enthält Windows-Version, Bildschirmgrößen und Ergebnisse, aber keine Namen, Konten oder Dateien. NovaOS sendet ihn nirgendwohin.
 

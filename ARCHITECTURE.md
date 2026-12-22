@@ -230,11 +230,13 @@ Geschrieben wird zuerst in eine temporäre Datei, dann wird ausgetauscht. Ist `s
 
 ## Verhalten bei Fehlern
 
-- Ein Fehler in der Oberfläche wird protokolliert, nach fünf Fehlern beendet sich NovaOS.
+- Ein Fehler in der Oberfläche wird protokolliert, nach fünf Fehlern innerhalb von fünf Minuten beendet sich NovaOS.
 - Der Explorer läuft immer weiter, darunter liegt also stets ein nutzbares Windows.
 - Nach einem Absturz startet NovaOS sich selbst neu. Der neue Prozess wartet, bis der alte beendet ist. Bei Hängern und Abstürzen außerhalb von .NET bietet Windows den Neustart an (`RegisterApplicationRestart`).
-- Nach zwei Abstürzen in Folge startet der Notfallmodus ohne Desktop, Glas und Animationen. Stürzt auch er ab, bleibt NovaOS aus und zeigt, wo das Protokoll liegt.
+- Nach zwei Abstürzen in Folge startet der Notfallmodus ohne Desktop, Glas und Animationen. Stürzt auch er ab, bleibt NovaOS aus und zeigt, wo das Protokoll liegt. Nach zehn Minuten ohne Absturz beginnt die Zählung neu, sonst führten auch weit auseinander liegende Stromausfälle in den Notfallmodus.
 - Bleibt nach einem Absturz reservierter Randplatz zurück, gibt ihn der nächste Start frei.
+- Die Zwischenablage kann ein anderes Programm sperren. Jeder Zugriff läuft über `NovaClipboard`, das den Fehler abfängt und meldet.
+- Lassen sich Einstellungen nicht speichern, versucht NovaOS es nach 30 Sekunden erneut.
 
 ## Was aus dem alten NovaOS bleibt
 

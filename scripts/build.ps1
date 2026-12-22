@@ -37,7 +37,7 @@ try {
 
     if ($Package) {
         [xml] $props = Get-Content (Join-Path $root 'Directory.Build.props')
-        $version = "$($props.Project.PropertyGroup.VersionPrefix)-$($props.Project.PropertyGroup.VersionSuffix)"
+        $version = @($props.Project.PropertyGroup.VersionPrefix, $props.Project.PropertyGroup.VersionSuffix | Where-Object { $_ }) -join '-'
         $name = "NovaOS-$version-win-x64"
         $folder = Join-Path $artifacts $name
         if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }

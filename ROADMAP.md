@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.9.0-beta
+Stand: Version 1.0.0-rc1
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -152,4 +152,13 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 
 ## 1.0 Stable
 
-⬜ Stabile Desktopumgebung, vollständige Dokumentation, geprüfte Installation und Deinstallation, Veröffentlichung der eigenen Komponenten als Open Source. Dafür muss vorher eine Lizenz festgelegt werden.
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Korrekturen für den Dauerbetrieb | ✅ | Dauertest mit 200 Durchgängen |
+| Handbuch, Testplan, Vorlagen für Meldungen | ✅ | |
+| Automatische Prüfung des fertigen Pakets | ✅ | installieren, starten, reparieren, entfernen |
+| Dieselbe Prüfung in der Windows-Sandbox | 🔵 | braucht Windows 11 Pro |
+| Veröffentlichung über GitHub Actions | 🔵 | Actions ist wegen der Abrechnung gesperrt |
+| Bestandener Test unter Windows 11 | ⬜ | Voraussetzung für 1.0.0 |
+| Lizenz und Veröffentlichung als Open Source | ⬜ | Lizenz noch nicht festgelegt |
+| Signierte Programmdateien | ⬜ | braucht ein Zertifikat |

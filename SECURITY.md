@@ -22,11 +22,11 @@
 - In Spiele und Anti-Cheat greift es nicht ein. Laufende Spiele erkennt es nur am Programmpfad.
 - Prozesse und Dienste beendet es nur nach Rückfrage. Dienste brauchen zusätzlich die Zustimmung in der Benutzerkontensteuerung, die Sicherheitsdienste von Windows sind gesperrt.
 
-Diese Grundsätze gelten für 0.9.0-beta.
+Diese Grundsätze gelten für 1.0.0-rc1.
 
 ## Unterstützte Versionen
 
-NovaOS ist eine Beta. Korrekturen gibt es nur für den neuesten Stand. Die Programmdateien sind noch nicht signiert.
+NovaOS ist eine Vorabversion. Korrekturen gibt es nur für den neuesten Stand. Die Programmdateien sind noch nicht signiert.
 
 ## Lücke melden
 
