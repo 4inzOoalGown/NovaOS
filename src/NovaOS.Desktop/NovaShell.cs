@@ -11,6 +11,7 @@ using NovaOS.Core.Notifications;
 using NovaOS.Core.Settings;
 using NovaOS.Core.Windowing;
 using NovaOS.Dock;
+using NovaOS.Explorer;
 using NovaOS.Launcher;
 using NovaOS.Monitor;
 using NovaOS.Native.Shell;
@@ -38,6 +39,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     private LauncherWindow? _launcher;
     private SettingsWindow? _settingsWindow;
     private MonitorWindow? _monitorWindow;
+    private ExplorerWindow? _explorerWindow;
     private bool _started, _exiting, _refusalShown;
 
     public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null)
@@ -143,6 +145,18 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void OpenTool(NovaTool tool, string? argument = null)
     {
+        if (tool == NovaTool.Explorer)
+        {
+            if (_explorerWindow is null)
+            {
+                _explorerWindow = new ExplorerWindow(this);
+                _explorerWindow.Closed += (_, _) => _explorerWindow = null;
+            }
+            if (argument is not null || _explorerWindow.Tabs.Count == 0)
+                _explorerWindow.OpenTab(argument);
+            Present(_explorerWindow);
+            return;
+        }
         if (_monitorWindow is null)
         {
             _monitorWindow = new MonitorWindow(this);
@@ -162,6 +176,11 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void Open(string target)
     {
+        if (Settings.Current.Explorer.OpenFolders && System.IO.Path.IsPathFullyQualified(target) && System.IO.Directory.Exists(target))
+        {
+            OpenTool(NovaTool.Explorer, target);
+            return;
+        }
         if (!ShellActions.Open(target))
             NovaDialog.Inform(Texts.Get("shell.openfailed"), target);
     }
@@ -197,6 +216,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         Try(() => _launcher?.CloseForever());
         Try(() => _settingsWindow?.Close());
         Try(() => _monitorWindow?.Close());
+        Try(() => _explorerWindow?.Close());
         _files?.Dispose();
         _messages.Dispose();
         Status.Dispose();

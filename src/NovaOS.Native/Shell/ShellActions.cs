@@ -12,7 +12,7 @@ public static class ShellActions
 {
     private const int CancelledByUser = 1223;
     private const uint FileMove = 1, FileCopy = 2, FileDelete = 3, FileRename = 4;
-    private const ushort RenameOnCollision = 0x8, AllowUndo = 0x40;
+    private const ushort MultipleTargets = 0x1, RenameOnCollision = 0x8, NoConfirmation = 0x10, AllowUndo = 0x40, WarnBeforeDeleting = 0x4000;
 
     public static bool Launch(AppEntry app, bool asAdministrator = false)
     {
@@ -67,13 +67,15 @@ public static class ShellActions
     }
 
     // Dateioperationen über Windows
-    public static bool Recycle(nint owner, IReadOnlyCollection<string> paths) => Run(owner, FileDelete, paths, null);
+    public static bool Recycle(nint owner, IReadOnlyCollection<string> paths, bool ask = true) =>
+        Run(owner, FileDelete, paths, null, ask ? WarnBeforeDeleting : (ushort)(NoConfirmation | WarnBeforeDeleting));
 
     public static bool Copy(nint owner, IReadOnlyCollection<string> paths, string folder) =>
         Run(owner, FileCopy, paths, folder, AreIn(paths, folder) ? RenameOnCollision : (ushort)0);
 
     public static bool Move(nint owner, IReadOnlyCollection<string> paths, string folder) =>
-        AreIn(paths, folder) || Run(owner, FileMove, paths, folder);
+        AreIn(paths, folder) || Run(owner, FileMove, paths, paths.Count == 1 ? folder
+            : string.Join('\0', paths.Select(path => Path.Combine(folder, Path.GetFileName(path.TrimEnd('\\'))))), paths.Count == 1 ? (ushort)0 : MultipleTargets);
 
     public static bool Rename(nint owner, string path, string name) =>
         Run(owner, FileRename, [path], Path.Combine(Path.GetDirectoryName(path)!, name));

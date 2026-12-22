@@ -15,6 +15,15 @@ public static class FileFinder
             ? FileSearch.Rank(query, indexed, limit)
             : FileSearch.Scan(query, UserFolders(), cancel, limit);
 
+    public static string? DownloadsFolder()
+    {
+        if (Shell32.SHGetKnownFolderPath(Downloads, 0, 0, out var path) != 0)
+            return null;
+        var folder = Marshal.PtrToStringUni(path);
+        Marshal.FreeCoTaskMem(path);
+        return folder;
+    }
+
     public static List<string> UserFolders()
     {
         var folders = new[]
@@ -22,11 +31,7 @@ public static class FileFinder
             Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures,
             Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.MyVideos,
         }.Select(Environment.GetFolderPath).ToList();
-        if (Shell32.SHGetKnownFolderPath(Downloads, 0, 0, out var path) == 0)
-        {
-            folders.Add(Marshal.PtrToStringUni(path) ?? "");
-            Marshal.FreeCoTaskMem(path);
-        }
+        folders.Add(DownloadsFolder() ?? "");
         return folders.Where(folder => folder.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 

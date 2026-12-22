@@ -11,8 +11,8 @@ public sealed class SettingsViewModel : ObservableObject
 {
     public static readonly IReadOnlyList<PageLink> Pages =
     [
-        new("appearance", "palette"), new("desktop", "image"), new("dock", "dock"), new("windows", "overview"), new("launcher", "apps"), new("notifications", "bell"),
-        new("system", "cpu"), new("backup", "backup"), new("about", "info"),
+        new("appearance", "palette"), new("desktop", "image"), new("dock", "dock"), new("windows", "overview"), new("launcher", "apps"), new("explorer", "folder"), new("notifications", "bell"),
+        new("system", "cpu"), new("control", "external"), new("backup", "backup"), new("about", "info"),
     ];
 
     public SettingsViewModel(INovaShell shell)
@@ -27,6 +27,7 @@ public sealed class SettingsViewModel : ObservableObject
     public DockSettings Dock => Shell.Settings.Current.Dock;
     public LauncherSettings Launcher => Shell.Settings.Current.Launcher;
     public WindowSettings Windows => Shell.Settings.Current.Windows;
+    public ExplorerSettings Explorer => Shell.Settings.Current.Explorer;
     public NotificationSettings Notifications => Shell.Settings.Current.Notifications;
     public StatusService Status => Shell.Status;
     public bool IsSafeMode => Shell.IsSafeMode;

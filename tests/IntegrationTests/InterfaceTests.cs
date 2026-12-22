@@ -216,6 +216,9 @@ public sealed partial class InterfaceTests
                 Save("Darstellung", settings);
                 Design.BuiltIn[0].ApplyTo(shell.Settings.Current);
 
+                shell.OpenSettings("control");
+                await Rendered();
+                Save("Windows-Einstellungen", Application.Current.Windows.OfType<SettingsWindow>().Single());
                 shell.OpenTool(NovaTool.Monitor);
                 var tasks = Application.Current.Windows.OfType<MonitorWindow>().Single();
                 Assert.True(await WpfHost.Until(() => tasks.Processes.Items.Count > 2));
@@ -434,7 +437,7 @@ public sealed partial class InterfaceTests
     private static async Task Rendered() => await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
 
     // Bilder nur auf Wunsch: Ordner in NOVAOS_SHOTS
-    private static void Save(string name, Window window)
+    internal static void Save(string name, Window window)
     {
         if (Environment.GetEnvironmentVariable("NOVAOS_SHOTS") is not { Length: > 0 } folder)
             return;

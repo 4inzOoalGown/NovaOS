@@ -26,9 +26,9 @@ public partial class NovaDialog
     }
 
     // null = abgebrochen
-    public static string? Ask(string title, string message, string accept, string initial = "")
+    public static string? Ask(string title, string message, string accept, string initial = "", int length = 40)
     {
-        var dialog = new NovaDialog { Input = { Visibility = Visibility.Visible, Text = initial } };
+        var dialog = new NovaDialog { Input = { Visibility = Visibility.Visible, MaxLength = length, Text = initial } };
         dialog.Heading.Text = title;
         dialog.Message.Text = message;
         dialog.AcceptButton.Content = accept;

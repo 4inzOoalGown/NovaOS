@@ -1,0 +1,55 @@
+<ui:NovaWindow x:Class="NovaOS.Explorer.ExplorerWindow"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="https://novaos/ui"
+               Title="Nova Explorer" Width="1180" Height="740" MinWidth="820" MinHeight="460" WindowStartupLocation="CenterScreen" PreviewKeyDown="OnKey" MouseDown="OnMouse">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="208" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <ListBox x:Name="Places" Style="{StaticResource Nova.List}" ItemContainerStyle="{StaticResource Nova.Navigation}" Margin="12,6,6,12"
+             PreviewMouseLeftButtonUp="OnPlace" KeyDown="OnPlaceKey" AutomationProperties.Name="{ui:T explorer.places}" />
+    <DockPanel Grid.Column="1" Margin="4,0,14,14">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="UndoButton" Style="{StaticResource Nova.IconButton}" Click="OnUndo" ToolTip="{ui:T explorer.undo.tip}" AutomationProperties.Name="{ui:T explorer.undo}"><ui:NovaIcon Kind="backup" Size="17" /></Button>
+          <Button Style="{StaticResource Nova.IconButton}" Click="OnTiles" ToolTip="{ui:T explorer.tiles}" AutomationProperties.Name="{ui:T explorer.tiles}"><ui:NovaIcon Kind="apps" Size="17" /></Button>
+          <Button Style="{StaticResource Nova.IconButton}" Click="OnSplit" ToolTip="{ui:T explorer.split}" AutomationProperties.Name="{ui:T explorer.split}"><ui:NovaIcon Kind="snap-left" Size="17" /></Button>
+          <Button Style="{StaticResource Nova.IconButton}" Click="OnPreview" ToolTip="{ui:T explorer.preview}" AutomationProperties.Name="{ui:T explorer.preview}"><ui:NovaIcon Kind="image" Size="17" /></Button>
+        </StackPanel>
+        <Button x:Name="NewTab" DockPanel.Dock="Right" Style="{StaticResource Nova.IconButton}" Click="OnNewTab" ToolTip="{ui:T explorer.newtab.tip}" AutomationProperties.Name="{ui:T explorer.newtab}"><ui:NovaIcon Kind="plus" Size="16" /></Button>
+        <ItemsControl x:Name="TabStrip" Focusable="False">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border x:Name="Tab" CornerRadius="8" Padding="12,0,4,0" Margin="0,0,4,0" Height="34" MaxWidth="210" Background="Transparent" MouseLeftButtonDown="OnTab" MouseDown="OnTabDown" AutomationProperties.Name="{Binding Title}">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Nova.IconButton}" Focusable="False" Width="24" Height="24" Margin="6,0,0,0" Click="OnCloseTab" AutomationProperties.Name="{ui:T explorer.closetab}"><ui:NovaIcon Kind="close" Size="10" /></Button>
+                  <TextBlock Style="{StaticResource Nova.Body}" FontSize="13" Text="{Binding Title}" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="Tab" Property="Background" Value="{DynamicResource Nova.AccentSoft}" /></DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+      <DockPanel x:Name="Working" DockPanel.Dock="Bottom" Margin="4,8,4,0" Visibility="Collapsed">
+        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Nova.Caption}" Text="{ui:T explorer.zipping}" Margin="0,0,14,0" />
+        <ProgressBar x:Name="Progress" Maximum="1" VerticalAlignment="Center" />
+      </DockPanel>
+      <Grid x:Name="Stage">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition x:Name="RightColumn" Width="0" />
+          <ColumnDefinition x:Name="PreviewColumn" Width="0" />
+        </Grid.ColumnDefinitions>
+        <ContentPresenter x:Name="LeftHost" />
+        <ContentPresenter x:Name="RightHost" Grid.Column="1" Margin="8,0,0,0" />
+        <Border x:Name="PreviewHost" Grid.Column="2" Margin="8,0,0,0" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Nova.Border}" Background="{DynamicResource Nova.Field}" />
+      </Grid>
+    </DockPanel>
+  </Grid>
+</ui:NovaWindow>

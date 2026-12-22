@@ -19,7 +19,7 @@ public static class FileSearch
         var options = new EnumerationOptions
         {
             IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint,
+            AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
         };
         var seen = 0;
         while (queue.Count > 0 && seen < maxEntries)
@@ -35,7 +35,7 @@ public static class FileSearch
                     if (entry.Name.StartsWith('.') || Skipped.Contains(entry.Name))
                         continue;
                     var isFolder = (entry.Attributes & FileAttributes.Directory) != 0;
-                    if (isFolder && depth < maxDepth)
+                    if (isFolder && depth < maxDepth && ((entry.Attributes & FileAttributes.ReparsePoint) == 0 || entry.LinkTarget is null))
                         queue.Enqueue((entry.FullName, depth + 1));
                     var score = Score(entry.Name, isFolder, query);
                     if (score >= MinScore)

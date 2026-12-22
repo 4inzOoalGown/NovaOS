@@ -33,9 +33,10 @@ public sealed class NovaSettings
     public LauncherSettings Launcher { get; set; } = new();
     public WindowSettings Windows { get; set; } = new();
     public NotificationSettings Notifications { get; set; } = new();
+    public ExplorerSettings Explorer { get; set; } = new();
 
     [JsonIgnore]
-    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications];
+    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer];
 
     // Ungültige Werte korrigieren
     public void Normalize()
@@ -47,6 +48,8 @@ public sealed class NovaSettings
         Launcher ??= new();
         Windows ??= new();
         Notifications ??= new();
+        Explorer ??= new();
+        Explorer.Favorites = (Explorer.Favorites ?? []).Where(path => !string.IsNullOrWhiteSpace(path)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         Appearance.Transparency = Math.Clamp(Appearance.Transparency, 0, 100);
         if (!NovaColor.TryParse(Appearance.Accent, out _))
@@ -219,4 +222,19 @@ public sealed class NotificationSettings : ObservableObject
 
     public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
     public bool ShowContent { get => _showContent; set => Set(ref _showContent, value); }
+}
+
+public sealed class ExplorerSettings : ObservableObject
+{
+    private bool _openFolders = true;
+    private bool _showHidden, _tiles, _split;
+    private bool _preview = true;
+    private List<string> _favorites = [];
+
+    public bool OpenFolders { get => _openFolders; set => Set(ref _openFolders, value); }
+    public bool ShowHidden { get => _showHidden; set => Set(ref _showHidden, value); }
+    public bool Tiles { get => _tiles; set => Set(ref _tiles, value); }
+    public bool Split { get => _split; set => Set(ref _split, value); }
+    public bool Preview { get => _preview; set => Set(ref _preview, value); }
+    public List<string> Favorites { get => _favorites; set => Set(ref _favorites, value); }
 }

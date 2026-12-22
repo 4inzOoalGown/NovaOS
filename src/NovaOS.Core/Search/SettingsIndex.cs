@@ -16,7 +16,7 @@ public static class SettingsIndex
 
     public static readonly IReadOnlyList<SettingLink> Links =
     [
-        Tool("monitor"), Nova("appearance"), Nova("desktop"), Nova("dock"), Nova("windows"), Nova("launcher"), Nova("notifications"), Nova("system"), Nova("backup"), Nova("about"),
+        Tool("explorer"), Tool("monitor"), Nova("appearance"), Nova("desktop"), Nova("dock"), Nova("windows"), Nova("launcher"), Nova("explorer"), Nova("notifications"), Nova("system"), Nova("control"), Nova("backup"), Nova("about"),
         Windows("display"), Windows("sound"), Windows("network"), Windows("wifi", "network-wifi"), Windows("bluetooth"),
         Windows("notifications"), Windows("power", "powersleep"), Windows("storage", "storagesense"), Windows("update", "windowsupdate"),
         Windows("apps", "appsfeatures"), Windows("defaults", "defaultapps"), Windows("startup", "startupapps"),
@@ -24,6 +24,19 @@ public static class SettingsIndex
         Windows("datetime", "dateandtime"), Windows("accounts", "yourinfo"), Windows("printers"), Windows("taskbar"),
         Windows("accessibility", "easeofaccess"), Windows("recovery"), Windows("gaming", "gaming-gamemode"), Windows("security", "windowsdefender"),
     ];
+
+    // Windows-Einstellungen nach Bereichen
+    public static readonly IReadOnlyList<(string Key, string[] Names)> Groups =
+    [
+        ("control.devices", ["display", "sound", "bluetooth", "printers", "mouse", "keyboard"]),
+        ("control.network", ["network", "wifi"]),
+        ("control.apps", ["apps", "defaults", "startup", "gaming"]),
+        ("control.system", ["power", "storage", "notifications", "update", "recovery", "taskbar"]),
+        ("control.personal", ["accounts", "language", "datetime", "accessibility"]),
+        ("control.security", ["privacy", "security"]),
+    ];
+
+    public static SettingLink Link(string name) => Links.First(link => link.TitleKey == $"windows.{name}");
 
     private static SettingLink Tool(string name) => new($"tool.{name}", $"keywords.tool.{name}", ToolPrefix + name);
 

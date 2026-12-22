@@ -1,0 +1,23 @@
+<UserControl x:Class="NovaOS.Settings.Pages.ExplorerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="https://novaos/ui">
+  <StackPanel>
+    <Button Content="{ui:T explorer.launch}" HorizontalAlignment="Left" Margin="0,0,0,14" Click="OnOpen" />
+    <ui:SettingRow Icon="folder" Title="{ui:T set.explorer.openfolders}" Description="{ui:T set.explorer.openfolders.info}">
+      <ui:NovaSwitch IsChecked="{Binding Explorer.OpenFolders}" AutomationProperties.Name="{ui:T set.explorer.openfolders}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="file" Title="{ui:T set.explorer.showhidden}" Description="{ui:T set.explorer.showhidden.info}">
+      <ui:NovaSwitch IsChecked="{Binding Explorer.ShowHidden}" AutomationProperties.Name="{ui:T set.explorer.showhidden}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="apps" Title="{ui:T set.explorer.tiles}" Description="{ui:T set.explorer.tiles.info}">
+      <ui:NovaSwitch IsChecked="{Binding Explorer.Tiles}" AutomationProperties.Name="{ui:T set.explorer.tiles}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="snap-left" Title="{ui:T set.explorer.split}" Description="{ui:T set.explorer.split.info}">
+      <ui:NovaSwitch IsChecked="{Binding Explorer.Split}" AutomationProperties.Name="{ui:T set.explorer.split}" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="image" Title="{ui:T set.explorer.preview}" Description="{ui:T set.explorer.preview.info}">
+      <ui:NovaSwitch IsChecked="{Binding Explorer.Preview}" AutomationProperties.Name="{ui:T set.explorer.preview}" />
+    </ui:SettingRow>
+  </StackPanel>
+</UserControl>
