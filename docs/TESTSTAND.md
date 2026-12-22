@@ -1,4 +1,4 @@
-# Teststand 0.5.0-alpha
+# Teststand 0.6.0-alpha
 
 Stand: 22.12.2026
 
@@ -8,12 +8,14 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 314 Unit-Tests | Linux | alle bestanden |
-| 38 Integrationstests | Wine 9.0, ein Bildschirm | 33 bestanden, 5 übersprungen |
-| 38 Integrationstests | Wine 9.0, zwei Bildschirme | 34 bestanden, 4 übersprungen |
+| 335 Unit-Tests | Linux | alle bestanden |
+| 41 Integrationstests | Wine 9.0, ein Bildschirm | 35 bestanden, 6 übersprungen |
+| 41 Integrationstests | Wine 9.0, zwei Bildschirme | 36 bestanden, 5 übersprungen |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
+
+Der Nova Store wird mit einer Testquelle geprüft, die nichts installiert. Der Test mit dem echten WinGet läuft nur, wo es vorhanden ist, in Wine wird er übersprungen.
 
 Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge als Testdaten beschriftet sind. Im Programm selbst gibt es keine erfundenen Benachrichtigungen.
 
@@ -38,6 +40,8 @@ Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge
 - Werbe-ID umschalten, Autostart-Eintrag ausschalten, NovaOS ein- und austragen, alles zurücknehmen, jeweils mit Blick in die Registry von Wine
 - Aufräumen: eine alte Testdatei gefunden und gelöscht, eine neue blieb liegen
 - Nova Gaming Hub: nachgebaute Bibliothek von Steam und Epic Games, ein Testprogramm als laufendes Spiel erkannt, Gaming-Modus an und wieder aus, Spielrunde gemessen
+- Nova Store ohne WinGet: Hinweis statt Fehler
+- WinGet-Bibliothek 1.30.320 von Microsoft, für Wine angepasst, mit einem getrennten Testprogramm: Verbindung, Version und die Liste der Paketquellen. Suchen und Installieren scheitern dort, weil Wine die App-Paket-Verwaltung von Windows fehlt
 - Alle Einstellungsseiten, Design per Klick, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe
 
 ## Noch ungeprüft
@@ -77,4 +81,6 @@ Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
 | Echte Installationen von Steam, Epic Games, Xbox und Battle.net, Start über die Plattform | nicht vorhanden, geprüft sind nachgebaute Dateien |
 | Controller | keiner vorhanden, die Steuerung ist nur automatisch getestet |
 | Bildschirm anlassen und Energiesparplan beim Spielen | Wine schaltet keinen Bildschirm ab und kennt keine Energiesparpläne |
+| Nova Store: Suchen, Installieren, Aktualisieren und Entfernen mit WinGet | WinGet gibt es in Wine nicht, geprüft ist nur der Ablauf mit der Testquelle |
+| Gültige Signaturen und Namen der Unterzeichner | nur eine fehlende Signatur ist geprüft |
 | Vollbildspiele, Spieleplattformen und Anti-Cheat | keine Spiele vorhanden, **keine Aussage zur Kompatibilität** |

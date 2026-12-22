@@ -9,6 +9,7 @@ NovaOS.Desktop   Programm, Desktop, Start und Ende
  ├─ NovaOS.Overview   Fensterübersicht
  ├─ NovaOS.Explorer   Dateimanager
  ├─ NovaOS.Gaming     Spielebibliothek und Gaming-Modus
+ ├─ NovaOS.Store      Softwareverwaltung
  ├─ NovaOS.Monitor    Prozesse, Leistung, Autostart, Dienste
  ├─ NovaOS.Settings   Einstellungsfenster
  └─ NovaOS.UI         Designsystem, Steuerelemente, gemeinsame Dienste
@@ -16,7 +17,7 @@ NovaOS.Desktop   Programm, Desktop, Start und Ende
          └─ NovaOS.Core   Logik ohne Windows und ohne Oberfläche
 ```
 
-Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, deshalb ist die gesamte Logik dort ohne Windows testbar. Weitere Module (Store und andere) kommen als eigene Projekte dazu, sobald sie Code enthalten. Leere Projekte gibt es absichtlich nicht.
+Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, deshalb ist die gesamte Logik dort ohne Windows testbar. Weitere Module kommen als eigene Projekte dazu, sobald sie Code enthalten. Leere Projekte gibt es absichtlich nicht.
 
 | Ordner | Inhalt |
 | --- | --- |
@@ -34,7 +35,7 @@ Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, de
 
 **JSON statt SQLite.** Einstellungen und Startverlauf sind wenige Kilobyte groß. SQLite kommt, sobald ein Modul größere Datenmengen speichert.
 
-**Keine fremden Pakete im Programm.** Nur die Tests nutzen xUnit.
+**Möglichst keine fremden Pakete.** Im Programm steckt nur `Microsoft.WindowsPackageManager.ComInterop`, die Beschreibung der WinGet-Schnittstelle von Microsoft. Die Tests nutzen xUnit.
 
 **Ordner statt einzelner EXE.** Die Ein-Datei-Variante startet unter Wine nicht und wäre damit ungeprüft.
 
@@ -133,6 +134,21 @@ Laufende Spiele erkennt NovaOS nur am Programmpfad. Dafür reicht `PROCESS_QUERY
 Den alten Energiesparplan sichert der Gaming-Modus in `gaming.json`, bevor er ihn wechselt. Nach einem Absturz stellt der nächste Start ihn wieder her. Hast du den Plan inzwischen selbst geändert, bleibt deine Wahl. Zeiten im Standby zählen nicht als Spielzeit.
 
 „Nicht stören“ schaltet NovaOS nicht um, weil Windows dafür keine dokumentierte Schnittstelle hat. Es öffnet die passende Seite von Windows.
+
+## Nova Store
+
+NovaOS spricht mit WinGet über dessen COM-Schnittstelle, nicht über die Textausgabe von `winget.exe`. Die Textausgabe ist übersetzt und gekürzt, die Schnittstelle liefert echte Fortschrittswerte, Herausgeber und Fehlercodes. Die Installation läuft im Dienst von WinGet, die Rechteabfrage kommt von Windows.
+
+Die Pakete von Microsoft setzen das Windows-SDK 26100 beim Bauen voraus. NovaOS selbst läuft weiter ab Build 19041.
+
+- WinGet vergleicht jede Datei mit der hinterlegten Prüfsumme. NovaOS schaltet diese Prüfung nie ab.
+- Quellen mit eigenen Bedingungen, etwa der Microsoft Store, bleiben aus, bis der Benutzer zustimmt. Gemerkt wird ein Fingerabdruck des Wortlauts, bei neuen Bedingungen fragt NovaOS erneut. Sind die Bedingungen nicht abrufbar, bleibt die Quelle aus.
+- Fällt eine Quelle aus, arbeiten die übrigen weiter, und NovaOS nennt die ausgefallene.
+- Teile von Windows und gemeinsame Laufzeiten stehen auf einer Sperrliste und lassen sich nicht entfernen.
+- Links aus Paketquellen öffnet NovaOS nur, wenn es Webadressen sind.
+- Aufträge laufen nacheinander, weil der Windows Installer nur eine Installation zugleich zulässt.
+- Die Signatur prüft NovaOS erst am installierten Programm. Vorher müsste es jede Datei doppelt herunterladen.
+- Die Kategorien sind eine feste Liste im Quellcode, weil WinGet keine Kategorien kennt. Bilder lädt NovaOS nicht nach.
 
 ## Aufräumen
 

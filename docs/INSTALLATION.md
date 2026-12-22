@@ -1,4 +1,4 @@
-# NovaOS 0.5.0-alpha ausprobieren
+# NovaOS 0.6.0-alpha ausprobieren
 
 NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben Windows läuft.
 
@@ -19,7 +19,7 @@ NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben W
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-0.5.0-alpha-win-x64.zip
+Get-FileHash .\NovaOS-0.6.0-alpha-win-x64.zip
 ```
 
 Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Einstellungen werden übernommen.
@@ -39,6 +39,7 @@ Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Ein
 | Desktop anzeigen | Schmale Schaltfläche am Ende des Docks, zweiter Klick holt die Fenster zurück |
 | WLAN, Bluetooth, Lautstärke, virtuelle Desktops | Klick auf die Symbole neben der Uhr |
 | Benachrichtigungen | Einstellungen → Benachrichtigungen → einschalten, dann die Glocke im Dock |
+| Programme installieren | Rechtsklick auf das Dock → „Nova Store“ |
 | Spiele | Rechtsklick auf das Dock → „Nova Gaming Hub“ |
 | Datenschutz, Energie, Aufräumen | Einstellungen von NovaOS öffnen |
 | Dateimanager | Ordner auf dem Desktop öffnen oder im Startmenü „Nova Explorer“ tippen |

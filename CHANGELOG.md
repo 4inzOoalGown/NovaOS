@@ -2,6 +2,20 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.6.0-alpha (2026-12-22)
+
+Nova Store.
+
+- Programme suchen, installieren, aktualisieren und entfernen mit WinGet
+- Auswahl nach Kategorien, Favoriten, mehrere Programme auf einmal
+- Vor jeder Änderung eine Bestätigung mit Liste und Bedingungen des Herstellers
+- Aufträge laufen nacheinander, mit Fortschritt und Abbrechen
+- Herausgeber, Lizenz, Links und Signatur des installierten Programms
+- Übersicht der Paketquellen; Quellen mit eigenen Bedingungen bleiben aus, bis du zustimmst
+- Teile von Windows und gemeinsame Laufzeiten lassen sich nicht entfernen
+
+Noch nie mit WinGet unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.5.0-alpha (2026-12-22)
 
 Nova Gaming Hub.

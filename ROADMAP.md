@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.5.0-alpha
+Stand: Version 0.6.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -99,7 +99,13 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 
 ## 0.6 Softwareverwaltung
 
-⬜ Nova Store auf Grundlage von WinGet, Softwareupdates.
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Oberfläche mit Kategorien, Favoriten, Mehrfachauswahl und Bestätigung | ✅ | mit einer Testquelle geprüft |
+| Aufträge nacheinander, Fortschritt, Abbrechen | ✅ | mit einer Testquelle geprüft |
+| Anbindung an WinGet: Quellen lesen | 🔵 | gleiche Aufrufe mit der echten WinGet-Bibliothek in Wine geprüft, nicht mit dem Dienst von Windows |
+| Suchen, installieren, aktualisieren, entfernen über WinGet | 🔵 | in Wine nicht möglich |
+| Signatur installierter Programme | 🔵 | erkannt wird eine fehlende Signatur, eine gültige ist ungeprüft |
 
 ## 0.7 Updates und Wiederherstellung
 
