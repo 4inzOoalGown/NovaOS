@@ -1,4 +1,4 @@
-# NovaOS 0.6.0-alpha ausprobieren
+# NovaOS 0.7.0-alpha ausprobieren
 
 NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben Windows läuft.
 
@@ -19,7 +19,7 @@ NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben W
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-0.6.0-alpha-win-x64.zip
+Get-FileHash .\NovaOS-0.7.0-alpha-win-x64.zip
 ```
 
 Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Einstellungen werden übernommen.
@@ -40,6 +40,8 @@ Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Ein
 | WLAN, Bluetooth, Lautstärke, virtuelle Desktops | Klick auf die Symbole neben der Uhr |
 | Benachrichtigungen | Einstellungen → Benachrichtigungen → einschalten, dann die Glocke im Dock |
 | Programme installieren | Rechtsklick auf das Dock → „Nova Store“ |
+| Windows Update ansehen und regeln | Rechtsklick auf das Dock → „Nova Update“ |
+| Sicherungen und Änderungen an Windows | Einstellungen → Sicherung und Rückkehr |
 | Spiele | Rechtsklick auf das Dock → „Nova Gaming Hub“ |
 | Datenschutz, Energie, Aufräumen | Einstellungen von NovaOS öffnen |
 | Dateimanager | Ordner auf dem Desktop öffnen oder im Startmenü „Nova Explorer“ tippen |
@@ -65,16 +67,17 @@ Im Ordner von NovaOS in die Adresszeile `cmd` eingeben, dann:
 | --- | --- |
 | `NovaOS.exe --exit` | beendet eine laufende Instanz |
 | `NovaOS.exe --safe` | Notfallmodus: ohne Desktop, Glaseffekte und Animationen |
+| `NovaOS.exe --undo` | nimmt alle Änderungen an Windows zurück, ohne NovaOS zu öffnen. NovaOS muss dafür beendet sein |
 | `NovaOS.exe --no-glass` | nur ohne Glaseffekte, zum Beispiel bei schwarzen Flächen |
 | `NovaOS.exe --reset` | Startet mit Standardeinstellungen, die alten bleiben als `settings.json.reset` erhalten |
 
-Nach zwei Abstürzen in Folge startet NovaOS von selbst im Notfallmodus. Das Protokoll liegt in `%LOCALAPPDATA%\NovaOS\logs\novaos.log`. Es bleibt auf dem PC, kann aber Namen von Dateien und Programmen enthalten.
+Nach einem Absturz startet NovaOS von selbst neu, nach dem zweiten in Folge im Notfallmodus. Stürzt auch der ab, bleibt NovaOS aus. Das Protokoll liegt in `%LOCALAPPDATA%\NovaOS\logs\novaos.log`. Es bleibt auf dem PC, kann aber Namen von Dateien und Programmen enthalten.
 
 ## Entfernen
 
-1. In den Einstellungen unter „Sicherung und Rückkehr“ die Änderungen an Windows zurücknehmen und „NovaOS mit Windows starten“ ausschalten. Die alten Werte liegen im Ordner aus Schritt 4.
-2. NovaOS beenden.
-3. Den entpackten Ordner löschen.
-4. Den Ordner `%LOCALAPPDATA%\NovaOS` löschen.
+1. Einstellungen → Sicherung und Rückkehr → „NovaOS entfernen“. NovaOS stellt alle geänderten Windows-Werte zurück, trägt sich aus dem Autostart aus und beendet sich. Es fragt, ob deine NovaOS-Daten gelöscht werden sollen.
+2. Den entpackten Ordner löschen.
 
-Weitere Spuren legt NovaOS nicht an.
+Startet NovaOS nicht mehr, geht dasselbe mit `NovaOS.exe --undo`. Danach den entpackten Ordner und `%LOCALAPPDATA%\NovaOS` löschen. Lösche `%LOCALAPPDATA%\NovaOS` nie vorher, dort liegen die alten Windows-Werte.
+
+Programme aus dem Nova Store und Wiederherstellungspunkte bleiben erhalten. Weitere Spuren legt NovaOS nicht an.

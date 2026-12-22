@@ -3,12 +3,13 @@
 ## Grundsätze
 
 - NovaOS läuft mit normalen Benutzerrechten.
-- Es verändert keine Systemdateien und keine Richtlinien.
-- Einstellungen von Windows ändert es nur auf Klick, nur für den angemeldeten Benutzer und erst, nachdem der alte Wert gesichert ist.
+- Es verändert keine Systemdateien. Richtlinien setzt es nur für Windows Update, nur auf Klick und nur mit deiner Zustimmung in der Benutzerkontensteuerung.
+- Einstellungen von Windows ändert es nur auf Klick und erst, nachdem der alte Wert gesichert ist. Außer den Regeln für Windows Update gelten sie nur für den angemeldeten Benutzer.
 - Beim Aufräumen löscht es nur, was du auswählst und bestätigst.
-- Defender, Firewall, Secure Boot, TPM, BitLocker, Benutzerkontensteuerung und Windows Update bleiben unberührt.
+- Defender, Firewall, Secure Boot, TPM, BitLocker, und Benutzerkontensteuerung bleiben unberührt. Windows Update schaltet es nie ab, es kann Updates nur so weit aufschieben, wie Microsoft es vorsieht.
+- Für Update-Regeln und Wiederherstellungspunkte startet NovaOS sich kurz selbst mit Administratorrechten. Dieser Prozess nimmt nur eine feste Liste von Werten an, prüft jeden Bereich und endet sofort. Lege NovaOS in einen Ordner, in den nur du schreiben kannst, denn die Programmdateien sind noch nicht signiert.
 - Es lädt keinen Code in andere Prozesse und liest deren Speicher nicht.
-- Es baut selbst keine Netzwerkverbindungen auf und überträgt keine Daten. Im Nova Store fragt WinGet seine Paketquellen ab, aber nur, solange du ihn benutzt. Gelesen werden nur Name und Art der Verbindung und die Datenmenge.
+- Es überträgt keine Daten über dich. Eine eigene Verbindung baut es nur auf, wenn du nach einer neuen Version von NovaOS suchst: eine Anfrage an GitHub, das dabei deine IP-Adresse sieht. Windows Update fragt es nur auf Knopfdruck ab. Im Nova Store fragt WinGet seine Paketquellen ab, aber nur, solange du ihn benutzt. Gelesen werden nur Name und Art der Verbindung und die Datenmenge.
 - Es verschiebt, minimiert und schließt Fenster anderer Programme nur auf Klick oder Tastendruck.
 - WLAN und Bluetooth schaltet es nur auf Klick, Tastenkombinationen für virtuelle Desktops sendet es nur auf Klick.
 - Benachrichtigungen liest es erst nach dem Einschalten und mit Zustimmung in Windows. Es speichert sie nicht.
@@ -18,7 +19,7 @@
 - In Spiele und Anti-Cheat greift es nicht ein. Laufende Spiele erkennt es nur am Programmpfad.
 - Prozesse und Dienste beendet es nur nach Rückfrage. Dienste brauchen zusätzlich die Zustimmung in der Benutzerkontensteuerung, die Sicherheitsdienste von Windows sind gesperrt.
 
-Diese Grundsätze gelten für 0.6.0-alpha.
+Diese Grundsätze gelten für 0.7.0-alpha.
 
 ## Unterstützte Versionen
 

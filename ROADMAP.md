@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.6.0-alpha
+Stand: Version 0.7.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -111,9 +111,16 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 
 | Funktion | Stand | Hinweis |
 | --- | --- | --- |
-| Update-Manager | ⬜ | |
-| Sicherung und Wiederherstellung | 🟡 | bisher nur für NovaOS-Einstellungen |
-| Notfallmodus | ✅ | startet nach zwei Abstürzen von selbst |
+| Updates suchen, einordnen, Verlauf, ausstehender Neustart | 🔵 | Oberfläche mit einer Testquelle geprüft, die Schnittstelle fehlt in Wine |
+| Regeln: Pause, Aufschub, Treiber, Nachfrage, Nutzungszeit | 🔵 | Schreiben und Zurücknehmen geprüft, die Wirkung in Windows nicht |
+| Neustart planen | 🔵 | Nachfrage geprüft, der Neustart selbst nicht ausgelöst |
+| Neue Versionen von NovaOS suchen | 🔵 | mit Testantworten geprüft; es gibt noch keine veröffentlichte Version |
+| Updates direkt in NovaOS installieren | – | nicht vorgesehen, das bleibt in den Windows-Einstellungen |
+| Tägliche Sicherungen, Export, Import, Wiederherstellen | ✅ | |
+| Änderungsprotokoll, einzeln und ganz zurücknehmen | ✅ | |
+| Wiederherstellungspunkt anlegen | 🔵 | in Wine nicht möglich, geprüft ist nur die Fehlermeldung |
+| Neustart nach Absturz, Notfallmodus | ✅ | nach dem dritten Absturz bleibt NovaOS aus und Windows allein |
+| NovaOS vollständig entfernen | ✅ | den Programmordner löschst du selbst, bis es den Installer gibt |
 
 ## 0.8 Installation
 

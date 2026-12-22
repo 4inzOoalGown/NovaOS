@@ -10,6 +10,7 @@ NovaOS.Desktop   Programm, Desktop, Start und Ende
  ├─ NovaOS.Explorer   Dateimanager
  ├─ NovaOS.Gaming     Spielebibliothek und Gaming-Modus
  ├─ NovaOS.Store      Softwareverwaltung
+ ├─ NovaOS.Update     Windows Update und eigene Versionen
  ├─ NovaOS.Monitor    Prozesse, Leistung, Autostart, Dienste
  ├─ NovaOS.Settings   Einstellungsfenster
  └─ NovaOS.UI         Designsystem, Steuerelemente, gemeinsame Dienste
@@ -119,9 +120,13 @@ Dienste startet und beendet `sc.exe` über die Benutzerkontensteuerung. Prozesse
 
 Jede Änderung läuft über `WindowsChanges`. Der alte Wert steht in `changes.json`, bevor der neue geschrieben wird. Lässt sich die Datei nicht schreiben, ändert NovaOS nichts. Beim Zurücknehmen gilt: Hat inzwischen jemand anderes den Wert geändert, bleibt er stehen.
 
-NovaOS schreibt nur in den Bereich des angemeldeten Benutzers (`HKCU`) und braucht deshalb keine Administratorrechte. Es setzt keine Richtlinien, denn sonst zeigt Windows „Einige Einstellungen werden von Ihrer Organisation verwaltet“. Die Datenschutz-Werte beschreibt Microsoft in [Manage connections from Windows operating system components to Microsoft services](https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services). Die Diagnosedaten selbst lassen sich nur über Windows oder Richtlinien einstellen, deshalb öffnet NovaOS dafür die Seite von Windows.
+NovaOS schreibt fast alles in den Bereich des angemeldeten Benutzers (`HKCU`) und braucht dafür keine Administratorrechte. Die einzige Ausnahme sind die Regeln für Windows Update, siehe [Nova Update](#nova-update). Richtlinien meidet es sonst, denn mit ihnen zeigt Windows „Einige Einstellungen werden von Ihrer Organisation verwaltet“. Die Datenschutz-Werte beschreibt Microsoft in [Manage connections from Windows operating system components to Microsoft services](https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services). Die Diagnosedaten selbst lassen sich nur über Windows oder Richtlinien einstellen, deshalb öffnet NovaOS dafür die Seite von Windows.
 
 Ausgeschaltete Autostart-Einträge nimmt NovaOS aus dem Autostart und bewahrt sie in `startup.json` und im Ordner `startup` auf. Windows selbst merkt sich den Schalter aus dem Task-Manager in einem undokumentierten Format, das NovaOS weder liest noch schreibt.
+
+Mehrere Werte lassen sich gebündelt schreiben. Bricht das ab, etwa weil die Rechteabfrage abgelehnt wird, liest NovaOS jeden Wert nach und behält nur die Einträge, die wirklich gelten.
+
+`changes.json` enthält, was gerade geändert ist. `journal.json` ist der Verlauf mit den letzten 300 Änderungen und Rücknahmen.
 
 Die Energieeinstellungen nutzen die Power-Funktionen von Windows (`powrprof.dll`).
 
@@ -150,6 +155,19 @@ Die Pakete von Microsoft setzen das Windows-SDK 26100 beim Bauen voraus. NovaOS 
 - Die Signatur prüft NovaOS erst am installierten Programm. Vorher müsste es jede Datei doppelt herunterladen.
 - Die Kategorien sind eine feste Liste im Quellcode, weil WinGet keine Kategorien kennt. Bilder lädt NovaOS nicht nach.
 
+## Nova Update
+
+NovaOS liest Windows Update über den Windows Update Agent (`Microsoft.Update.Session`). Suchen, Verlauf und Neustartstatus gehen ohne Administratorrechte. Installiert wird in den Windows-Einstellungen: Dort greifen Neustartlogik, Fehlerbehandlung und Rücknahme von Windows, eine zweite Installationslogik daneben wäre nur eine Fehlerquelle.
+
+Die Regeln sind Richtlinien unter `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate`, beschrieben in [Configure Windows Update client policies](https://learn.microsoft.com/windows/deployment/update/waas-configure-wufb) und [Manage device restarts after updates](https://learn.microsoft.com/windows/deployment/update/waas-restart). Für die Pause nennt Microsoft an einer Stelle ein Datum und an einer anderen eine Zahl. NovaOS schreibt das Datum, wie es die Richtlinienreferenz beschreibt.
+
+- Alle Änderungen einer Wahl gehen mit einem Aufruf von `NovaOS.exe --policies=…` über die Benutzerkontensteuerung. Der Prozess mit Rechten kennt nur eine feste Liste von Namen und Bereichen, schreibt keine Dateien und endet sofort.
+- `NoAutoUpdate`, der Schalter zum Abschalten von Windows Update, steht nicht auf dieser Liste.
+- Regeln fremder Herkunft zeigt NovaOS an und ändert sie nur auf Klick. Beim Zurücknehmen kommen sie wieder.
+- Der geplante Neustart ist kein Auftrag an Windows, sondern läuft in NovaOS. Er erzwingt nichts: Programme mit ungespeicherten Daten können ihn aufhalten.
+
+Ein Wiederherstellungspunkt entsteht über die WMI-Klasse `SystemRestore`. Windows legt höchstens einen in 24 Stunden an und meldet trotzdem Erfolg. NovaOS vergleicht deshalb die laufenden Nummern vorher und nachher und sagt, wenn keiner dazukam. Den Wert, der diese Grenze aufhebt, ändert es nicht.
+
 ## Aufräumen
 
 Suchen und Löschen sind getrennt. Vor dem Löschen prüft NovaOS jede Datei erneut: Sie muss im erlaubten Ordner liegen, darf über keine Verknüpfung erreicht werden und muss älter als 24 Stunden sein. Dabei zählt auch das Erstelldatum, weil entpackte Dateien oft ein altes Änderungsdatum tragen. Laufwerke, das Benutzerprofil, persönliche Ordner und alles darüber sind als Ziel gesperrt. Alte Windows-Updates räumt nur Windows selbst auf.
@@ -166,6 +184,10 @@ Alles liegt in `%LOCALAPPDATA%\NovaOS`. Die Umgebungsvariable `NOVAOS_DATA` legt
 | --- | --- |
 | `settings.json` | Einstellungen, dazu `.bak` mit dem vorigen Stand |
 | `history.json` | zuletzt gestartete Programme, abschaltbar |
+| `changes.json`, `journal.json` | geänderte Windows-Werte mit Original, Verlauf |
+| `startup.json`, `startup` | ausgeschaltete Autostart-Einträge |
+| `games.json`, `gaming.json`, `store.json` | Spiele und Spielzeit, Gaming-Modus, Favoriten im Store |
+| `backups` | die letzten 15 Sicherungen der Einstellungen |
 | `session.json` | Zähler für Abstürze und reservierter Randplatz |
 | `logs/novaos.log` | Protokoll, höchstens 1 MB plus eine ältere Datei |
 | `designs` | eigene Designs und ihre Bilder |
@@ -176,7 +198,8 @@ Geschrieben wird zuerst in eine temporäre Datei, dann wird ausgetauscht. Ist `s
 
 - Ein Fehler in der Oberfläche wird protokolliert, nach fünf Fehlern beendet sich NovaOS.
 - Der Explorer läuft immer weiter, darunter liegt also stets ein nutzbares Windows.
-- Nach zwei Abstürzen in Folge startet der Notfallmodus ohne Desktop, Glas und Animationen.
+- Nach einem Absturz startet NovaOS sich selbst neu. Der neue Prozess wartet, bis der alte beendet ist. Bei Hängern und Abstürzen außerhalb von .NET bietet Windows den Neustart an (`RegisterApplicationRestart`).
+- Nach zwei Abstürzen in Folge startet der Notfallmodus ohne Desktop, Glas und Animationen. Stürzt auch er ab, bleibt NovaOS aus und zeigt, wo das Protokoll liegt.
 - Bleibt nach einem Absturz reservierter Randplatz zurück, gibt ihn der nächste Start frei.
 
 ## Was aus dem alten NovaOS bleibt

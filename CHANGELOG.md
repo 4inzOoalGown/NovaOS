@@ -2,6 +2,24 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.7.0-alpha (2026-12-22)
+
+Nova Update und Wiederherstellung.
+
+- Nova Update zeigt Sicherheitsupdates, Treiber und optionale Updates getrennt an, dazu den Verlauf und ausstehende Neustarts
+- Regeln für Windows Update: Pause, Aufschub, keine Treiber, Nachfrage vor dem Herunterladen, Nutzungszeit. Übernommen wird alles mit einer einzigen Rechteabfrage
+- Neustart zu einer Uhrzeit planen, mit zwei Minuten Bedenkzeit und Rücksicht auf Spiele
+- Auf Knopfdruck nach neuen Versionen von NovaOS suchen
+- Tägliche Sicherungen der Einstellungen, zusätzlich vor jedem Import, Zurücksetzen und Wiederherstellen
+- Änderungsprotokoll: alles, was NovaOS an Windows geändert oder zurückgenommen hat, auch einzeln umkehrbar
+- Wiederherstellungspunkt von Windows anlegen
+- NovaOS startet nach einem Absturz selbst neu, zuletzt im Notfallmodus, und bleibt danach aus
+- NovaOS entfernen: Windows zurückstellen, Autostart austragen, auf Wunsch die eigenen Daten löschen
+- `NovaOS.exe --undo` nimmt alle Änderungen zurück, ohne NovaOS zu öffnen
+- Behoben: Schlug eine Änderung an Windows fehl, konnte ein falscher Eintrag im Protokoll bleiben
+
+Noch nie mit Windows Update unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.6.0-alpha (2026-12-22)
 
 Nova Store.
