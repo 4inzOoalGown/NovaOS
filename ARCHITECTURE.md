@@ -13,6 +13,7 @@ NovaOS.Desktop   Programm, Desktop, Start und Ende
  ├─ NovaOS.Update     Windows Update und eigene Versionen
  ├─ NovaOS.Monitor    Prozesse, Leistung, Autostart, Dienste
  ├─ NovaOS.Settings   Einstellungsfenster
+ ├─ NovaOS.Installer  NovaOS-Setup.exe, eigenes Programm
  └─ NovaOS.UI         Designsystem, Steuerelemente, gemeinsame Dienste
      └─ NovaOS.Native Windows-Schnittstellen
          └─ NovaOS.Core   Logik ohne Windows und ohne Oberfläche
@@ -167,6 +168,18 @@ Die Regeln sind Richtlinien unter `HKLM\SOFTWARE\Policies\Microsoft\Windows\Wind
 - Der geplante Neustart ist kein Auftrag an Windows, sondern läuft in NovaOS. Er erzwingt nichts: Programme mit ungespeicherten Daten können ihn aufhalten.
 
 Ein Wiederherstellungspunkt entsteht über die WMI-Klasse `SystemRestore`. Windows legt höchstens einen in 24 Stunden an und meldet trotzdem Erfolg. NovaOS vergleicht deshalb die laufenden Nummern vorher und nachher und sagt, wenn keiner dazukam. Den Wert, der diese Grenze aufhebt, ändert es nicht.
+
+## Nova Installer
+
+`NovaOS-Setup.exe` liegt im selben Paket wie `NovaOS.exe` und nutzt dieselben Bibliotheken. Installiert wird nach `%LOCALAPPDATA%\Programs\NovaOS`, eingetragen unter `HKCU\…\Uninstall\NovaOS`. Beides braucht keine Administratorrechte. MSI und MSIX wurden verworfen: MSI bringt für einen reinen Benutzerordner keinen Vorteil, MSIX verlangt eine Signatur und würde Registry-Zugriffe umleiten.
+
+- `NovaOS.files.json` führt jede Datei mit Größe und SHA-256. Das Bauskript erzeugt sie. Pfade außerhalb des Programmordners machen die Liste ungültig.
+- Neue Dateien kommen zuerst nach `.setup` im Zielordner und werden dort geprüft. Erst dann tauscht das Setup sie durch Umbenennen aus. Die alten Dateien bleiben liegen, bis auch Verknüpfungen, Registry und Einstellungen geschrieben sind. Bis dahin lässt sich alles zurücknehmen.
+- Eine Reparatur ist dieselbe Installation: Kopiert wird nur, was nicht zur Prüfsumme passt.
+- Abgewählte Bestandteile werden mitkopiert und nur ausgeschaltet. Sie machen wenige MB von etwa 160 MB aus, und das Einschalten braucht später kein Setup. Der Schalter steht in `settings.json`, `NovaModules` fragt ihn ab.
+- Einstellungen und Wiederherstellung gehören immer dazu, sonst gäbe es keinen Weg zurück. Desktop, Dock oder Startmenü muss an bleiben.
+- Vor dem Entfernen stellt `NovaOS.exe --undo` Windows zurück. Gelingt das nicht, fragt das Setup nach und behält auf jeden Fall die Daten mit den alten Werten.
+- Windows löscht laufende Programme nicht. Zum Entfernen startet das Setup deshalb aus einer Kopie im Temp-Ordner, die sich nach dem Schließen über einen kurzen `cmd`-Aufruf selbst löscht.
 
 ## Aufräumen
 

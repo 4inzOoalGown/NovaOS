@@ -1,28 +1,34 @@
-# NovaOS 0.7.0-alpha ausprobieren
+# NovaOS 0.8.0-alpha ausprobieren
 
-NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben Windows läuft.
+NovaOS läuft als normales Programm neben Windows. Du kannst es installieren oder ohne Installation direkt aus dem entpackten Ordner starten.
 
 **Diese Version wurde noch nicht unter Windows 11 getestet.** Speichere offene Arbeiten, bevor du sie zum ersten Mal startest.
 
 ## Voraussetzungen
 
 - Windows 11, 64 Bit
-- etwa 160 MB Speicherplatz
+- etwa 260 MB freier Speicherplatz, belegt werden 160 MB
 - .NET ist enthalten und muss nicht installiert werden
 
-## Starten
+## Installieren oder starten
 
 1. ZIP-Datei mit Rechtsklick → „Alle extrahieren“ entpacken, zum Beispiel nach `Dokumente\NovaOS`.
-2. `NovaOS.exe` im entpackten Ordner doppelklicken.
+2. `NovaOS-Setup.exe` doppelklicken und den Schritten folgen. Bevor sich etwas ändert, zeigt das Setup eine Vorschau. Ohne Installation: stattdessen `NovaOS.exe` doppelklicken.
 3. Zeigt Windows „Der Computer wurde durch Windows geschützt“, liegt das an der fehlenden Signatur. „Weitere Informationen“ → „Trotzdem ausführen“ startet NovaOS. Tu das nur, wenn die Datei direkt aus diesem Projekt stammt.
 
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-0.7.0-alpha-win-x64.zip
+Get-FileHash .\NovaOS-0.8.0-alpha-win-x64.zip
 ```
 
-Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Einstellungen werden übernommen.
+Nach der Installation kannst du den entpackten Ordner löschen. NovaOS steht im Startmenü von Windows.
+
+## Aktualisieren, reparieren, ändern
+
+Das Setup aus dem neuen oder demselben Paket noch einmal starten. Es beendet NovaOS, ersetzt fehlende, beschädigte und veraltete Dateien und behält deine Einstellungen. Bestandteile schaltest du auch ohne Setup um: Einstellungen → Bestandteile.
+
+Für Skripte: `NovaOS-Setup.exe --install --quiet`, dazu bei Bedarf `--profile=full`, `desktop` oder `gaming`, `--folder=…`, `--autostart` und `--desktop-link`. Der Rückgabewert 0 heißt gelungen.
 
 ## Bedienen
 
@@ -75,9 +81,10 @@ Nach einem Absturz startet NovaOS von selbst neu, nach dem zweiten in Folge im N
 
 ## Entfernen
 
-1. Einstellungen → Sicherung und Rückkehr → „NovaOS entfernen“. NovaOS stellt alle geänderten Windows-Werte zurück, trägt sich aus dem Autostart aus und beendet sich. Es fragt, ob deine NovaOS-Daten gelöscht werden sollen.
-2. Den entpackten Ordner löschen.
+Installiert: Windows-Einstellungen → Apps → Installierte Apps → NovaOS → Deinstallieren. Derselbe Weg liegt in NovaOS unter Einstellungen → Sicherung und Rückkehr → „NovaOS entfernen“. Das Setup stellt alle geänderten Windows-Werte zurück und löscht Programm, Verknüpfungen und Autostart. Ob auch deine NovaOS-Daten verschwinden, entscheidest du.
 
-Startet NovaOS nicht mehr, geht dasselbe mit `NovaOS.exe --undo`. Danach den entpackten Ordner und `%LOCALAPPDATA%\NovaOS` löschen. Lösche `%LOCALAPPDATA%\NovaOS` nie vorher, dort liegen die alten Windows-Werte.
+Ohne Installation: In NovaOS unter Sicherung und Rückkehr „NovaOS entfernen“ wählen, danach den entpackten Ordner löschen.
 
-Programme aus dem Nova Store und Wiederherstellungspunkte bleiben erhalten. Weitere Spuren legt NovaOS nicht an.
+Startet NovaOS nicht mehr, stellt `NovaOS.exe --undo` Windows zurück. Lösche `%LOCALAPPDATA%\NovaOS` nie vorher, dort liegen die alten Windows-Werte.
+
+Programme aus dem Nova Store und Wiederherstellungspunkte bleiben erhalten. Das Protokoll des Setups liegt unter `%TEMP%\NovaOS-Setup.log`. Weitere Spuren legt NovaOS nicht an.

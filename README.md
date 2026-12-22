@@ -4,7 +4,7 @@
 
 NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und eine eigene Fensterverwaltung über Windows 11, dazu einen Dateimanager und eine Prozessübersicht. Der Windows-Kernel, alle Treiber und alle Programme bleiben unverändert, damit Spiele, Hardware und Anti-Cheat weiter funktionieren können.
 
-**Stand: 0.7.0-alpha.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
+**Stand: 0.8.0-alpha.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
 
 > **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md).
 
@@ -26,6 +26,14 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 | --- | --- |
 | ![Nova Store](docs/bilder/store.jpg) | ![Aufträge](docs/bilder/store-auftraege.jpg) |
 
+| Setup: Bestandteile wählen | Setup: Vorschau der Änderungen |
+| --- | --- |
+| ![Bestandteile wählen](docs/bilder/setup.jpg) | ![Vorschau](docs/bilder/setup-vorschau.jpg) |
+
+| Ersteinrichtung | Bestandteile in den Einstellungen |
+| --- | --- |
+| ![Ersteinrichtung](docs/bilder/ersteinrichtung.jpg) | ![Bestandteile](docs/bilder/bestandteile.jpg) |
+
 | Nova Update, mit Testdaten | Regeln für Windows Update |
 | --- | --- |
 | ![Nova Update](docs/bilder/update.jpg) | ![Regeln](docs/bilder/update-regeln.jpg) |
@@ -38,8 +46,8 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 
 ## Ausprobieren
 
-1. `NovaOS-0.7.0-alpha-win-x64.zip` entpacken
-2. `NovaOS.exe` starten
+1. `NovaOS-0.8.0-alpha-win-x64.zip` entpacken
+2. `NovaOS-Setup.exe` starten und NovaOS installieren, oder ohne Installation direkt `NovaOS.exe` starten
 3. Beenden mit Rechtsklick auf Dock oder Desktop, dann „NovaOS beenden“
 
 Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfernen steht in [docs/INSTALLATION.md](docs/INSTALLATION.md).
@@ -48,6 +56,7 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 
 | Bereich | Funktionen |
 | --- | --- |
+| Nova Installer | Installation ohne Administratorrechte, Profile und einzelne Bestandteile, Prüfung von System, Speicherplatz und Dateien, Vorschau, Reparatur, vollständiges Entfernen, auch über „Installierte Apps“ in Windows |
 | Nova Desktop | Dateien des echten Desktop-Ordners, Mehrfachauswahl, Ziehen und Ablegen, Umbenennen, Papierkorb, Kontextmenüs, automatische oder freie Anordnung, verschiebbare Widgets für Uhr, Auslastung, Kalender, Netzwerk und Notizen, eigener Hintergrund je Bildschirm |
 | Nova Dock | Angeheftete und laufende Programme, Fenstervorschau, Sortieren per Ziehen, vier Bildschirmränder, automatisches Ausblenden, Uhr mit Kalender, Schnellzugriff mit WLAN, Bluetooth, Lautstärke und virtuellen Desktops, Benachrichtigungen, auf Wunsch ein Dock je Bildschirm |
 | Fenster | Übersicht aller offenen Fenster, Anordnen in Hälften, Vierteln und Dritteln, mehrere Fenster nebeneinander, „Desktop anzeigen“, Verschieben auf einen anderen Bildschirm |
@@ -60,14 +69,14 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 | Datenschutz | Acht dokumentierte Windows-Einstellungen, von der Werbe-ID bis zu Feedback-Anfragen, einzeln umkehrbar |
 | Aufräumen | Temporäre Dateien, Absturzabbilder, Fehlerberichte, Shader-Zwischenspeicher und Papierkorb, erst ansehen, dann löschen; große Dateien finden |
 | Energie | Energiesparplan wählen, Zeiten für Bildschirm und Standby |
-| Nova Settings | Designs mit Galerie, eigene Designs speichern und als Datei weitergeben, hell und dunkel, Akzentfarbe, Transparenz, Animationen, Deutsch und Englisch, Export, Import, Zurücksetzen |
+| Nova Settings | Ersteinrichtung in vier Schritten, Bestandteile ein- und ausschalten, Designs mit Galerie, eigene Designs speichern und als Datei weitergeben, hell und dunkel, Akzentfarbe, Transparenz, Animationen, Deutsch und Englisch, Export, Import, Zurücksetzen |
 | Sicherung und Rückkehr | Tägliche Sicherungen der Einstellungen, Änderungsprotokoll, jede Änderung an Windows einzeln oder ganz zurücknehmen, Wiederherstellungspunkte, Neustart nach Abstürzen, Notfallmodus, vollständig entfernen |
 
-Neu in 0.7 sind Nova Update und die erweiterte Sicherung. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
+Neu in 0.8 sind der Installer und die Ersteinrichtung. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
 
 Was Windows nicht erlaubt, baut NovaOS nicht nach: Fenster anderer Programme lassen sich nicht zwischen virtuellen Desktops verschieben, und Benachrichtigungen zeigt NovaOS nur, wenn Windows sie herausgibt und du zugestimmt hast.
 
-Ein Installer ist geplant und noch nicht vorhanden. Der Stand jedes Punkts steht in der [Roadmap](ROADMAP.md).
+Der Stand jedes Punkts steht in der [Roadmap](ROADMAP.md).
 
 ## Selbst bauen
 

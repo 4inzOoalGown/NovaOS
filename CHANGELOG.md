@@ -2,6 +2,22 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.8.0-alpha (2026-12-22)
+
+Nova Installer und Ersteinrichtung.
+
+- `NovaOS-Setup.exe` installiert NovaOS für deinen Benutzer, ohne Administratorrechte
+- Profile „Vollständig“, „Nur Desktop“ und „Gaming“ oder eigene Auswahl aus zwölf Bestandteilen
+- Prüfung von Windows-Version, Prozessor, Speicherplatz und Prüfsummen, danach eine Vorschau aller Änderungen
+- Reparatur ersetzt nur fehlende, beschädigte und veraltete Dateien
+- Schlägt etwas fehl oder brichst du ab, kommt der vorherige Stand zurück
+- Entfernen aus NovaOS, aus dem Setup oder über „Installierte Apps“ in Windows
+- Bestandteile lassen sich jederzeit in den Einstellungen ein- und ausschalten
+- Ersteinrichtung in vier Schritten, später erneut aufrufbar unter „Über NovaOS“
+- Setup ohne Fenster mit `--install --quiet` und `--uninstall --quiet`
+
+Noch nie unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.7.0-alpha (2026-12-22)
 
 Nova Update und Wiederherstellung.

@@ -1,4 +1,4 @@
-# Teststand 0.7.0-alpha
+# Teststand 0.8.0-alpha
 
 Stand: 22.12.2026
 
@@ -8,9 +8,9 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 359 Unit-Tests | Linux | alle bestanden |
-| 45 Integrationstests | Wine 9.0, ein Bildschirm | 38 bestanden, 7 übersprungen |
-| 45 Integrationstests | Wine 9.0, zwei Bildschirme | 39 bestanden, 6 übersprungen |
+| 379 Unit-Tests | Linux | alle bestanden |
+| 49 Integrationstests | Wine 9.0, ein Bildschirm | 42 bestanden, 7 übersprungen |
+| 49 Integrationstests | Wine 9.0, zwei Bildschirme | 43 bestanden, 6 übersprungen |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
@@ -46,6 +46,10 @@ Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge
 - Absturz beim Start: zwei Neustarts, der letzte im Notfallmodus, danach nur noch ein Hinweis
 - Notfallmodus aus den Einstellungen gestartet und wieder verlassen
 - NovaOS entfernt: Regeln und Autostart waren weg, eigene Dateien gelöscht, eine fremde Datei im selben Ordner blieb liegen
+- Setup mit dem fertigen Paket: installieren mit Vorschau und Fortschritt, NovaOS daraus starten, erster Start mit der Ersteinrichtung
+- Reparatur bei laufendem NovaOS: eine beschädigte und eine fehlende Datei ersetzt, sonst nichts kopiert
+- Entfernen aus den Einstellungen und ohne Fenster: Programm, Verknüpfungen, Autostart, Registry-Eintrag, Daten und die Setup-Kopie im Temp-Ordner waren weg, eine fremde Datei im Programmordner blieb liegen
+- Setup mit unvollständigem Paket und mit unbekanntem Parameter: abgelehnt, nichts geändert
 - Alle Einstellungsseiten, Design per Klick, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe
 
 ## Noch ungeprüft
@@ -92,4 +96,8 @@ Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
 | Rechteabfrage bestätigen und ablehnen | Wine fragt nicht nach, das Ablehnen ist nur automatisch getestet |
 | Neustart durch Windows nach einem Hänger | nicht ausgelöst |
 | Gültige Signaturen und Namen der Unterzeichner | nur eine fehlende Signatur ist geprüft |
+| Eintrag unter „Installierte Apps“ und Verknüpfung im Startmenü von Windows | geprüft sind nur Registry und Datei, Wine zeigt beides nicht wie Windows |
+| Warnung von SmartScreen beim Setup | gibt es in Wine nicht, die Dateien sind nicht signiert |
+| Setup mit einem normalen Benutzerkonto | Wine läuft immer mit Administratorrechten |
+| Ordnerauswahl im Setup | Fenster von Windows, nur die Prüfung des Ordners ist automatisch getestet |
 | Vollbildspiele, Spieleplattformen und Anti-Cheat | keine Spiele vorhanden, **keine Aussage zur Kompatibilität** |

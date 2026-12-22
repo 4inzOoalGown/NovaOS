@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.7.0-alpha
+Stand: Version 0.8.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -120,11 +120,21 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 | Änderungsprotokoll, einzeln und ganz zurücknehmen | ✅ | |
 | Wiederherstellungspunkt anlegen | 🔵 | in Wine nicht möglich, geprüft ist nur die Fehlermeldung |
 | Neustart nach Absturz, Notfallmodus | ✅ | nach dem dritten Absturz bleibt NovaOS aus und Windows allein |
-| NovaOS vollständig entfernen | ✅ | den Programmordner löschst du selbst, bis es den Installer gibt |
+| NovaOS vollständig entfernen | ✅ | ohne Installation löschst du den entpackten Ordner selbst |
 
 ## 0.8 Installation
 
-⬜ Nova Installer mit Auswahl der Bestandteile, Vorschau der Änderungen, Reparatur und vollständiger Deinstallation, Ersteinrichtung.
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Installieren, aktualisieren, reparieren, Bestandteile ändern | ✅ | mit dem fertigen Paket geprüft |
+| Rücknahme bei Fehlern und Abbruch | ✅ | |
+| Prüfung von Windows-Version, Prozessor, Speicherplatz und Paket | ✅ | |
+| Profile und zwölf Bestandteile, auch später umschaltbar | ✅ | alle Dateien werden kopiert, Abgewähltes bleibt ausgeschaltet |
+| Vollständige Deinstallation | ✅ | |
+| Eintrag unter „Installierte Apps“ | 🔵 | geprüft ist nur der Registry-Eintrag |
+| Ersteinrichtung | ✅ | |
+| Installation für alle Benutzer | – | nicht vorgesehen, bräuchte dauerhaft mehr Rechte |
+| Signierte Programmdateien | ⬜ | braucht ein Zertifikat |
 
 ## 0.9 Beta
 
