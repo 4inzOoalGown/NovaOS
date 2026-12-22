@@ -13,7 +13,7 @@
 #define MARGIN     4
 
 extern const char __kernel_start[], __image_end[];
-extern const char kernel_stack_bottom[], kernel_stack_top[];
+extern const char kernel_stack_guard[], kernel_stack_bottom[], kernel_stack_top[];
 
 static const char *const exception_names[32] = {
     "Division durch Null", "Debug", "Nicht maskierbarer Interrupt", "Breakpoint",
@@ -106,12 +106,25 @@ void panic_exception(const struct interrupt_frame *frame)
     snprintf(text, sizeof(text), "Ausnahme %u: %s (Fehlercode %08x)", frame->vector,
              name ? name : "Reserviert", frame->error);
     begin(text);
+    if (frame->vector == VECTOR_PAGE_FAULT) {
+        snprintf(text, sizeof(text), "%s an Adresse %08x, Seite %s",
+                 frame->error & 2 ? "Schreiben" : "Lesen", cr2,
+                 frame->error & 1 ? "ist geschützt" : "ist nicht vorhanden");
+        row--;
+        print_line(COLOR_WHITE, text);
+        row++;
+    } else if (frame->vector == VECTOR_DOUBLE_FAULT && cr2 >= (uint32_t)kernel_stack_guard
+               && cr2 < (uint32_t)kernel_stack_bottom) {
+        row--;
+        print_line(COLOR_WHITE, "Der Kernelstack ist übergelaufen");
+        row++;
+    }
 
     snprintf(text, sizeof(text), "EAX %08x  EBX %08x  ECX %08x  EDX %08x",
              frame->eax, frame->ebx, frame->ecx, frame->edx);
     print_line(COLOR_WHITE, text);
     snprintf(text, sizeof(text), "ESI %08x  EDI %08x  EBP %08x  ESP %08x",
-             frame->esi, frame->edi, frame->ebp, frame->esp + 20);
+             frame->esi, frame->edi, frame->ebp, frame->esp + INTERRUPT_FRAME_TAIL);
     print_line(COLOR_WHITE, text);
     snprintf(text, sizeof(text), "EIP %08x  EFL %08x  CS  %04x      DS  %04x",
              frame->eip, frame->eflags, frame->cs & 0xFFFF, frame->ds & 0xFFFF);

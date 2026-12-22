@@ -38,7 +38,6 @@ CFLAGS := -m32 -march=i686 -std=gnu11 -O2 -g \
 	-fno-omit-frame-pointer -fno-asynchronous-unwind-tables -fcf-protection=none \
 	-fno-tree-loop-distribute-patterns -mgeneral-regs-only -mpreferred-stack-boundary=2 \
 	-Wall -Wextra -Wshadow -Wstrict-prototypes -Wmissing-prototypes \
-	--param=min-pagesize=0 \
 	-isystem $(shell $(KERNEL_CC) -print-file-name=include) \
 	-Ilibc/include -Ikernel/include -I$(BUILD)/include
 LDFLAGS := -m elf_i386 -nostdlib -T kernel/linker.ld --build-id=none -z noexecstack \

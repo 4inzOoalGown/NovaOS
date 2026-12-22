@@ -1,6 +1,7 @@
 /* Terminalbefehle */
 #include "commands.h"
 #include "lineedit.h"
+#include <heap.h>
 #include <nova/console.h>
 #include <nova/cpu.h>
 #include <nova/keyboard.h>
@@ -12,7 +13,10 @@
 #include <nova/timer.h>
 #include <nova/version.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+#define MEMORY_BAR_WIDTH 40
 
 static void print_error(const char *text)
 {
@@ -31,10 +35,19 @@ static void format_uptime(char *out, size_t size)
     snprintf(out, size, "%u:%02u:%02u", seconds / 3600, seconds / 60 % 60, seconds % 60);
 }
 
-static void format_mebibytes(char *out, size_t size, uint64_t bytes)
+/* Seiten zu 4 KiB als MiB mit einer Nachkommastelle */
+static void format_pages(char *out, size_t size, uint32_t pages)
 {
-    uint64_t tenths = bytes * 10 / (1024 * 1024);
-    snprintf(out, size, "%llu,%llu MiB", tenths / 10, tenths % 10);
+    uint32_t tenths = (uint32_t)((uint64_t)pages * 10 / 256);
+    snprintf(out, size, "%u,%u MiB", tenths / 10, tenths % 10);
+}
+
+static void format_usage(char *out, size_t size)
+{
+    char used[24], total[24];
+    format_pages(used, sizeof(used), frames_total() - frames_available());
+    format_pages(total, sizeof(total), frames_total());
+    snprintf(out, size, "%s von %s belegt", used, total);
 }
 
 /* help */
@@ -88,7 +101,7 @@ static void run_info(int argc, char **argv)
     print_field("Kernel", "NovaOS-Kernel, eigenständig, C und Assembly");
     print_field("Architektur", "x86, 32-Bit Protected Mode");
     print_field("Prozessor", cpu->name[0] ? cpu->name : cpu->has_cpuid ? cpu->vendor : "unbekannt");
-    format_mebibytes(text, sizeof(text), memory_usable_bytes());
+    format_usage(text, sizeof(text));
     print_field("Arbeitsspeicher", text);
     snprintf(text, sizeof(text), "VGA-Text, %dx%d Zeichen", VGA_COLUMNS, VGA_ROWS);
     print_field("Anzeige", text);
@@ -148,21 +161,47 @@ static void run_memory(int argc, char **argv)
         }
         return;
     }
+    if (argc > 1 && strcmp(argv[1], "test") == 0) {
+        const char *error = memory_self_test();
+        if (error)
+            print_error(error);
+        else
+            kprintf("Speichertest bestanden.\n");
+        return;
+    }
     if (argc > 1) {
-        print_error("Verwendung: memory [karte]");
+        print_error("Verwendung: memory [karte|test]");
         return;
     }
 
     char text[80];
-    uint64_t usable = memory_usable_bytes();
-    uint32_t kernel = memory_kernel_bytes();
-    format_mebibytes(text, sizeof(text), usable);
+    uint32_t used = frames_total() - frames_available();
+    format_pages(text, sizeof(text), frames_total());
     print_field("Nutzbar", text);
+    format_pages(text, sizeof(text), used);
+    print_field("Belegt", text);
+    format_pages(text, sizeof(text), frames_available());
+    print_field("Frei", text);
+
+    uint32_t filled = (used * MEMORY_BAR_WIDTH + frames_total() - 1) / frames_total();
+    kprintf("  %-16s", "");
+    for (uint32_t i = 0; i < MEMORY_BAR_WIDTH; i++)
+        kprintf_color(i < filled ? COLOR_VIOLET : COLOR_MUTED, i < filled ? "█" : "░");
+    uint32_t permille = (uint32_t)((uint64_t)used * 1000 / frames_total());
+    kprintf("  %u,%u %%\n", permille / 10, permille % 10);
+
+    uint32_t kernel = memory_kernel_end() - memory_kernel_start();
     snprintf(text, sizeof(text), "%u KiB ab 0x%08x", (kernel + 1023) / 1024, memory_kernel_start());
     print_field("Kernel", text);
-    format_mebibytes(text, sizeof(text), usable > kernel ? usable - kernel : 0);
-    print_field("Unbenutzt", text);
-    kprintf_color(COLOR_MUTED, "  Die dynamische Speicherverwaltung folgt in Phase 3.\n");
+    struct heap_statistics heap = heap_statistics();
+    snprintf(text, sizeof(text), "%zu Bytes in %zu Blöcken, %zu KiB angefordert", heap.used,
+             heap.blocks, heap.size / 1024);
+    print_field("Heap", text);
+    if (memory_unreachable_pages()) {
+        format_pages(text, sizeof(text), memory_unreachable_pages());
+        strlcat(text, ", mit 32 Bit nicht nutzbar", sizeof(text));
+        print_field("Über 4 GiB", text);
+    }
 }
 
 /* cpu */
@@ -275,11 +314,22 @@ static void run_shutdown(int argc, char **argv)
 /* panic */
 static void run_panic(int argc, char **argv)
 {
-    if (argc > 1 && strcmp(argv[1], "div") == 0) {
+    const char *kind = argc > 1 ? argv[1] : "";
+    if (strcmp(kind, "div") == 0)
         __asm__ volatile("xorl %%ecx, %%ecx; movl $1, %%eax; cltd; idivl %%ecx"
                          : : : "eax", "ecx", "edx");
-    } else if (argc > 1 && strcmp(argv[1], "gpf") == 0) {
+    else if (strcmp(kind, "gpf") == 0)
         __asm__ volatile("movw $0x1234, %%ax; movw %%ax, %%gs" : : : "eax");
+    else if (strcmp(kind, "null") == 0)
+        __asm__ volatile("movl 0, %%eax" : : : "eax");
+    else if (strcmp(kind, "code") == 0)
+        __asm__ volatile("movb $0, (%0)" : : "r"(run_panic) : "memory");
+    else if (strcmp(kind, "stack") == 0)
+        __asm__ volatile("1: pushl $0; jmp 1b");
+    else if (strcmp(kind, "heap") == 0) {
+        void *block = malloc(16);
+        free(block);
+        free(block);
     }
     panic("Testweise vom Terminal ausgelöst");
 }
@@ -293,13 +343,13 @@ const struct command commands[] = {
     { "time", "time", "Uhrzeit anzeigen", run_time },
     { "date", "date", "Datum anzeigen", run_date },
     { "uptime", "uptime", "Laufzeit seit dem Start anzeigen", run_uptime },
-    { "memory", "memory [karte]", "Arbeitsspeicher anzeigen", run_memory },
+    { "memory", "memory [karte|test]", "Speicherauslastung anzeigen, Speicher testen", run_memory },
     { "cpu", "cpu", "Prozessorinformationen anzeigen", run_cpu },
     { "keymap", "keymap [de|ch|us]", "Tastaturbelegung anzeigen oder ändern", run_keymap },
     { "history", "history [clear]", "Befehlshistorie anzeigen oder löschen", run_history },
     { "reboot", "reboot", "Computer neu starten", run_reboot },
     { "shutdown", "shutdown", "Computer herunterfahren", run_shutdown },
-    { "panic", "panic [div|gpf]", "Kernel-Panic zum Testen auslösen", run_panic },
+    { "panic", "panic [div|gpf|null|code|stack|heap]", "Kernel-Panic zum Testen auslösen", run_panic },
 };
 const size_t command_count = sizeof(commands) / sizeof(commands[0]);
 

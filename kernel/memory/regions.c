@@ -1,4 +1,4 @@
-/* Speicherkarte; Verwaltung folgt in Phase 3 */
+/* Speicherkarte des BIOS */
 #include <nova/memory.h>
 #include <string.h>
 
@@ -45,21 +45,24 @@ const char *memory_type_name(uint32_t type)
     return "unbekannt";
 }
 
-uint64_t memory_usable_bytes(void)
+uint32_t memory_unreachable_pages(void)
 {
-    uint64_t total = 0;
-    for (size_t i = 0; i < region_count; i++)
-        if (regions[i].type == MEMORY_USABLE)
-            total += regions[i].length;
-    return total;
+    const uint64_t limit = 1ull << 32;
+    uint64_t bytes = 0;
+    for (size_t i = 0; i < region_count; i++) {
+        uint64_t end = regions[i].base + regions[i].length;
+        if (regions[i].type == MEMORY_USABLE && end > limit)
+            bytes += end - (regions[i].base > limit ? regions[i].base : limit);
+    }
+    return (uint32_t)(bytes / PAGE_SIZE);
 }
 
 uint32_t memory_kernel_start(void)
 {
-    return (uint32_t)__kernel_start;
+    return (uint32_t)__kernel_start - KERNEL_BASE;
 }
 
-uint32_t memory_kernel_bytes(void)
+uint32_t memory_kernel_end(void)
 {
-    return (uint32_t)(__kernel_end - __kernel_start);
+    return (uint32_t)__kernel_end - KERNEL_BASE;
 }

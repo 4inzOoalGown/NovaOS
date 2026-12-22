@@ -5,6 +5,7 @@
 #include <nova/pic.h>
 
 #define GATE_INTERRUPT 0x8E
+#define GATE_TASK      0x85
 
 struct gate {
     uint16_t offset_low;
@@ -30,6 +31,10 @@ void interrupts_init(void)
             .offset_high = (uint16_t)(interrupt_stubs[i] >> 16),
         };
     }
+    idt[VECTOR_DOUBLE_FAULT] = (struct gate) {
+        .selector = SELECTOR_DOUBLE_FAULT,
+        .type = GATE_TASK,
+    };
     const struct descriptor_table table = { sizeof(idt) - 1, (uint32_t)idt };
     __asm__ volatile("lidt %0" : : "m"(table));
     pic_init();
@@ -39,6 +44,20 @@ void irq_register(uint8_t irq, irq_handler handler)
 {
     irq_handlers[irq] = handler;
     pic_unmask(irq);
+}
+
+void interrupts_double_fault(void)
+{
+    const struct task_state *task = gdt_interrupted_task();
+    const struct interrupt_frame frame = {
+        .gs = task->gs, .fs = task->fs, .es = task->es, .ds = task->ds,
+        .edi = task->edi, .esi = task->esi, .ebp = task->ebp,
+        .esp = task->esp - INTERRUPT_FRAME_TAIL,
+        .ebx = task->ebx, .edx = task->edx, .ecx = task->ecx, .eax = task->eax,
+        .vector = VECTOR_DOUBLE_FAULT,
+        .eip = task->eip, .cs = task->cs, .eflags = task->eflags,
+    };
+    panic_exception(&frame);
 }
 
 void interrupt_dispatch(struct interrupt_frame *frame)

@@ -17,3 +17,6 @@ char *strstr(const char *text, const char *needle);
 /* Kopiert höchstens size - 1 Zeichen, Ergebnis immer nullterminiert */
 size_t strlcpy(char *dest, const char *src, size_t size);
 size_t strlcat(char *dest, const char *src, size_t size);
+
+/* Kopie auf dem Heap, NULL bei Speichermangel */
+char *strdup(const char *text);

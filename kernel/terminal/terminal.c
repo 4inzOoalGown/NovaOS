@@ -54,6 +54,8 @@ static const char *completion(const char *before, size_t index)
         return index < command_count ? commands[index].name : NULL;
     if (strcmp(before, "keymap ") == 0)
         return keyboard_layout_at(index, NULL);
+    if (strcmp(before, "memory ") == 0)
+        return index == 0 ? "karte" : index == 1 ? "test" : NULL;
     return NULL;
 }
 

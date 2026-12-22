@@ -1,5 +1,6 @@
 /* VGA-Textmodus 80x25 */
 #include <nova/io.h>
+#include <nova/memory.h>
 #include <nova/vga.h>
 #include <string.h>
 
@@ -11,7 +12,7 @@
 #define DAC_WRITE_INDEX  0x3C8
 #define DAC_DATA         0x3C9
 
-static volatile uint16_t *const cells = (volatile uint16_t *)0xB8000;
+static volatile uint16_t *const cells = (volatile uint16_t *)(KERNEL_BASE + 0xB8000);
 
 /* RGB, 0 bis 255 */
 static const uint8_t palette[16][3] = {

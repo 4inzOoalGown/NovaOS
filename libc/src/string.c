@@ -1,4 +1,5 @@
 /* Speicher- und Zeichenkettenfunktionen */
+#include <stdlib.h>
 #include <string.h>
 
 void *memcpy(void *dest, const void *src, size_t count)
@@ -120,4 +121,11 @@ size_t strlcat(char *dest, const char *src, size_t size)
     if (used == size)
         return size + strlen(src);
     return used + strlcpy(dest + used, src, size - used);
+}
+
+char *strdup(const char *text)
+{
+    size_t size = strlen(text) + 1;
+    char *copy = malloc(size);
+    return copy ? memcpy(copy, text, size) : NULL;
 }

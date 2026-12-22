@@ -4,6 +4,7 @@
 #include <nova/keyboard.h>
 #include <nova/serial.h>
 #include <stdbool.h>
+#include <stdlib.h>
 #include <string.h>
 #include <utf8.h>
 
@@ -14,7 +15,7 @@ static struct {
     void (*print_prompt)(void);
 } line;
 
-static char history[HISTORY_SIZE][LINE_MAX_BYTES];
+static char *history[HISTORY_SIZE];
 static size_t history_next, history_used;
 
 size_t history_count(void)
@@ -29,14 +30,22 @@ const char *history_at(size_t index)
 
 void history_clear(void)
 {
-    history_used = 0;
+    for (size_t i = 0; i < HISTORY_SIZE; i++) {
+        free(history[i]);
+        history[i] = NULL;
+    }
+    history_next = history_used = 0;
 }
 
 static void history_add(const char *text)
 {
     if (!*text || (history_used && strcmp(history_at(history_used - 1), text) == 0))
         return;
-    strlcpy(history[history_next], text, LINE_MAX_BYTES);
+    char *copy = strdup(text);
+    if (!copy)
+        return;
+    free(history[history_next]);
+    history[history_next] = copy;
     history_next = (history_next + 1) % HISTORY_SIZE;
     if (history_used < HISTORY_SIZE)
         history_used++;

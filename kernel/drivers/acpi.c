@@ -1,6 +1,7 @@
 /* ACPI */
 #include <nova/acpi.h>
 #include <nova/io.h>
+#include <nova/memory.h>
 #include <nova/timer.h>
 #include <stddef.h>
 #include <string.h>
@@ -45,6 +46,7 @@ _Static_assert(offsetof(struct fadt, century) == 108, "FADT");
 _Static_assert(offsetof(struct fadt, flags) == 112, "FADT");
 _Static_assert(offsetof(struct fadt, reset_value) == 128, "FADT");
 
+#define TABLE_MAX            0x100000u
 #define FADT_RESET_SUPPORTED (1u << 10)
 #define CONTROL_SCI_ENABLED  0x0001
 #define CONTROL_SLEEP_ENABLE 0x2000
@@ -64,20 +66,31 @@ static bool checksum_ok(const void *data, size_t length)
 
 static const struct rsdp *find_rsdp(uint32_t start, uint32_t length)
 {
-    for (uint32_t address = start; address < start + length; address += 16) {
-        const struct rsdp *candidate = (const struct rsdp *)address;
+    for (uint32_t offset = 0; offset < length; offset += 16) {
+        const struct rsdp *candidate = physical_to_virtual(start + offset);
         if (memcmp(candidate->signature, "RSD PTR ", 8) == 0 && checksum_ok(candidate, 20))
             return candidate;
     }
     return NULL;
 }
 
+/* Tabelle einblenden, NULL bei ungültiger Prüfsumme */
+static const struct table_header *map_table(uint32_t physical)
+{
+    if (!physical)
+        return NULL;
+    const struct table_header *header = device_map(physical, sizeof(*header));
+    if (!header || header->length < sizeof(*header) || header->length > TABLE_MAX)
+        return NULL;
+    const struct table_header *table = device_map(physical, header->length);
+    return table && checksum_ok(table, table->length) ? table : NULL;
+}
+
 static const struct table_header *find_table(const struct rsdp *rsdp, const char *signature)
 {
     bool wide = rsdp->revision >= 2 && rsdp->xsdt && rsdp->xsdt >> 32 == 0;
-    const struct table_header *root =
-        (const struct table_header *)(wide ? (uint32_t)rsdp->xsdt : rsdp->rsdt);
-    if (!root || !checksum_ok(root, root->length))
+    const struct table_header *root = map_table(wide ? (uint32_t)rsdp->xsdt : rsdp->rsdt);
+    if (!root)
         return NULL;
 
     size_t entry_size = wide ? 8 : 4;
@@ -88,9 +101,8 @@ static const struct table_header *find_table(const struct rsdp *rsdp, const char
         memcpy(&address, entries + i * entry_size, 4);
         if (wide)
             memcpy(&high, entries + i * entry_size + 4, 4);
-        const struct table_header *table = (const struct table_header *)address;
-        if (table && !high && memcmp(table->signature, signature, 4) == 0
-            && checksum_ok(table, table->length))
+        const struct table_header *table = high ? NULL : map_table(address);
+        if (table && memcmp(table->signature, signature, 4) == 0)
             return table;
     }
     return NULL;
@@ -114,7 +126,7 @@ static const uint8_t *read_integer(const uint8_t *code, uint16_t *value)
 /* Paket \_S5_ in der DSDT suchen */
 static void find_sleep_type(void)
 {
-    const struct table_header *dsdt = (const struct table_header *)fadt->dsdt;
+    const struct table_header *dsdt = map_table(fadt->dsdt);
     if (!dsdt || memcmp(dsdt->signature, "DSDT", 4) != 0 || dsdt->length < 64)
         return;
 
@@ -135,7 +147,7 @@ static void find_sleep_type(void)
 
 bool acpi_init(void)
 {
-    uint32_t ebda = (uint32_t)*(volatile uint16_t *)0x40E << 4;
+    uint32_t ebda = (uint32_t)*(volatile uint16_t *)physical_to_virtual(0x40E) << 4;
     const struct rsdp *rsdp = NULL;
     if (ebda >= 0x80000 && ebda < 0xA0000)
         rsdp = find_rsdp(ebda, 1024);

@@ -17,7 +17,7 @@
 #include <nova/timer.h>
 #include <nova/version.h>
 
-void kernel_main(uint32_t magic, const struct boot_info *boot);
+void kernel_main(uint32_t magic, uint32_t boot_address);
 
 static uint32_t boot_drive;
 
@@ -46,8 +46,10 @@ static bool clock_plausible(void)
     return now.day >= 1 && now.day <= 31 && now.hour < 24 && now.minute < 60 && now.second < 60;
 }
 
-void kernel_main(uint32_t magic, const struct boot_info *boot)
+void kernel_main(uint32_t magic, uint32_t boot_address)
 {
+    const struct boot_info *boot = physical_to_virtual(boot_address);
+
     serial_init();
     console_init();
     klog("NovaOS %s (%s)", NOVA_VERSION, NOVA_BUILD);
@@ -62,9 +64,12 @@ void kernel_main(uint32_t magic, const struct boot_info *boot)
     bootscreen_step("Segmente und Interrupts", STEP_OK);
 
     memory_init(boot);
-    klog("Speicher: %llu KiB nutzbar, %u Bereiche", memory_usable_bytes() / 1024,
-         memory_region_count());
     bootscreen_step("Speicherkarte", memory_region_count() ? STEP_OK : STEP_MISSING);
+
+    frames_init();
+    paging_init();
+    klog("Speicher: %u KiB nutzbar, %u KiB frei", frames_total() * 4, frames_available() * 4);
+    bootscreen_step("Paging und Heap", STEP_OK);
 
     cpu_init();
     bootscreen_step("Prozessorerkennung", cpu_get()->has_cpuid ? STEP_OK : STEP_MISSING);
