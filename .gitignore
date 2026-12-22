@@ -1,7 +1,0 @@
-/build/
-*.o
-*.img
-*.img.neu
-*.iso
-__pycache__/
-.vscode/
