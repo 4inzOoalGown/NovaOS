@@ -27,7 +27,7 @@ try {
     if (-not $SkipTests) {
         Invoke-Step 'Unit-Tests' { dotnet run --project tests/UnitTests -c $Configuration --no-build }
         if ($onWindows) {
-            $env:NOVAOS_EXE = Join-Path $root "src/NovaOS.Desktop/bin/$Configuration/net10.0-windows10.0.19041.0/NovaOS.exe"
+            $env:NOVAOS_EXE = Join-Path $root "src/NovaOS.Desktop/bin/$Configuration/net10.0-windows10.0.26100.0/NovaOS.exe"
             Invoke-Step 'Integrationstests' { dotnet run --project tests/IntegrationTests -c $Configuration --no-build }
         }
         else {
@@ -43,6 +43,7 @@ try {
         if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
         Invoke-Step 'Veröffentlichen' { dotnet publish src/NovaOS.Desktop -c Release -r win-x64 --self-contained -p:DebugType=none -o $folder --nologo }
         Copy-Item (Join-Path $root 'docs/INSTALLATION.md') (Join-Path $folder 'LIESMICH.md')
+        Copy-Item (Join-Path $root 'docs/DRITTANBIETER.md') (Join-Path $folder 'DRITTANBIETER.md')
         $zip = "$folder.zip"
         if (Test-Path $zip) { Remove-Item $zip }
         Compress-Archive -Path $folder -DestinationPath $zip

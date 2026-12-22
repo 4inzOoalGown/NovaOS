@@ -6,8 +6,9 @@
                ShowInTaskbar="False" Topmost="True" Title="NovaOS">
   <StackPanel Margin="28,8,28,24">
     <TextBlock x:Name="Heading" Style="{StaticResource Nova.Title}" TextWrapping="Wrap" />
-    <TextBlock x:Name="Message" Style="{StaticResource Nova.Body}" Foreground="{DynamicResource Nova.TextMuted}"
-               Margin="0,10,0,24" TextWrapping="Wrap" LineHeight="21" />
+    <ScrollViewer MaxHeight="420" Margin="0,10,0,24" Focusable="False" VerticalScrollBarVisibility="Auto">
+      <TextBlock x:Name="Message" Style="{StaticResource Nova.Body}" Foreground="{DynamicResource Nova.TextMuted}" TextWrapping="Wrap" TextTrimming="None" LineHeight="21" />
+    </ScrollViewer>
     <TextBox x:Name="Input" Margin="0,-8,0,24" MaxLength="40" Visibility="Collapsed" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
       <Button x:Name="CancelButton" Content="{ui:T common.cancel}" IsCancel="True" MinWidth="110" />

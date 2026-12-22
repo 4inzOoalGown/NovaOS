@@ -4,7 +4,7 @@ using NovaOS.Native.Shell;
 
 namespace NovaOS.UI.Services;
 
-public enum NovaTool { Monitor, Explorer, Gaming }
+public enum NovaTool { Monitor, Explorer, Gaming, Store }
 
 // Gemeinsame Funktionen aller Bereiche
 public interface INovaShell
@@ -17,6 +17,7 @@ public interface INovaShell
     DesignStore Designs { get; }
     SystemService System { get; }
     GamingService Gaming { get; }
+    StoreService Store { get; }
     bool IsSafeMode { get; }
     bool HotKeyFailed { get; }
     bool OverviewKeyFailed { get; }

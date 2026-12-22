@@ -11,6 +11,7 @@ using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Notifications;
 using NovaOS.Core.Settings;
+using NovaOS.Core.Store;
 using NovaOS.Core.Windowing;
 using NovaOS.Dock;
 using NovaOS.Explorer;
@@ -22,6 +23,7 @@ using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.Overview;
 using NovaOS.Settings;
+using NovaOS.Store;
 using NovaOS.UI.Controls;
 using NovaOS.UI.Services;
 using NovaOS.UI.Theming;
@@ -45,9 +47,10 @@ public sealed class NovaShell : INovaShell, IDisposable
     private MonitorWindow? _monitorWindow;
     private ExplorerWindow? _explorerWindow;
     private GamingWindow? _gamingWindow;
+    private StoreWindow? _storeWindow;
     private bool _started, _exiting, _refusalShown;
 
-    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null, TimeSpan? gameInterval = null)
+    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null, TimeSpan? gameInterval = null, IPackageSource? packages = null)
     {
         _dispatcher = dispatcher;
         IsSafeMode = safeMode;
@@ -68,6 +71,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         Notifications = new NotificationService(Settings, notifications ?? new WindowsNotifications(), dispatcher);
         Gaming = new GamingService(Settings, Apps, values, paths, dispatcher, gameInterval);
         Gaming.Changed += PauseServices;
+        Store = new StoreService(Apps, paths, packages);
         _overview = new OverviewService(this, dispatcher);
         _messages = new SystemMessages();
         _messages.HotKeyPressed += OnHotKey;
@@ -84,6 +88,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     public DesignStore Designs { get; }
     public SystemService System { get; }
     public GamingService Gaming { get; }
+    public StoreService Store { get; }
     public bool IsSafeMode { get; }
     public bool HotKeyFailed { get; private set; }
     public bool OverviewKeyFailed { get; private set; }
@@ -180,6 +185,17 @@ public sealed class NovaShell : INovaShell, IDisposable
             Present(_gamingWindow);
             return;
         }
+        if (tool == NovaTool.Store)
+        {
+            if (_storeWindow is null)
+            {
+                _storeWindow = new StoreWindow(this);
+                _storeWindow.Closed += (_, _) => _storeWindow = null;
+            }
+            _storeWindow.ShowPage(argument);
+            Present(_storeWindow);
+            return;
+        }
         if (_monitorWindow is null)
         {
             _monitorWindow = new MonitorWindow(this);
@@ -220,7 +236,7 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void Exit()
     {
-        if (_exiting)
+        if (_exiting || (Store.Queue.IsBusy && !NovaDialog.Confirm(Texts.Get("store.exit"), Texts.Get("store.exit.info"), Texts.Get("store.exit.accept"))))
             return;
         _exiting = true;
         _dispatcher.BeginInvoke(() => Application.Current.Shutdown());
@@ -241,6 +257,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         Try(() => _monitorWindow?.Close());
         Try(() => _explorerWindow?.Close());
         Try(() => _gamingWindow?.Close());
+        Try(() => _storeWindow?.Close());
         Try(Gaming.Dispose);
         _files?.Dispose();
         _messages.Dispose();

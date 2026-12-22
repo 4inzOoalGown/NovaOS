@@ -467,6 +467,7 @@ public partial class DockWindow
         menu.AddSeparator();
         menu.Add("settings", Texts.Get("dock.settings"), () => _shell.OpenSettings("dock"));
         menu.Add("gamepad", "Nova Gaming Hub", () => _shell.OpenTool(NovaTool.Gaming));
+        menu.Add("store", "Nova Store", () => _shell.OpenTool(NovaTool.Store));
         menu.Add("cpu", "Nova Monitor", () => _shell.OpenTool(NovaTool.Monitor));
         menu.Add("external", Texts.Get("dock.taskmanager"), () => _shell.Open("taskmgr.exe"));
         menu.AddSeparator();
