@@ -7,13 +7,15 @@ NovaOS.Desktop   Programm, Desktop, Start und Ende
  ├─ NovaOS.Dock       Dock und Einblendungen
  ├─ NovaOS.Launcher   Startmenü und Suche
  ├─ NovaOS.Overview   Fensterübersicht
+ ├─ NovaOS.Explorer   Dateimanager
+ ├─ NovaOS.Monitor    Prozesse, Leistung, Autostart, Dienste
  ├─ NovaOS.Settings   Einstellungsfenster
  └─ NovaOS.UI         Designsystem, Steuerelemente, gemeinsame Dienste
      └─ NovaOS.Native Windows-Schnittstellen
          └─ NovaOS.Core   Logik ohne Windows und ohne Oberfläche
 ```
 
-Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, deshalb ist die gesamte Logik dort ohne Windows testbar. Weitere Module (Explorer, Monitor, Store und andere) kommen als eigene Projekte dazu, sobald sie Code enthalten. Leere Projekte gibt es absichtlich nicht.
+Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, deshalb ist die gesamte Logik dort ohne Windows testbar. Weitere Module (Store, Gaming und andere) kommen als eigene Projekte dazu, sobald sie Code enthalten. Leere Projekte gibt es absichtlich nicht.
 
 | Ordner | Inhalt |
 | --- | --- |
@@ -96,6 +98,20 @@ Ein Design besteht aus Modus, Akzentfarbe, Transparenz und Hintergrund. Als `.no
 - Es wird nur ein Bild mit festem Namen gelesen, nie ein Pfad aus dem Paket.
 - Größen werden beim Entpacken gezählt, nicht aus den Angaben im Paket übernommen: 64 KB für `design.json`, 40 MB für das Bild.
 - Das Bild muss mit der Kennung eines bekannten Bildformats beginnen und wird unter seinem Prüfwert abgelegt.
+
+## Nova Explorer
+
+Kopieren, Verschieben, Umbenennen und Löschen führt Windows aus (`SHFileOperation`), samt Rechteprüfung, Rückfragen und Papierkorb. Das läuft in einem eigenen Thread, damit die Oberfläche bedienbar bleibt.
+
+Rückgängig merkt sich nur Ziele, die durch die Aktion neu entstanden sind. Ersetzte Dateien gehören nicht dazu, denn ihr alter Inhalt ist weg. Neu Entstandenes wandert beim Rückgängigmachen in den Papierkorb und wird nie endgültig gelöscht. Ist der alte Platz inzwischen belegt, bleibt die Datei liegen und NovaOS sagt es.
+
+ZIP-Dateien werden immer in einen neuen Ordner entpackt. Zeigt auch nur ein Eintrag nach außerhalb, wird nichts entpackt. Nach Abbruch oder Fehler bleibt nichts Halbes zurück. Ordnerverknüpfungen werden beim Packen und Suchen nicht verfolgt.
+
+## Nova Monitor
+
+Prozesse werden nur mit `PROCESS_QUERY_LIMITED_INFORMATION` geöffnet und nur, solange das Fenster offen ist. Was Windows nicht freigibt, erscheint als „–“. Datenträger und Grafik kommen aus den Leistungsindikatoren (PDH).
+
+Der Autostart wird nur gelesen. Ob ein Eintrag aktiv ist, speichert Windows in einem undokumentierten Format, deshalb verweist NovaOS dafür auf Windows. Dienste startet und beendet `sc.exe` über die Benutzerkontensteuerung. Prozesse und Dienste für Systemkern, Anmeldung, Defender, Firewall, Windows Update und BitLocker sind gesperrt.
 
 ## Widgets
 

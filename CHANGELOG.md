@@ -2,6 +2,19 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.3.0-alpha (2026-12-22)
+
+Erste eigene Anwendungen.
+
+- Nova Explorer: Tabs, geteilte Ansicht, Liste und Kacheln, Vorschau für Bilder und Texte, Favoriten, Filter und Suche in Unterordnern, Ziehen und Ablegen, ZIP packen und entpacken, Rückgängig
+- Desktop, Startmenü und Suche öffnen Ordner in Nova Explorer, abschaltbar
+- Nova Monitor: Prozesse sortieren, filtern und beenden, Leistungsverläufe, Autostart-Einträge, Dienste
+- Prozesse und Dienste, die Windows oder seine Sicherheit braucht, beendet NovaOS nicht
+- Übersicht der Windows-Einstellungen in Nova Settings
+- Behoben: Verschieben mehrerer Dateien auf einmal, Suche übersprang Dateien in OneDrive-Ordnern möglicherweise
+
+Noch nicht unter Windows 11 getestet, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.2.0-alpha (2026-12-22)
 
 Desktop Experience: Fensterverwaltung, Suche, Benachrichtigungen, mehrere Bildschirme und Personalisierung.

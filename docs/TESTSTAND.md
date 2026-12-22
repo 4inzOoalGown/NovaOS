@@ -1,4 +1,4 @@
-# Teststand 0.2.0-alpha
+# Teststand 0.3.0-alpha
 
 Stand: 22.12.2026
 
@@ -8,9 +8,9 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 244 Unit-Tests | Linux | alle bestanden |
-| 25 Integrationstests | Wine 9.0, ein Bildschirm | 21 bestanden, 4 übersprungen |
-| 25 Integrationstests | Wine 9.0, zwei Bildschirme | 22 bestanden, 3 übersprungen |
+| 286 Unit-Tests | Linux | alle bestanden |
+| 32 Integrationstests | Wine 9.0, ein Bildschirm | 28 bestanden, 4 übersprungen |
+| 32 Integrationstests | Wine 9.0, zwei Bildschirme | 29 bestanden, 3 übersprungen |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt keine Live-Bilder von Fenstern. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
@@ -33,6 +33,8 @@ Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge
 - Startmenü: App auf App ziehen ergibt einen Ordner
 - Desktop mit Auswahlrahmen, Umbenennen, freiem Verschieben, Ablegen auf Ordnern und Papierkorb
 - Widgets: alle fünf anzeigen, eines verschieben, im Notiz-Widget schreiben
+- Nova Explorer: Ordner vom Desktop öffnen, Datei zwischen zwei Ansichten ziehen, Strg+Z, Vorschau, Kontextmenü, neuer Tab
+- Nova Monitor: Prozess auswählen und beenden
 - Alle Einstellungsseiten, Design per Klick, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe
 
 ## Noch ungeprüft
@@ -54,6 +56,11 @@ Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
 | Suche über den Windows-Suchindex | in Wine nicht vorhanden, geprüft ist die Suche in den Ordnern |
 | Bildschirmfoto aus dem Schnellzugriff | öffnet ein Werkzeug von Windows |
 | Datenmengen im Netzwerk-Widget | die Testumgebung hat kein Netzwerk |
+| CPU und Ein-/Ausgabe fremder Prozesse | Wine liefert für alle Prozesse dieselben Zeiten |
+| Verläufe für Datenträger, Netzwerk und Grafik | keine Messwerte in der Testumgebung |
+| Autostart-Einträge | in der Testumgebung sind keine vorhanden |
+| Dienste starten und beenden | braucht die Benutzerkontensteuerung |
+| Nova Explorer mit Netzlaufwerken, OneDrive und sehr großen Ordnern | nicht vorhanden |
 | Store-Apps und Symbole aus dem Windows-Anwendungsordner | in Wine nicht vorhanden |
 | Lautstärke, Gerätename und Akku | keine Geräte vorhanden |
 | Sperren, Abmelden, Energie sparen, Neustart, Herunterfahren | bewusst nicht ausgelöst |

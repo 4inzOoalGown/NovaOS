@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.2.0-alpha
+Stand: Version 0.3.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -54,7 +54,19 @@ Unter Windows 11 ist noch nichts geprüft, Einzelheiten im [Teststand](docs/TEST
 
 ## 0.3 Anwendungen
 
-⬜ Nova Explorer (Tabs, geteilte Ansicht, Vorschau, ZIP, Rückgängig), Nova Monitor (Prozesse, Leistung, Autostart, Dienste), Systemeinstellungen in Nova Settings.
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Nova Explorer mit Tabs, geteilter Ansicht und Vorschau | ✅ | |
+| Kopieren, Verschieben, Umbenennen, Papierkorb | ✅ | Rückfragen und Fortschritt zeigt Windows |
+| Rückgängig | ✅ | für Verschieben, Umbenennen, Kopieren und neue Dateien; Gelöschtes stellst du im Papierkorb wieder her |
+| ZIP packen und entpacken | ✅ | |
+| Netzlaufwerke, OneDrive, „Öffnen mit“ | 🔵 | in der Testumgebung nicht vorhanden |
+| Nova Monitor: Prozesse, Leistung | ✅ | |
+| CPU und Ein-/Ausgabe fremder Prozesse, Datenträger, Grafikkarte | 🔵 | Wine liefert dafür keine brauchbaren Werte |
+| Autostart anzeigen | 🔵 | nur lesend, Umschalten in Windows |
+| Dienste anzeigen | ✅ | |
+| Dienste starten und beenden | 🔵 | über die Benutzerkontensteuerung |
+| Windows-Einstellungen in Nova Settings | ✅ | öffnet die Seiten von Windows |
 
 ## 0.4 Systemverwaltung
 

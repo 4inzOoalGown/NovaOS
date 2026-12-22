@@ -13,7 +13,9 @@
 - Design-Dateien aus fremder Quelle können nur Farben, Transparenz und ein Bild ändern.
 - Dateioperationen laufen über Windows, das Rechte prüft und bei Bedarf nachfragt.
 
-Diese Grundsätze gelten für 0.2.0-alpha. Spätere Module wie Nova Update oder Nova Privacy werden Einstellungen ändern können, dann nur auf ausdrücklichen Wunsch, mit Vorschau und umkehrbar.
+- Prozesse und Dienste beendet es nur nach Rückfrage. Dienste brauchen zusätzlich die Zustimmung in der Benutzerkontensteuerung, die Sicherheitsdienste von Windows sind gesperrt.
+
+Diese Grundsätze gelten für 0.3.0-alpha. Spätere Module wie Nova Update oder Nova Privacy werden Einstellungen ändern können, dann nur auf ausdrücklichen Wunsch, mit Vorschau und umkehrbar.
 
 ## Unterstützte Versionen
 
