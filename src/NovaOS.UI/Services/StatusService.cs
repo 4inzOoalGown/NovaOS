@@ -22,6 +22,7 @@ public sealed class StatusService : ObservableObject, IDisposable
     private double? _cpu;
     private MemoryUsage? _memory;
     private DiskUsage? _disk;
+    private IReadOnlyList<RadioInfo> _radios = [];
 
     public sealed record DiskUsage(string Name, long Total, long Free)
     {
@@ -73,6 +74,11 @@ public sealed class StatusService : ObservableObject, IDisposable
         : _volume.IsMuted ? Texts.Get("volume.muted")
         : Texts.Format("volume.level", Math.Round(_volume.Level * 100));
 
+    // Funkmodule, leer = keine oder nicht abfragbar
+    public IReadOnlyList<RadioInfo> Radios => _radios;
+    public bool BluetoothOn => _radios.Any(radio => radio is { Type: RadioType.Bluetooth, IsOn: true });
+    public string BluetoothText => Texts.Get(BluetoothOn ? "bluetooth.on" : "bluetooth.off");
+
     public double CpuValue => _cpu ?? 0;
     public string CpuText => _cpu is { } value ? Texts.Format("format.percent", Math.Round(value)) : "–";
     public double MemoryValue => _memory?.Percent ?? 0;
@@ -103,6 +109,15 @@ public sealed class StatusService : ObservableObject, IDisposable
             ReadVolume();
     }
 
+    public async Task RefreshRadiosAsync()
+    {
+        var radios = await Native.Hardware.Radios.ReadAsync();
+        if (_radios.SequenceEqual(radios))
+            return;
+        _radios = radios;
+        RaiseAll(nameof(Radios), nameof(BluetoothOn), nameof(BluetoothText));
+    }
+
     public void ToggleMute()
     {
         if (_volume is not null && AudioVolume.SetMuted(!_volume.IsMuted))
@@ -118,6 +133,8 @@ public sealed class StatusService : ObservableObject, IDisposable
     private void Tick()
     {
         UpdateClock();
+        if (_ticks % 30 == 0)
+            _ = RefreshRadiosAsync();
         if (_ticks++ % 2 == 0)
             Measure(slow: _ticks % 10 == 1);
     }

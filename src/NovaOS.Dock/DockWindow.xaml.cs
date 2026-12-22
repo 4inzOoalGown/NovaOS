@@ -169,7 +169,11 @@ public partial class DockWindow
         BarOrientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
         Bar.IsVertical = vertical;
         Bar.IsCentered = options.Alignment == DockAlignment.Center;
-        Apps.Orientation = StatusArea.Orientation = BarOrientation;
+        Apps.Orientation = StatusArea.Orientation = QuickIcons.Orientation = BarOrientation;
+        (QuickButton.Width, QuickButton.Height) = vertical ? (CellSize, double.NaN) : (double.NaN, CellSize);
+        foreach (FrameworkElement icon in QuickIcons.Children)
+            icon.Margin = vertical ? new Thickness(0, 5, 0, 5) : new Thickness(5, 0, 5, 0);
+        QuickIcons.Margin = vertical ? new Thickness(0, 5, 0, 5) : new Thickness(5, 0, 5, 0);
         StatusArea.VerticalAlignment = vertical ? VerticalAlignment.Bottom : VerticalAlignment.Center;
         Divider.Width = vertical ? double.NaN : 1;
         Divider.Height = vertical ? 1 : double.NaN;
@@ -473,11 +477,7 @@ public partial class DockWindow
     }
 
     // Status
-    private void OnNetwork(object sender, RoutedEventArgs e) => _shell.Open("ms-settings:network");
-
-    private void OnBattery(object sender, RoutedEventArgs e) => _shell.Open("ms-settings:powersleep");
-
-    private void OnVolume(object sender, RoutedEventArgs e) => ToggleFlyout<VolumeFlyout>(VolumeButton, () => new VolumeFlyout(_shell));
+    private void OnQuick(object sender, RoutedEventArgs e) => ToggleFlyout<QuickFlyout>(QuickButton, () => new QuickFlyout(_shell));
 
     private void OnClock(object sender, RoutedEventArgs e) => ToggleFlyout<CalendarFlyout>(ClockButton, () => new CalendarFlyout(_shell));
 

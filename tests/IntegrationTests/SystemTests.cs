@@ -50,6 +50,20 @@ public sealed class SystemTests
     }
 
     [Fact]
+    public async Task Radios_and_connections_are_read_without_guessing()
+    {
+        var radios = await Radios.ReadAsync();
+        Assert.All(radios, radio => Assert.False(string.IsNullOrWhiteSpace(radio.Name)));
+        Assert.All(await Radios.ConnectedBluetoothAsync(), name => Assert.False(string.IsNullOrWhiteSpace(name)));
+        if (Radios.Connection() is { } connection)
+            Assert.InRange(connection.Bars ?? 0, 0, 5);
+        if (WpfHost.IsWine)
+            Assert.Empty(radios);
+        else if (AudioVolume.Read() is not null)
+            Assert.False(string.IsNullOrWhiteSpace(AudioVolume.DeviceName()));
+    }
+
+    [Fact]
     public void Facts_come_from_this_system()
     {
         Assert.Contains(Environment.OSVersion.Version.Build.ToString(), SystemFacts.WindowsVersion());

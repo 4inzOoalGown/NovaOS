@@ -11,6 +11,7 @@ internal struct PropertyKey(Guid format, uint id)
     public uint Id = id;
 
     public static readonly PropertyKey AppId = new(new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), 5);
+    public static readonly PropertyKey DeviceName = new(new Guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"), 14);
     public static readonly PropertyKey LinkTarget = new(new Guid("B9B4B3FC-2B51-4A42-B5D8-324146AFCF25"), 2);
 }
 

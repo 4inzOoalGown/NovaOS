@@ -16,6 +16,7 @@ internal interface IDeviceEnumerator
 internal interface IAudioDevice
 {
     [PreserveSig] int Activate(in Guid type, uint context, nint parameters, [MarshalAs(UnmanagedType.Interface)] out object? result);
+    [PreserveSig] int OpenPropertyStore(uint access, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore? store);
 }
 
 [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

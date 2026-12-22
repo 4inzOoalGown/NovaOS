@@ -106,16 +106,24 @@
       </StackPanel>
 
       <StackPanel x:Name="StatusArea" DataContext="{Binding Status}">
-        <Button Style="{StaticResource StatusButton}" Click="OnNetwork" ToolTip="{Binding NetworkText}" AutomationProperties.Name="{Binding NetworkText}">
-          <ui:NovaIcon Kind="{Binding NetworkIcon}" />
-        </Button>
-        <Button x:Name="VolumeButton" Style="{StaticResource StatusButton}" Click="OnVolume" MouseWheel="OnVolumeWheel"
-                ToolTip="{Binding VolumeText}" AutomationProperties.Name="{Binding VolumeText}">
-          <ui:NovaIcon Kind="{Binding VolumeIcon}" />
-        </Button>
-        <Button Style="{StaticResource StatusButton}" Click="OnBattery" ToolTip="{Binding BatteryText}" AutomationProperties.Name="{Binding BatteryText}"
-                Visibility="{Binding HasBattery, Converter={x:Static ui:VisibleConverter.Instance}}">
-          <ui:NovaIcon Kind="{Binding BatteryIcon}" Size="20" />
+        <Button x:Name="QuickButton" Style="{StaticResource DockButton}" Click="OnQuick" MouseWheel="OnVolumeWheel"
+                AutomationProperties.Name="{ui:T quick.title}">
+          <Button.ToolTip>
+            <ToolTip>
+              <StackPanel>
+                <TextBlock Text="{Binding NetworkText}" />
+                <TextBlock Text="{Binding BluetoothText}" Visibility="{Binding BluetoothOn, Converter={x:Static ui:VisibleConverter.Instance}}" />
+                <TextBlock Text="{Binding VolumeText}" />
+                <TextBlock Text="{Binding BatteryText}" Visibility="{Binding HasBattery, Converter={x:Static ui:VisibleConverter.Instance}}" />
+              </StackPanel>
+            </ToolTip>
+          </Button.ToolTip>
+          <StackPanel x:Name="QuickIcons">
+            <ui:NovaIcon Kind="{Binding NetworkIcon}" />
+            <ui:NovaIcon Kind="bluetooth" Size="17" Visibility="{Binding BluetoothOn, Converter={x:Static ui:VisibleConverter.Instance}}" />
+            <ui:NovaIcon Kind="{Binding VolumeIcon}" />
+            <ui:NovaIcon Kind="{Binding BatteryIcon}" Size="20" Visibility="{Binding HasBattery, Converter={x:Static ui:VisibleConverter.Instance}}" />
+          </StackPanel>
         </Button>
         <Button x:Name="ClockButton" Style="{StaticResource DockButton}" Width="Auto" Click="OnClock"
                 ToolTip="{Binding Date}" AutomationProperties.Name="{Binding Time}">

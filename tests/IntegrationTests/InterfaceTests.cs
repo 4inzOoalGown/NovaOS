@@ -119,6 +119,13 @@ public sealed partial class InterfaceTests
                     flyout.CloseOnce();
                 }
 
+                var quick = new QuickFlyout(shell);
+                quick.ShowAt(new PixelRect(0, monitor.Bounds.Bottom - 60, monitor.Bounds.Right, monitor.Bounds.Bottom), monitor, DockEdge.Bottom, 900);
+                await Rendered();
+                Assert.Equal(6, quick.FindVisualChildren<Button>().Count(button => button.DataContext is QuickTile { Title.Length: > 0, Detail.Length: > 0 }));
+                Save("Schnellzugriff", quick);
+                quick.CloseOnce();
+
                 shell.Windows.Refresh();
                 Assert.True(await WpfHost.Until(() => shell.Windows.Windows.Any(window => window.Handle == info.Handle)));
                 shell.ToggleOverview();

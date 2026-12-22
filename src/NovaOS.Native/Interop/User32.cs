@@ -69,6 +69,18 @@ internal struct ThumbnailProperties
     public int Visible, ClientAreaOnly;
 }
 
+// INPUT für Tastatureingaben
+[StructLayout(LayoutKind.Explicit, Size = 40)]
+internal struct KeyInput
+{
+    [FieldOffset(0)] public uint Type;
+    [FieldOffset(8)] public ushort Key;
+    [FieldOffset(10)] public ushort Scan;
+    [FieldOffset(12)] public uint Flags;
+    [FieldOffset(16)] public uint Time;
+    [FieldOffset(24)] public nint Extra;
+}
+
 internal static class User32
 {
     private const string Dll = "user32.dll";
@@ -154,6 +166,9 @@ internal static class User32
 
     [DllImport(Dll, CharSet = CharSet.Unicode)]
     public static extern bool EnumDisplayDevices(string? device, uint index, ref DisplayDevice info, uint flags);
+
+    [DllImport(Dll)]
+    public static extern uint SendInput(uint count, [In] KeyInput[] inputs, int size);
 
     [DllImport(Dll, SetLastError = true)]
     public static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint key);

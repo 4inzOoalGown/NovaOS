@@ -19,7 +19,28 @@ public static class AudioVolume
     public static bool SetMuted(bool muted) =>
         Use<object>(volume => volume.SetMute(muted, Guid.Empty) >= 0 ? volume : null) is not null;
 
-    private static T? Use<T>(Func<IEndpointVolume, T?> action) where T : class
+    // Name des Standard-Ausgabegeräts
+    public static string? DeviceName() => Use<string>((_, device) =>
+    {
+        if (device.OpenPropertyStore(0, out var store) != 0 || store is null)
+            return null;
+        try
+        {
+            if (store.GetValue(PropertyKey.DeviceName, out var value) != 0)
+                return null;
+            var name = value.Type == (ushort)VarEnum.VT_LPWSTR ? Marshal.PtrToStringUni(value.Pointer) : null;
+            Shell32.PropVariantClear(ref value);
+            return string.IsNullOrWhiteSpace(name) ? null : name;
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(store);
+        }
+    });
+
+    private static T? Use<T>(Func<IEndpointVolume, T?> action) where T : class => Use<T>((volume, _) => action(volume));
+
+    private static T? Use<T>(Func<IEndpointVolume, IAudioDevice, T?> action) where T : class
     {
         object? enumerator = null, endpoint = null;
         IAudioDevice? device = null;
@@ -30,7 +51,7 @@ public static class AudioVolume
                 return null;
             if (device.Activate(typeof(IEndpointVolume).GUID, 23, 0, out endpoint) != 0 || endpoint is not IEndpointVolume volume)
                 return null;
-            return action(volume);
+            return action(volume, device);
         }
         catch (Exception error) when (error is COMException or InvalidCastException)
         {
