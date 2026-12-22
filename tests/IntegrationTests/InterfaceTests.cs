@@ -18,6 +18,7 @@ using NovaOS.Core.Windowing;
 using NovaOS.Desktop;
 using NovaOS.Dock;
 using NovaOS.Launcher;
+using NovaOS.Monitor;
 using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.Overview;
@@ -214,6 +215,21 @@ public sealed partial class InterfaceTests
                 shell.Designs.Delete("Prüfdesign", []);
                 Save("Darstellung", settings);
                 Design.BuiltIn[0].ApplyTo(shell.Settings.Current);
+
+                shell.OpenTool(NovaTool.Monitor);
+                var tasks = Application.Current.Windows.OfType<MonitorWindow>().Single();
+                Assert.True(await WpfHost.Until(() => tasks.Processes.Items.Count > 2));
+                await Task.Delay(4500);
+                Save("Monitor", tasks);
+                foreach (var name in new[] { "performance", "startup", "services" })
+                {
+                    tasks.ShowPage(name);
+                    await Task.Delay(300);
+                    await Rendered();
+                    Save($"Monitor-{name}", tasks);
+                }
+                Assert.NotEmpty(tasks.Services.Items);
+                tasks.Close();
 
                 shell.OpenSettings("windows");
                 await Rendered();

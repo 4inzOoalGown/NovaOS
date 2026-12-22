@@ -15,6 +15,7 @@
     <ProjectReference Include="..\NovaOS.UI\NovaOS.UI.csproj" />
     <ProjectReference Include="..\NovaOS.Dock\NovaOS.Dock.csproj" />
     <ProjectReference Include="..\NovaOS.Launcher\NovaOS.Launcher.csproj" />
+    <ProjectReference Include="..\NovaOS.Monitor\NovaOS.Monitor.csproj" />
     <ProjectReference Include="..\NovaOS.Overview\NovaOS.Overview.csproj" />
     <ProjectReference Include="..\NovaOS.Settings\NovaOS.Settings.csproj" />
   </ItemGroup>

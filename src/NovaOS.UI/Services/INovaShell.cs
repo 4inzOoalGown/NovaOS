@@ -4,6 +4,8 @@ using NovaOS.Native.Shell;
 
 namespace NovaOS.UI.Services;
 
+public enum NovaTool { Monitor, Explorer }
+
 // Gemeinsame Funktionen aller Bereiche
 public interface INovaShell
 {
@@ -21,6 +23,7 @@ public interface INovaShell
     void ToggleOverview();
     void CloseLauncher();
     void OpenSettings(string? page = null);
+    void OpenTool(NovaTool tool, string? argument = null);
     void Open(string target);
     void Power(PowerAction action);
     void Exit();

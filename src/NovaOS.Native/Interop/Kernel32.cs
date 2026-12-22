@@ -17,6 +17,12 @@ internal struct PowerStatus
     public int BatteryLifeTime, BatteryFullLifeTime;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct IoCounters
+{
+    public ulong Reads, Writes, Others, ReadBytes, WriteBytes, OtherBytes;
+}
+
 internal static class Kernel32
 {
     private const string Dll = "kernel32.dll";
@@ -24,6 +30,8 @@ internal static class Kernel32
 
     [DllImport(Dll)] public static extern nint OpenProcess(uint access, bool inherit, uint process);
     [DllImport(Dll)] public static extern bool CloseHandle(nint handle);
+    [DllImport(Dll)] public static extern bool GetProcessTimes(nint process, out long created, out long ended, out long kernel, out long user);
+    [DllImport(Dll)] public static extern bool GetProcessIoCounters(nint process, out IoCounters counters);
     [DllImport(Dll)] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
     [DllImport(Dll)] public static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
     [DllImport(Dll)] public static extern bool GetSystemPowerStatus(out PowerStatus status);

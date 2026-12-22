@@ -48,7 +48,7 @@ public static class SearchEngine
             var score = Math.Max(TextMatch.Score(link.Title, query),
                 Texts.Get(link.KeywordsKey).Split(',', StringSplitOptions.TrimEntries).Max(word => TextMatch.Score(word, query) - 60));
             if (score >= 550)
-                results.Add(new SearchResult(SearchKind.Setting, link.Title, score - 100 + (link.IsNova ? 5 : 0), Target: link.Target));
+                results.Add(new SearchResult(SearchKind.Setting, link.Title, score - (link.IsTool ? 0 : 100) + (link.IsNova ? 5 : 0), Target: link.Target));
         }
 
         return results.OrderByDescending(result => result.Score)

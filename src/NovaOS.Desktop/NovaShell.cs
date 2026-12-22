@@ -12,6 +12,7 @@ using NovaOS.Core.Settings;
 using NovaOS.Core.Windowing;
 using NovaOS.Dock;
 using NovaOS.Launcher;
+using NovaOS.Monitor;
 using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.Overview;
@@ -36,6 +37,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     private DesktopFiles? _files;
     private LauncherWindow? _launcher;
     private SettingsWindow? _settingsWindow;
+    private MonitorWindow? _monitorWindow;
     private bool _started, _exiting, _refusalShown;
 
     public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null)
@@ -136,10 +138,26 @@ public sealed class NovaShell : INovaShell, IDisposable
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         }
         _settingsWindow.ShowPage(page);
-        _settingsWindow.Show();
-        if (_settingsWindow.WindowState == WindowState.Minimized)
-            _settingsWindow.WindowState = WindowState.Normal;
-        _settingsWindow.Activate();
+        Present(_settingsWindow);
+    }
+
+    public void OpenTool(NovaTool tool, string? argument = null)
+    {
+        if (_monitorWindow is null)
+        {
+            _monitorWindow = new MonitorWindow(this);
+            _monitorWindow.Closed += (_, _) => _monitorWindow = null;
+        }
+        _monitorWindow.ShowPage(argument);
+        Present(_monitorWindow);
+    }
+
+    private static void Present(Window window)
+    {
+        window.Show();
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+        window.Activate();
     }
 
     public void Open(string target)
@@ -178,6 +196,7 @@ public sealed class NovaShell : INovaShell, IDisposable
             Try(desktop.Close);
         Try(() => _launcher?.CloseForever());
         Try(() => _settingsWindow?.Close());
+        Try(() => _monitorWindow?.Close());
         _files?.Dispose();
         _messages.Dispose();
         Status.Dispose();

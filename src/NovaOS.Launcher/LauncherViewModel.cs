@@ -40,6 +40,7 @@ public sealed class ResultItem(SearchResult result, AppItem? app, AppService app
         SearchKind.Window => "search.window",
         SearchKind.File => "search.file",
         SearchKind.Folder => "search.folder",
+        _ when Result.Target!.StartsWith(SettingsIndex.ToolPrefix, StringComparison.Ordinal) => "search.tool",
         _ => Result.Target!.StartsWith(SettingsIndex.NovaPrefix, StringComparison.Ordinal) ? "search.nova" : "search.windows",
     });
 
@@ -294,7 +295,9 @@ public sealed class LauncherViewModel : ObservableObject
                 _shell.Apps.Launch(app);
                 return true;
             case { Target: { } target }:
-                if (target.StartsWith(SettingsIndex.NovaPrefix, StringComparison.Ordinal))
+                if (target.StartsWith(SettingsIndex.ToolPrefix, StringComparison.Ordinal))
+                    _shell.OpenTool(Enum.Parse<NovaTool>(target[SettingsIndex.ToolPrefix.Length..], ignoreCase: true));
+                else if (target.StartsWith(SettingsIndex.NovaPrefix, StringComparison.Ordinal))
                     _shell.OpenSettings(target[SettingsIndex.NovaPrefix.Length..]);
                 else
                     _shell.Open(target);

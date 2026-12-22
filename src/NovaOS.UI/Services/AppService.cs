@@ -73,6 +73,10 @@ public sealed class AppService(SettingsStore settings, LaunchHistory history, Di
     public Task<ImageSource?> FileIconAsync(string path, int pixels) =>
         _worker.Run(() => FromPath(path, pixels));
 
+    // Symbol mit Zwischenspeicher
+    public Task<ImageSource?> PathIconAsync(string path, int pixels) =>
+        _icons.GetOrAdd((path, pixels), _ => _worker.Run(() => FromPath(path, pixels)));
+
     // Symbol eines unbekannten Fensters
     public static ImageSource? WindowIcon(nint window)
     {

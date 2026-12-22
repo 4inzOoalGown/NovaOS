@@ -263,10 +263,17 @@
         <ControlTemplate TargetType="TextBox">
           <Border x:Name="Frame" CornerRadius="8" Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
-                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+            <Grid>
+              <TextBlock x:Name="Placeholder" Style="{StaticResource Nova.Body}" Foreground="{DynamicResource Nova.TextMuted}" FontSize="{TemplateBinding FontSize}"
+                         Text="{TemplateBinding ui:Hint.Text}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" />
+              <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                            HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+            </Grid>
           </Border>
           <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+            </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Nova.Accent}" />
             </Trigger>
