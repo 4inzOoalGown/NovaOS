@@ -1,0 +1,31 @@
+using NovaOS.Core.Localization;
+
+namespace NovaOS.Core.Search;
+
+public sealed record SettingLink(string TitleKey, string KeywordsKey, string Target)
+{
+    public bool IsNova => Target.StartsWith(SettingsIndex.NovaPrefix, StringComparison.Ordinal);
+    public string Title => Texts.Get(TitleKey);
+}
+
+// Seiten der NovaOS- und Windows-Einstellungen für die Suche
+public static class SettingsIndex
+{
+    public const string NovaPrefix = "nova:";
+
+    public static readonly IReadOnlyList<SettingLink> Links =
+    [
+        Nova("appearance"), Nova("desktop"), Nova("dock"), Nova("launcher"), Nova("system"), Nova("backup"), Nova("about"),
+        Windows("display"), Windows("sound"), Windows("network"), Windows("wifi", "network-wifi"), Windows("bluetooth"),
+        Windows("notifications"), Windows("power", "powersleep"), Windows("storage", "storagesense"), Windows("update", "windowsupdate"),
+        Windows("apps", "appsfeatures"), Windows("defaults", "defaultapps"), Windows("startup", "startupapps"),
+        Windows("privacy"), Windows("mouse", "mousetouchpad"), Windows("keyboard", "typing"), Windows("language", "regionlanguage"),
+        Windows("datetime", "dateandtime"), Windows("accounts", "yourinfo"), Windows("printers"), Windows("taskbar"),
+        Windows("accessibility", "easeofaccess"), Windows("recovery"), Windows("gaming", "gaming-gamemode"), Windows("security", "windowsdefender"),
+    ];
+
+    private static SettingLink Nova(string page) => new($"page.{page}", $"keywords.nova.{page}", NovaPrefix + page);
+
+    private static SettingLink Windows(string key, string? uri = null) =>
+        new($"windows.{key}", $"keywords.windows.{key}", $"ms-settings:{uri ?? key}");
+}

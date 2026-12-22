@@ -1,0 +1,18 @@
+namespace NovaOS.Core;
+
+// Alle Dateien von NovaOS liegen im Benutzerprofil
+public sealed class NovaPaths(string root)
+{
+    public const string Override = "NOVAOS_DATA";
+
+    public string Root { get; } = root;
+    public string Settings => Path.Combine(Root, "settings.json");
+    public string History => Path.Combine(Root, "history.json");
+    public string Session => Path.Combine(Root, "session.json");
+    public string Log => Path.Combine(Root, "logs", "novaos.log");
+
+    public static NovaPaths Default() => new(
+        Environment.GetEnvironmentVariable(Override) is { Length: > 0 } custom
+            ? custom
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NovaOS"));
+}
