@@ -14,6 +14,7 @@ using NovaOS.Core.Settings;
 using NovaOS.Core.Windowing;
 using NovaOS.Dock;
 using NovaOS.Explorer;
+using NovaOS.Gaming;
 using NovaOS.Launcher;
 using NovaOS.Monitor;
 using NovaOS.Native.Changes;
@@ -43,15 +44,17 @@ public sealed class NovaShell : INovaShell, IDisposable
     private SettingsWindow? _settingsWindow;
     private MonitorWindow? _monitorWindow;
     private ExplorerWindow? _explorerWindow;
+    private GamingWindow? _gamingWindow;
     private bool _started, _exiting, _refusalShown;
 
-    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null)
+    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null, TimeSpan? gameInterval = null)
     {
         _dispatcher = dispatcher;
         IsSafeMode = safeMode;
         Settings = new SettingsStore(paths.Settings);
         Designs = new DesignStore(paths.Designs);
-        System = new SystemService(values ?? new WindowsValues(), paths);
+        values ??= new WindowsValues();
+        System = new SystemService(values, paths);
         Log.Info($"Einstellungen: {Settings.Origin}");
         ApplyLanguage();
         ThemeManager.Apply(Settings.Current.Appearance);
@@ -63,6 +66,8 @@ public sealed class NovaShell : INovaShell, IDisposable
         Windows.Refused += OnRefused;
         Status = new StatusService(Settings, dispatcher);
         Notifications = new NotificationService(Settings, notifications ?? new WindowsNotifications(), dispatcher);
+        Gaming = new GamingService(Settings, Apps, values, paths, dispatcher, gameInterval);
+        Gaming.Changed += PauseServices;
         _overview = new OverviewService(this, dispatcher);
         _messages = new SystemMessages();
         _messages.HotKeyPressed += OnHotKey;
@@ -78,6 +83,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     public NotificationService Notifications { get; }
     public DesignStore Designs { get; }
     public SystemService System { get; }
+    public GamingService Gaming { get; }
     public bool IsSafeMode { get; }
     public bool HotKeyFailed { get; private set; }
     public bool OverviewKeyFailed { get; private set; }
@@ -96,6 +102,7 @@ public sealed class NovaShell : INovaShell, IDisposable
             OpenSettings(page);
 
         await Apps.ReloadAsync(force: true);
+        _ = Gaming.ReloadAsync();
         if (Settings.Current.FirstRun)
         {
             Apps.PinDefaults();
@@ -162,6 +169,17 @@ public sealed class NovaShell : INovaShell, IDisposable
             Present(_explorerWindow);
             return;
         }
+        if (tool == NovaTool.Gaming)
+        {
+            if (_gamingWindow is null)
+            {
+                _gamingWindow = new GamingWindow(this);
+                _gamingWindow.Closed += (_, _) => _gamingWindow = null;
+            }
+            _gamingWindow.ShowPage(argument);
+            Present(_gamingWindow);
+            return;
+        }
         if (_monitorWindow is null)
         {
             _monitorWindow = new MonitorWindow(this);
@@ -222,6 +240,8 @@ public sealed class NovaShell : INovaShell, IDisposable
         Try(() => _settingsWindow?.Close());
         Try(() => _monitorWindow?.Close());
         Try(() => _explorerWindow?.Close());
+        Try(() => _gamingWindow?.Close());
+        Try(Gaming.Dispose);
         _files?.Dispose();
         _messages.Dispose();
         Status.Dispose();
@@ -244,12 +264,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         {
             var window = new DockWindow(this, monitor);
             window.Placed += PlaceDesktops;
-            window.FullscreenChanged += () =>
-            {
-                var covered = _docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered);
-                Status.Pause(covered);
-                Notifications.Pause(covered);
-            };
+            window.FullscreenChanged += PauseServices;
             return window;
         });
 
@@ -259,6 +274,13 @@ public sealed class NovaShell : INovaShell, IDisposable
         Match(_desktops, desktops, window => window.Monitor.Id, (_, _) => { },
             monitor => new DesktopWindow(this, monitor, monitor.IsPrimary ? _files : null));
         PlaceDesktops();
+    }
+
+    private void PauseServices()
+    {
+        var covered = _docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered);
+        Status.Pause(covered);
+        Notifications.Pause(covered || (Gaming.IsModeOn && Settings.Current.Gaming.Quiet));
     }
 
     // Symbole und Widgets weichen Taskleiste und Dock aus

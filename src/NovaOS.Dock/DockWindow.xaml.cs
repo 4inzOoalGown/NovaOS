@@ -466,6 +466,7 @@ public partial class DockWindow
         menu.Add("tile", Texts.Get("dock.tile"), () => _shell.Windows.Tile(_monitor));
         menu.AddSeparator();
         menu.Add("settings", Texts.Get("dock.settings"), () => _shell.OpenSettings("dock"));
+        menu.Add("gamepad", "Nova Gaming Hub", () => _shell.OpenTool(NovaTool.Gaming));
         menu.Add("cpu", "Nova Monitor", () => _shell.OpenTool(NovaTool.Monitor));
         menu.Add("external", Texts.Get("dock.taskmanager"), () => _shell.Open("taskmgr.exe"));
         menu.AddSeparator();

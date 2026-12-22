@@ -47,4 +47,9 @@ internal static class Kernel32
 
     [DllImport("wtsapi32.dll", SetLastError = true)]
     public static extern bool WTSDisconnectSession(nint server, int session, bool wait);
+
+    public const uint Continuous = 0x80000000, DisplayRequired = 2;
+
+    [DllImport("kernel32.dll")]
+    public static extern uint SetThreadExecutionState(uint flags);
 }

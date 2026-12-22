@@ -11,7 +11,7 @@ public sealed record PowerPlan(Guid Id, string Name);
 // Energiesparpläne und Zeiten in Sekunden, 0 = nie
 public static class PowerPlans
 {
-    public const string Key = "power:", Active = "active";
+    public const string Key = PowerKeys.Prefix, Active = PowerKeys.Active;
     public static readonly string[] Times = ["display-ac", "sleep-ac", "display-dc", "sleep-dc"];
 
     private static readonly Guid Video = new("7516b95f-f776-4464-8c53-06167f40cc99"), VideoIdle = new("3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e");

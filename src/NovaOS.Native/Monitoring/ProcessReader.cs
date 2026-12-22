@@ -25,6 +25,23 @@ public static class ProcessReader
         return result;
     }
 
+    // Nur die Pfade laufender Programme
+    public static HashSet<string> Paths()
+    {
+        var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var process in Process.GetProcesses())
+            using (process)
+            {
+                var handle = process.Id <= 4 ? 0 : Kernel32.OpenProcess(Kernel32.QueryLimitedInformation, false, (uint)process.Id);
+                if (handle == 0)
+                    continue;
+                if (PathOf(handle) is { } path)
+                    result.Add(path);
+                Kernel32.CloseHandle(handle);
+            }
+        return result;
+    }
+
     // false = beendet oder von Windows abgelehnt
     public static bool End(ProcessSample sample)
     {
@@ -44,6 +61,13 @@ public static class ProcessReader
         }
     }
 
+    private static string? PathOf(nint handle)
+    {
+        var path = new StringBuilder(1024);
+        var size = (uint)path.Capacity;
+        return Kernel32.QueryFullProcessImageName(handle, 0, path, ref size) ? path.ToString() : null;
+    }
+
     private static ProcessSample Details(ProcessSample sample)
     {
         var handle = Kernel32.OpenProcess(Kernel32.QueryLimitedInformation, false, (uint)sample.Id);
@@ -55,9 +79,7 @@ public static class ProcessReader
                 sample = sample with { CpuTime = TimeSpan.FromTicks(kernel + user), Started = created > 0 ? DateTime.FromFileTimeUtc(created) : null };
             if (Kernel32.GetProcessIoCounters(handle, out var io))
                 sample = sample with { DiskBytes = (long)(io.ReadBytes + io.WriteBytes) };
-            var path = new StringBuilder(1024);
-            var size = (uint)path.Capacity;
-            return Kernel32.QueryFullProcessImageName(handle, 0, path, ref size) ? sample with { Path = path.ToString() } : sample;
+            return sample with { Path = PathOf(handle) };
         }
         finally
         {

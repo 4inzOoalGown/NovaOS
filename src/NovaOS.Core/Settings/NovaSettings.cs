@@ -34,9 +34,10 @@ public sealed class NovaSettings
     public WindowSettings Windows { get; set; } = new();
     public NotificationSettings Notifications { get; set; } = new();
     public ExplorerSettings Explorer { get; set; } = new();
+    public GamingSettings Gaming { get; set; } = new();
 
     [JsonIgnore]
-    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer];
+    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer, Gaming];
 
     // Ungültige Werte korrigieren
     public void Normalize()
@@ -49,6 +50,8 @@ public sealed class NovaSettings
         Windows ??= new();
         Notifications ??= new();
         Explorer ??= new();
+        Gaming ??= new();
+        Gaming.Plan = Guid.TryParse(Gaming.Plan, out var plan) ? plan.ToString() : "";
         Explorer.Favorites = (Explorer.Favorites ?? []).Where(path => !string.IsNullOrWhiteSpace(path)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         Appearance.Transparency = Math.Clamp(Appearance.Transparency, 0, 100);
@@ -222,6 +225,19 @@ public sealed class NotificationSettings : ObservableObject
 
     public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
     public bool ShowContent { get => _showContent; set => Set(ref _showContent, value); }
+}
+
+// Plan leer = Energiesparplan nicht ändern
+public sealed class GamingSettings : ObservableObject
+{
+    private bool _detect = true, _autoMode = true, _quiet = true, _stayAwake = true;
+    private string _plan = "";
+
+    public bool Detect { get => _detect; set => Set(ref _detect, value); }
+    public bool AutoMode { get => _autoMode; set => Set(ref _autoMode, value); }
+    public bool Quiet { get => _quiet; set => Set(ref _quiet, value); }
+    public bool StayAwake { get => _stayAwake; set => Set(ref _stayAwake, value); }
+    public string Plan { get => _plan; set => Set(ref _plan, value); }
 }
 
 public sealed class ExplorerSettings : ObservableObject

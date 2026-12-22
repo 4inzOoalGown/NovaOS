@@ -13,6 +13,8 @@ public sealed class NovaPaths(string root)
     public string Designs => Path.Combine(Root, "designs");
     public string Changes => Path.Combine(Root, "changes.json");
     public string Startup => Path.Combine(Root, "startup.json");
+    public string Games => Path.Combine(Root, "games.json");
+    public string GamingChanges => Path.Combine(Root, "gaming.json");
     public string ParkedStartup => Path.Combine(Root, "startup");
 
     public static NovaPaths Default() => new(

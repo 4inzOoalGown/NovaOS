@@ -1,9 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using NovaOS.Core.Monitoring;
-using NovaOS.UI.Controls;
 
-namespace NovaOS.Monitor;
+namespace NovaOS.UI.Controls;
 
 // Karte mit Messwert und Verlauf
 public sealed class ChartCard : Border

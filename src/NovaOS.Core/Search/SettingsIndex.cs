@@ -16,7 +16,7 @@ public static class SettingsIndex
 
     public static readonly IReadOnlyList<SettingLink> Links =
     [
-        Tool("explorer"), Tool("monitor"), Nova("appearance"), Nova("desktop"), Nova("dock"), Nova("windows"), Nova("launcher"), Nova("explorer"), Nova("notifications"), Nova("system"), Nova("control"), Nova("privacy"), Nova("energy"), Nova("clean"), Nova("backup"), Nova("about"),
+        Tool("explorer"), Tool("monitor"), Tool("gaming"), Nova("appearance"), Nova("desktop"), Nova("dock"), Nova("windows"), Nova("launcher"), Nova("explorer"), Nova("notifications"), Nova("system"), Nova("control"), Nova("privacy"), Nova("energy"), Nova("clean"), Nova("backup"), Nova("about"),
         Windows("display"), Windows("sound"), Windows("network"), Windows("wifi", "network-wifi"), Windows("bluetooth"),
         Windows("notifications"), Windows("power", "powersleep"), Windows("storage", "storagesense"), Windows("update", "windowsupdate"),
         Windows("apps", "appsfeatures"), Windows("defaults", "defaultapps"), Windows("startup", "startupapps"),

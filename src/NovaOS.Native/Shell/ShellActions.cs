@@ -21,11 +21,11 @@ public static class ShellActions
         return Open(app.Source == AppSource.AppsFolder ? $"shell:AppsFolder\\{app.Id}" : app.Id, asAdministrator ? "runas" : null);
     }
 
-    public static bool Open(string target, string? verb = null)
+    public static bool Open(string target, string? verb = null, string? arguments = null)
     {
         try
         {
-            var start = new ProcessStartInfo(target) { UseShellExecute = true };
+            var start = new ProcessStartInfo(target) { UseShellExecute = true, Arguments = arguments ?? "" };
             if (verb is not null)
                 start.Verb = verb;
             if (Path.IsPathFullyQualified(target) && Path.GetDirectoryName(target) is { Length: > 0 } folder && Directory.Exists(folder))
