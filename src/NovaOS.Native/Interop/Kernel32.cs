@@ -1,0 +1,42 @@
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace NovaOS.Native.Interop;
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct MemoryStatus
+{
+    public uint Length, Load;
+    public ulong TotalPhysical, AvailablePhysical, TotalPageFile, AvailablePageFile, TotalVirtual, AvailableVirtual, AvailableExtended;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct PowerStatus
+{
+    public byte AcLine, BatteryFlag, BatteryPercent, SystemFlag;
+    public int BatteryLifeTime, BatteryFullLifeTime;
+}
+
+internal static class Kernel32
+{
+    private const string Dll = "kernel32.dll";
+    public const uint QueryLimitedInformation = 0x1000;
+
+    [DllImport(Dll)] public static extern nint OpenProcess(uint access, bool inherit, uint process);
+    [DllImport(Dll)] public static extern bool CloseHandle(nint handle);
+    [DllImport(Dll)] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+    [DllImport(Dll)] public static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
+    [DllImport(Dll)] public static extern bool GetSystemPowerStatus(out PowerStatus status);
+
+    [DllImport(Dll, CharSet = CharSet.Unicode)]
+    public static extern bool QueryFullProcessImageName(nint process, uint flags, StringBuilder path, ref uint size);
+
+    [DllImport(Dll, CharSet = CharSet.Unicode)]
+    public static extern int GetApplicationUserModelId(nint process, ref uint length, StringBuilder? id);
+
+    [DllImport("powrprof.dll", SetLastError = true)]
+    public static extern bool SetSuspendState(bool hibernate, bool force, bool disableWake);
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    public static extern bool WTSDisconnectSession(nint server, int session, bool wait);
+}
