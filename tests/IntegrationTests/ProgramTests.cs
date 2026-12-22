@@ -1,0 +1,60 @@
+using System.Diagnostics;
+using System.IO;
+using Microsoft.Win32;
+using NovaOS.Core;
+using NovaOS.Native.Windows;
+
+namespace NovaOS.IntegrationTests;
+
+public sealed class ProgramTests : IDisposable
+{
+    private static readonly string Exe = Environment.GetEnvironmentVariable("NOVAOS_EXE") ?? Path.Combine(AppContext.BaseDirectory, "NovaOS.exe");
+
+    private readonly string _folder = Directory.CreateTempSubdirectory("nova-test").FullName;
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    [Fact]
+    public async Task Program_starts_and_leaves_windows_unchanged()
+    {
+        Assert.True(File.Exists(Exe), Exe);
+        Assert.SkipWhen(Mutex.TryOpenExisting(@"Local\NovaOS.Instance", out _), "NovaOS läuft bereits");
+        var autostart = Autostart();
+        var area = Monitors.All().First(monitor => monitor.IsPrimary).WorkArea;
+
+        using var program = Start();
+        var log = new NovaPaths(_folder).Log;
+        Assert.True(await WpfHost.Until(() => Read(log).Contains("NovaOS bereit"), 30000), Read(log));
+        using (var second = Start("--exit"))
+            Assert.True(second.WaitForExit(15000));
+        Assert.True(program.WaitForExit(15000));
+        Assert.Equal(0, program.ExitCode);
+
+        var text = Read(log);
+        Assert.Contains("Beendet, Code 0", text);
+        Assert.DoesNotContain("FEHLER", text);
+        Assert.Equal(autostart, Autostart());
+        Assert.True(await WpfHost.Until(() => Monitors.All().First(monitor => monitor.IsPrimary).WorkArea == area));
+    }
+
+    private Process Start(params string[] arguments)
+    {
+        var start = new ProcessStartInfo(Exe, arguments) { UseShellExecute = false };
+        start.Environment[NovaPaths.Override] = _folder;
+        return Process.Start(start)!;
+    }
+
+    private static string Read(string path)
+    {
+        if (!File.Exists(path))
+            return "";
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        return reader.ReadToEnd();
+    }
+
+    private static string[] Autostart()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
+        return key?.GetValueNames().Order().ToArray() ?? [];
+    }
+}

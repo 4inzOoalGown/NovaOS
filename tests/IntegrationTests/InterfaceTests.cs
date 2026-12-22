@@ -1,0 +1,151 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using NovaOS.Core;
+using NovaOS.Core.Settings;
+using NovaOS.Desktop;
+using NovaOS.Settings;
+using NovaOS.UI.Controls;
+using NovaOS.UI.Theming;
+
+namespace NovaOS.IntegrationTests;
+
+public sealed partial class InterfaceTests
+{
+    private static readonly string Source = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src"));
+
+    [Fact]
+    public void Every_resource_used_exists() => WpfHost.Run(() =>
+    {
+        var names = Matches("*.xaml", ResourceKey()).Concat(Matches("*.cs", ResourceKeyInCode())).Distinct().ToArray();
+        Assert.True(names.Length > 20);
+        Assert.DoesNotContain(names, name => Application.Current.TryFindResource(name) is null);
+    });
+
+    [Fact]
+    public void Every_icon_used_exists() => WpfHost.Run(() =>
+    {
+        var names = Matches("*.xaml", IconInXaml()).Concat(Matches("*.cs", IconInCode())).Concat(SettingsViewModel.Pages.Select(page => page.Icon)).Distinct().ToArray();
+        Assert.True(names.Length > 20);
+        Assert.DoesNotContain(names, name => !IconPaths.Names.Contains(name));
+        Assert.All(IconPaths.Names, name => Assert.False(IconPaths.Find(name)!.Bounds.IsEmpty));
+    });
+
+    [Fact]
+    public void Theme_changes_at_once() => WpfHost.Run(() =>
+    {
+        Color Background() => ((SolidColorBrush)Application.Current.FindResource("Nova.Background")).Color;
+        ThemeManager.Apply(new AppearanceSettings { Theme = NovaTheme.Dark });
+        var dark = Background();
+        ThemeManager.Apply(new AppearanceSettings { Theme = NovaTheme.Light });
+        var light = Background();
+        ThemeManager.Apply(new AppearanceSettings());
+        Assert.SkipWhen(SystemParameters.HighContrast, "Hoher Kontrast ist aktiv");
+        Assert.True(dark.R < 40 && light.R > 200);
+    });
+
+    [Fact]
+    public async Task Whole_shell_runs_without_errors()
+    {
+        var folder = Directory.CreateTempSubdirectory("nova-test").FullName;
+        var errors = new List<string>();
+        var listener = new Listener(errors);
+        try
+        {
+            await WpfHost.Run(async () =>
+            {
+                PresentationTraceSources.Refresh();
+                PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+                PresentationTraceSources.DataBindingSource.Listeners.Add(listener);
+                using var shell = new NovaShell(new NovaPaths(folder), safeMode: false, Dispatcher.CurrentDispatcher);
+                await shell.StartAsync(null);
+                Assert.False(shell.Settings.Current.FirstRun);
+                Assert.NotEmpty(shell.Apps.Catalog.Apps);
+
+                shell.ToggleLauncher();
+                foreach (var page in SettingsViewModel.Pages)
+                {
+                    shell.OpenSettings(page.Id);
+                    await Rendered();
+                }
+                foreach (var edge in Enum.GetValues<DockEdge>())
+                {
+                    shell.Settings.Current.Dock.Edge = edge;
+                    await Rendered();
+                }
+                foreach (var language in Enum.GetValues<LanguageMode>())
+                    shell.Settings.Current.Appearance.Language = language;
+                shell.Settings.Current.Dock.AutoHide = true;
+                shell.Settings.Current.Desktop.Enabled = false;
+                await Rendered();
+                shell.Settings.Current.Desktop.Enabled = true;
+                shell.Settings.Reset();
+                await Rendered();
+                shell.OpenSettings("dock");
+                await Rendered();
+                Save("Einstellungen", Application.Current.Windows.OfType<SettingsWindow>().Single());
+            });
+            Assert.Empty(errors);
+            WpfHost.Run(() => Assert.DoesNotContain(Application.Current.Windows.Cast<Window>(), window => window.IsVisible && window is not Desktop.WelcomeWindow));
+            Assert.True(File.Exists(Path.Combine(folder, "settings.json")));
+        }
+        finally
+        {
+            WpfHost.Run(() =>
+            {
+                PresentationTraceSources.DataBindingSource.Listeners.Remove(listener);
+                foreach (var window in Application.Current.Windows.Cast<Window>().ToArray())
+                    window.Close();
+            });
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    private static async Task Rendered() => await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+
+    // Bilder nur auf Wunsch: Ordner in NOVAOS_SHOTS
+    private static void Save(string name, Window window)
+    {
+        if (Environment.GetEnvironmentVariable("NOVAOS_SHOTS") is not { Length: > 0 } folder)
+            return;
+        var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(window);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        Directory.CreateDirectory(folder);
+        using var file = File.Create(Path.Combine(folder, name + ".png"));
+        encoder.Save(file);
+    }
+
+    private static IEnumerable<string> Matches(string pattern, Regex regex) => Directory.EnumerateFiles(Source, pattern, SearchOption.AllDirectories)
+        .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+        .SelectMany(file => regex.Matches(File.ReadAllText(file))).Select(match => match.Groups[1].Value);
+
+    private static string Here([CallerFilePath] string path = "") => path;
+
+    [GeneratedRegex(@"\{(?:Dynamic|Static)Resource (Nova\.\w+)\}")]
+    private static partial Regex ResourceKey();
+
+    [GeneratedRegex(@"(?:SetResourceReference\([\w.]+, |FindResource\()""(Nova\.\w+)""")]
+    private static partial Regex ResourceKeyInCode();
+
+    [GeneratedRegex(@"(?:Icon|Kind)=""([a-z][a-z-]*)""")]
+    private static partial Regex IconInXaml();
+
+    [GeneratedRegex(@"(?:enu\.Add\(|Kind = )""([a-z][a-z-]*)""")]
+    private static partial Regex IconInCode();
+
+    private sealed class Listener(List<string> errors) : TraceListener
+    {
+        public override void Write(string? message)
+        {
+        }
+
+        public override void WriteLine(string? message) => errors.Add(message ?? "");
+    }
+}

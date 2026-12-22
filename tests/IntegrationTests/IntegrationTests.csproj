@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>NovaOS.IntegrationTests</RootNamespace>
+    <AssemblyName>NovaOS.IntegrationTests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <ProjectReference Include="..\..\src\NovaOS.Desktop\NovaOS.Desktop.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
