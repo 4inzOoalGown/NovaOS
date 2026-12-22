@@ -2,6 +2,19 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.5.0-alpha (2026-12-22)
+
+Nova Gaming Hub.
+
+- Gemeinsame Bibliothek für Steam, Epic Games, Xbox und Battle.net, dazu eigene Spiele
+- Favoriten, Ausblenden, Suche, Bilder aus dem Zwischenspeicher von Steam
+- Spielzeit und Spielrunden mit durchschnittlicher Auslastung
+- Gaming-Modus: Energiesparplan, Bildschirm anlassen, Benachrichtigungen in NovaOS anhalten; automatisch beim Spielen oder von Hand
+- Profile je Spiel mit Gaming-Modus, Energiesparplan und Begleitprogramm
+- Bedienung mit Controller
+
+Noch nicht unter Windows 11 und mit keinem echten Spiel getestet, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.4.0-alpha (2026-12-22)
 
 Erste Änderungen an Windows, alle freiwillig und umkehrbar.

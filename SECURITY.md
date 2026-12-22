@@ -14,9 +14,10 @@
 - Benachrichtigungen liest es erst nach dem Einschalten und mit Zustimmung in Windows. Es speichert sie nicht.
 - Design-Dateien aus fremder Quelle können nur Farben, Transparenz und ein Bild ändern.
 - Dateioperationen laufen über Windows, das Rechte prüft und bei Bedarf nachfragt.
+- In Spiele und Anti-Cheat greift es nicht ein. Laufende Spiele erkennt es nur am Programmpfad.
 - Prozesse und Dienste beendet es nur nach Rückfrage. Dienste brauchen zusätzlich die Zustimmung in der Benutzerkontensteuerung, die Sicherheitsdienste von Windows sind gesperrt.
 
-Diese Grundsätze gelten für 0.4.0-alpha.
+Diese Grundsätze gelten für 0.5.0-alpha.
 
 ## Unterstützte Versionen
 

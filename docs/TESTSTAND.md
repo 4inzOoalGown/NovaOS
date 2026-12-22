@@ -1,4 +1,4 @@
-# Teststand 0.4.0-alpha
+# Teststand 0.5.0-alpha
 
 Stand: 22.12.2026
 
@@ -8,9 +8,9 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 296 Unit-Tests | Linux | alle bestanden |
-| 36 Integrationstests | Wine 9.0, ein Bildschirm | 31 bestanden, 5 übersprungen |
-| 36 Integrationstests | Wine 9.0, zwei Bildschirme | 32 bestanden, 4 übersprungen |
+| 314 Unit-Tests | Linux | alle bestanden |
+| 38 Integrationstests | Wine 9.0, ein Bildschirm | 33 bestanden, 5 übersprungen |
+| 38 Integrationstests | Wine 9.0, zwei Bildschirme | 34 bestanden, 4 übersprungen |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
@@ -37,6 +37,7 @@ Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge
 - Nova Monitor: Prozess auswählen und beenden
 - Werbe-ID umschalten, Autostart-Eintrag ausschalten, NovaOS ein- und austragen, alles zurücknehmen, jeweils mit Blick in die Registry von Wine
 - Aufräumen: eine alte Testdatei gefunden und gelöscht, eine neue blieb liegen
+- Nova Gaming Hub: nachgebaute Bibliothek von Steam und Epic Games, ein Testprogramm als laufendes Spiel erkannt, Gaming-Modus an und wieder aus, Spielrunde gemessen
 - Alle Einstellungsseiten, Design per Klick, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe
 
 ## Noch ungeprüft
@@ -73,4 +74,7 @@ Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
 | Dateiauswahl für Hintergrundbild, Export und Import | Fenster von Windows, nur die Verarbeitung der Dateien ist automatisch getestet |
 | Ausschneiden, Kopieren und Einfügen von Dateien | kein Windows-Explorer, Wine vergibt keine neuen Namen |
 | Bildschirmleser und hoher Kontrast | keine Hilfsmittel vorhanden |
+| Echte Installationen von Steam, Epic Games, Xbox und Battle.net, Start über die Plattform | nicht vorhanden, geprüft sind nachgebaute Dateien |
+| Controller | keiner vorhanden, die Steuerung ist nur automatisch getestet |
+| Bildschirm anlassen und Energiesparplan beim Spielen | Wine schaltet keinen Bildschirm ab und kennt keine Energiesparpläne |
 | Vollbildspiele, Spieleplattformen und Anti-Cheat | keine Spiele vorhanden, **keine Aussage zur Kompatibilität** |

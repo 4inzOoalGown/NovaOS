@@ -4,7 +4,7 @@
 
 NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und eine eigene Fensterverwaltung über Windows 11, dazu einen Dateimanager und eine Prozessübersicht. Der Windows-Kernel, alle Treiber und alle Programme bleiben unverändert, damit Spiele, Hardware und Anti-Cheat weiter funktionieren können.
 
-**Stand: 0.4.0-alpha.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht keine Administratorrechte. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
+**Stand: 0.5.0-alpha.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht keine Administratorrechte. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
 
 > **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md).
 
@@ -22,11 +22,15 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 | --- | --- |
 | ![Datenschutz](docs/bilder/datenschutz.jpg) | ![Aufräumen](docs/bilder/aufraeumen.jpg) |
 
+| Nova Gaming Hub, mit Beispieldaten | Gaming-Modus |
+| --- | --- |
+| ![Nova Gaming Hub](docs/bilder/spiele.jpg) | ![Gaming-Modus](docs/bilder/gaming-modus.jpg) |
+
 <sub>Aufgenommen unter Wine. Dort fehlen die Glaseffekte und die Schrift von Windows 11, Netzwerk und Bluetooth der Testumgebung und die Live-Bilder der Fenster.</sub>
 
 ## Ausprobieren
 
-1. `NovaOS-0.4.0-alpha-win-x64.zip` entpacken
+1. `NovaOS-0.5.0-alpha-win-x64.zip` entpacken
 2. `NovaOS.exe` starten
 3. Beenden mit Rechtsklick auf Dock oder Desktop, dann „NovaOS beenden“
 
@@ -42,17 +46,18 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 | Nova Launcher | Installierte Programme, Sofortsuche in Programmen, Dateien, offenen Fenstern und Einstellungen, Rechner, Ordner, Sortieren per Ziehen, eigene Kategorien, zuletzt Verwendetes, Sperren bis Herunterfahren |
 | Nova Explorer | Tabs, geteilte Ansicht, Vorschau für Bilder und Texte, Ziehen und Ablegen, Suche in Unterordnern, ZIP packen und entpacken, Rückgängig |
 | Nova Monitor | Prozesse mit CPU, Speicher und Ein-/Ausgabe, Verläufe für Prozessor, Speicher, Datenträger, Netzwerk und Grafik, Autostart-Einträge ein- und ausschalten, Dienste |
+| Nova Gaming Hub | Spiele von Steam, Epic Games, Xbox und Battle.net in einer Bibliothek, eigene Spiele, Spielzeit, Favoriten, Profile je Spiel, Gaming-Modus, Bedienung mit Controller |
 | Datenschutz | Acht dokumentierte Windows-Einstellungen, von der Werbe-ID bis zu Feedback-Anfragen, einzeln umkehrbar |
 | Aufräumen | Temporäre Dateien, Absturzabbilder, Fehlerberichte, Shader-Zwischenspeicher und Papierkorb, erst ansehen, dann löschen; große Dateien finden |
 | Energie | Energiesparplan wählen, Zeiten für Bildschirm und Standby |
 | Nova Settings | Designs mit Galerie, eigene Designs speichern und als Datei weitergeben, hell und dunkel, Akzentfarbe, Transparenz, Animationen, Deutsch und Englisch, Export, Import, Zurücksetzen |
 | Sicherheit | Notfallmodus nach wiederholten Abstürzen, Sicherungskopie der Einstellungen, lokales Protokoll |
 
-Neu in 0.4 sind Datenschutz, Aufräumen, Energie, der Autostart-Schalter und das Zurücknehmen aller Änderungen an Windows. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
+Neu in 0.5 ist der Nova Gaming Hub mit Spielebibliothek, Spielzeit und Gaming-Modus. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
 
 Was Windows nicht erlaubt, baut NovaOS nicht nach: Fenster anderer Programme lassen sich nicht zwischen virtuellen Desktops verschieben, und Benachrichtigungen zeigt NovaOS nur, wenn Windows sie herausgibt und du zugestimmt hast.
 
-Store, Gaming Hub, Update-Verwaltung und Installer sind geplant und noch nicht vorhanden. Der Stand jedes Punkts steht in der [Roadmap](ROADMAP.md).
+Store, Update-Verwaltung und Installer sind geplant und noch nicht vorhanden. Der Stand jedes Punkts steht in der [Roadmap](ROADMAP.md).
 
 ## Selbst bauen
 

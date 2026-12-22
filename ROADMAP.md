@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.4.0-alpha
+Stand: Version 0.5.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -83,7 +83,19 @@ Unter Windows 11 ist noch nichts geprüft, Einzelheiten im [Teststand](docs/TEST
 
 ## 0.5 Gaming
 
-⬜ Nova Gaming Hub mit Spielebibliothek, Gaming-Modus und Hardwareüberwachung. Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Spiele von Steam, Epic Games, Xbox und Battle.net erkennen | 🔵 | mit nachgebauten Dateien geprüft, nicht mit echten Installationen |
+| Spiele über die Plattform starten | 🔵 | keine Plattform in der Testumgebung |
+| Eigene Spiele, Favoriten, Ausblenden | ✅ | |
+| Spielzeit und Spielrunden | ✅ | Steam liefert die eigene Spielzeit, sonst misst NovaOS |
+| Gaming-Modus mit Automatik und Profilen je Spiel | ✅ | |
+| Energiesparplan beim Spielen, Bildschirm anlassen | 🔵 | Ablauf automatisch geprüft, Wirkung erst unter Windows |
+| Auslastung von Prozessor, Speicher und Grafik | 🔵 | Grafikwerte fehlen in Wine |
+| Bedienung mit Controller | 🔵 | Steuerung geprüft, kein Controller vorhanden |
+| Bildrate und Temperatur | – | nicht vorgesehen, bräuchte Eingriffe in Spiele oder eigene Treiber |
+
+Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 
 ## 0.6 Softwareverwaltung
 

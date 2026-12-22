@@ -8,6 +8,7 @@ NovaOS.Desktop   Programm, Desktop, Start und Ende
  ├─ NovaOS.Launcher   Startmenü und Suche
  ├─ NovaOS.Overview   Fensterübersicht
  ├─ NovaOS.Explorer   Dateimanager
+ ├─ NovaOS.Gaming     Spielebibliothek und Gaming-Modus
  ├─ NovaOS.Monitor    Prozesse, Leistung, Autostart, Dienste
  ├─ NovaOS.Settings   Einstellungsfenster
  └─ NovaOS.UI         Designsystem, Steuerelemente, gemeinsame Dienste
@@ -15,7 +16,7 @@ NovaOS.Desktop   Programm, Desktop, Start und Ende
          └─ NovaOS.Core   Logik ohne Windows und ohne Oberfläche
 ```
 
-Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, deshalb ist die gesamte Logik dort ohne Windows testbar. Weitere Module (Store, Gaming und andere) kommen als eigene Projekte dazu, sobald sie Code enthalten. Leere Projekte gibt es absichtlich nicht.
+Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, deshalb ist die gesamte Logik dort ohne Windows testbar. Weitere Module (Store und andere) kommen als eigene Projekte dazu, sobald sie Code enthalten. Leere Projekte gibt es absichtlich nicht.
 
 | Ordner | Inhalt |
 | --- | --- |
@@ -122,6 +123,16 @@ NovaOS schreibt nur in den Bereich des angemeldeten Benutzers (`HKCU`) und brauc
 Ausgeschaltete Autostart-Einträge nimmt NovaOS aus dem Autostart und bewahrt sie in `startup.json` und im Ordner `startup` auf. Windows selbst merkt sich den Schalter aus dem Task-Manager in einem undokumentierten Format, das NovaOS weder liest noch schreibt.
 
 Die Energieeinstellungen nutzen die Power-Funktionen von Windows (`powrprof.dll`).
+
+## Nova Gaming Hub
+
+Installierte Spiele liest NovaOS aus lokalen Dateien der Plattformen: Steam aus `libraryfolders.vdf` und den Manifesten, Epic Games aus dessen Manifesten, Xbox aus `MicrosoftGame.config`, Battle.net aus der Liste installierter Programme. Diese Dateien kann jedes Programm verändern. Deshalb prüft NovaOS Kennungen und Pfade, bevor daraus eine Startadresse wird, und lädt Bilder nur aus dem Ordner des Spiels oder von Steam. Gestartet wird immer über die Plattform, damit deren Schutz und Anti-Cheat wie gewohnt laufen.
+
+Laufende Spiele erkennt NovaOS nur am Programmpfad. Dafür reicht `PROCESS_QUERY_LIMITED_INFORMATION`, wie im Task-Manager. Es gibt kein Overlay, keine geänderten Prioritäten und keinen Zugriff auf Speicher oder Fenster des Spiels. Bildrate und Temperatur fehlen deshalb bewusst.
+
+Den alten Energiesparplan sichert der Gaming-Modus in `gaming.json`, bevor er ihn wechselt. Nach einem Absturz stellt der nächste Start ihn wieder her. Hast du den Plan inzwischen selbst geändert, bleibt deine Wahl. Zeiten im Standby zählen nicht als Spielzeit.
+
+„Nicht stören“ schaltet NovaOS nicht um, weil Windows dafür keine dokumentierte Schnittstelle hat. Es öffnet die passende Seite von Windows.
 
 ## Aufräumen
 
