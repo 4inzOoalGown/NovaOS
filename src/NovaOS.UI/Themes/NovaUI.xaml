@@ -454,22 +454,51 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
-          <Border x:Name="Frame" CornerRadius="7" Padding="10,7" Background="Transparent">
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="26" />
-                <ColumnDefinition />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <ContentPresenter ContentSource="Icon" HorizontalAlignment="Left" VerticalAlignment="Center" />
-              <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" MaxWidth="320" RecognizesAccessKey="False" />
-              <TextBlock Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center" Text="{TemplateBinding InputGestureText}"
-                         FontSize="12" Foreground="{DynamicResource Nova.TextMuted}" />
-            </Grid>
-          </Border>
+          <Grid>
+            <Border x:Name="Frame" CornerRadius="7" Padding="10,7" Background="Transparent">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="26" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter ContentSource="Icon" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                <ui:NovaIcon x:Name="Check" Kind="check" Size="15" HorizontalAlignment="Left" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Nova.AccentText}" Visibility="Collapsed" />
+                <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" MaxWidth="320" RecognizesAccessKey="False" />
+                <TextBlock x:Name="Gesture" Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center" Text="{TemplateBinding InputGestureText}"
+                           FontSize="12" Foreground="{DynamicResource Nova.TextMuted}" />
+                <ui:NovaIcon x:Name="Arrow" Grid.Column="2" Kind="right" Size="12" Margin="24,0,-3,0" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Nova.TextMuted}" Visibility="Collapsed" />
+              </Grid>
+            </Border>
+            <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="4" VerticalOffset="-6" AllowsTransparency="True" Focusable="False"
+                   PopupAnimation="None" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+              <Border Margin="0,0,14,14" MinWidth="200" CornerRadius="10" Padding="5" Background="{DynamicResource Nova.Surface}"
+                      BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1" TextElement.FontSize="13.5"
+                      TextElement.FontFamily="{StaticResource Nova.Font}">
+                <Border.Effect>
+                  <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Opacity="0.35" />
+                </Border.Effect>
+                <ScrollViewer MaxHeight="620">
+                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsHighlighted" Value="True">
               <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Check" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="Frame" Property="Opacity" Value="0.45" />

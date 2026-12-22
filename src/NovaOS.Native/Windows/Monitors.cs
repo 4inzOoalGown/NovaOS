@@ -22,6 +22,8 @@ public static class Monitors
 
     public static MonitorInfo? Of(nint window) => Read(User32.MonitorFromWindow(window, 2));
 
+    internal static string? IdOf(nint monitor) => Read(monitor)?.Id;
+
     private static MonitorInfo? Read(nint monitor)
     {
         var info = new MonitorInfoEx { Size = Marshal.SizeOf<MonitorInfoEx>() };

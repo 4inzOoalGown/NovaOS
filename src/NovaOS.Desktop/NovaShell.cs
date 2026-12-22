@@ -7,10 +7,12 @@ using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Settings;
+using NovaOS.Core.Windowing;
 using NovaOS.Dock;
 using NovaOS.Launcher;
 using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
+using NovaOS.Overview;
 using NovaOS.Settings;
 using NovaOS.UI.Controls;
 using NovaOS.UI.Services;
@@ -21,17 +23,18 @@ namespace NovaOS.Desktop;
 // Verbindet Desktop, Dock, Startmenü und Einstellungen
 public sealed class NovaShell : INovaShell, IDisposable
 {
+    private const int LauncherKeyId = 0x4E4F, OverviewKeyId = 0x4E50;
     private static readonly CultureInfo SystemLanguage = CultureInfo.CurrentUICulture;
 
     private readonly Dispatcher _dispatcher;
     private readonly SystemMessages _messages;
     private readonly List<DockWindow> _docks = [];
     private readonly List<DesktopWindow> _desktops = [];
-    private DockViewModel? _dockModel;
+    private readonly OverviewService _overview;
     private DesktopFiles? _files;
     private LauncherWindow? _launcher;
     private SettingsWindow? _settingsWindow;
-    private bool _exiting;
+    private bool _started, _exiting, _refusalShown;
 
     public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher)
     {
@@ -45,10 +48,12 @@ public sealed class NovaShell : INovaShell, IDisposable
             Motion.IsEnabled = false;
 
         Apps = new AppService(Settings, new LaunchHistory(paths.History), dispatcher);
-        Windows = new WindowService(dispatcher);
+        Windows = new WindowService(Settings, dispatcher);
+        Windows.Refused += OnRefused;
         Status = new StatusService(Settings, dispatcher);
+        _overview = new OverviewService(this, dispatcher);
         _messages = new SystemMessages();
-        _messages.HotKeyPressed += ToggleLauncher;
+        _messages.HotKeyPressed += OnHotKey;
         _messages.ScreenChanged += UpdateScreens;
         _messages.SystemThemeChanged += () => ThemeManager.Apply(Settings.Current.Appearance);
         Settings.Changed += OnSettingsChanged;
@@ -60,11 +65,12 @@ public sealed class NovaShell : INovaShell, IDisposable
     public StatusService Status { get; }
     public bool IsSafeMode { get; }
     public bool HotKeyFailed { get; private set; }
+    public bool OverviewKeyFailed { get; private set; }
 
     public async Task StartAsync(string? page)
     {
-        RegisterHotKey();
-        _dockModel = new DockViewModel(this);
+        RegisterHotKeys();
+        _started = true;
         _launcher = new LauncherWindow(this);
         UpdateScreens();
         Windows.Refresh();
@@ -90,6 +96,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     {
         if (_launcher is null)
             return;
+        _overview.Close();
         if (_launcher.IsVisible)
         {
             _launcher.Hide();
@@ -108,6 +115,12 @@ public sealed class NovaShell : INovaShell, IDisposable
     }
 
     public void CloseLauncher() => _launcher?.Hide();
+
+    public void ToggleOverview()
+    {
+        CloseLauncher();
+        _overview.Toggle();
+    }
 
     public void OpenSettings(string? page = null)
     {
@@ -152,13 +165,13 @@ public sealed class NovaShell : INovaShell, IDisposable
     {
         _exiting = true;
         Settings.Changed -= OnSettingsChanged;
+        Try(_overview.Close);
         foreach (var dock in _docks)
             Try(dock.Close);
         foreach (var desktop in _desktops)
             Try(desktop.Close);
         Try(() => _launcher?.CloseForever());
         Try(() => _settingsWindow?.Close());
-        _dockModel?.Dispose();
         _files?.Dispose();
         _messages.Dispose();
         Status.Dispose();
@@ -170,14 +183,15 @@ public sealed class NovaShell : INovaShell, IDisposable
     // Fenster an die vorhandenen Bildschirme anpassen
     private void UpdateScreens()
     {
-        if (_exiting || _dockModel is null)
+        if (_exiting || !_started)
             return;
+        _overview.Close();
         var monitors = Monitors.All();
         var dock = Settings.Current.Dock;
         var docks = dock.Enabled ? monitors.Where(monitor => dock.AllMonitors || monitor.IsPrimary).ToList() : [];
         Match(_docks, docks, window => window.Monitor.Id, (window, monitor) => window.MoveToMonitor(monitor), monitor =>
         {
-            var window = new DockWindow(this, _dockModel, monitor);
+            var window = new DockWindow(this, monitor);
             window.Placed += PlaceDesktops;
             window.FullscreenChanged += () => Status.Pause(_docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered));
             return window;
@@ -236,15 +250,36 @@ public sealed class NovaShell : INovaShell, IDisposable
         }
         if (section is null || property is nameof(DockSettings.Enabled) or nameof(DockSettings.AllMonitors))
             UpdateScreens();
-        if (section is null || property == nameof(LauncherSettings.Key))
-            RegisterHotKey();
+        if (section is null || property is nameof(LauncherSettings.Key) or nameof(WindowSettings.OverviewKey))
+            RegisterHotKeys();
     }
 
-    private void RegisterHotKey()
+    private void RegisterHotKeys()
     {
-        HotKeyFailed = !_messages.Register(Settings.Current.Launcher.Key);
+        HotKeyFailed = !_messages.Register(LauncherKeyId, KeyChord.Of(Settings.Current.Launcher.Key));
         if (HotKeyFailed)
             Log.Error($"Tastenkombination belegt: {Settings.Current.Launcher.Key}");
+        OverviewKeyFailed = !_messages.Register(OverviewKeyId, KeyChord.Of(Settings.Current.Windows.OverviewKey));
+        if (OverviewKeyFailed)
+            Log.Error($"Tastenkombination belegt: {Settings.Current.Windows.OverviewKey}");
+    }
+
+    private void OnHotKey(int id)
+    {
+        if (id == LauncherKeyId)
+            ToggleLauncher();
+        else if (id == OverviewKeyId)
+            ToggleOverview();
+    }
+
+    // Etwa bei Fenstern von Programmen mit Administratorrechten
+    private void OnRefused()
+    {
+        if (_refusalShown)
+            return;
+        _refusalShown = true;
+        NovaDialog.Inform(Texts.Get("window.refused"), Texts.Get("window.refused.info"));
+        _refusalShown = false;
     }
 
     private void ApplyLanguage()

@@ -45,11 +45,36 @@ internal struct DisplayDevice
     public string Key;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct WindowPlacementData
+{
+    public int Length, Flags, ShowCommand;
+    public Point Min, Max;
+    public Rect Normal;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct PixelSize
+{
+    public int Width, Height;
+}
+
+// dwmapi.h packt auf ein Byte
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+internal struct ThumbnailProperties
+{
+    public uint Flags;
+    public Rect Destination, Source;
+    public byte Opacity;
+    public int Visible, ClientAreaOnly;
+}
+
 internal static class User32
 {
     private const string Dll = "user32.dll";
 
-    public const int StyleEx = -20;
+    public const int StyleEx = -20, Style = -16;
+    public const long ThickFrame = 0x40000;
     public const long ToolWindow = 0x80, AppWindow = 0x40000, NoActivate = 0x08000000;
     public const uint NoSize = 0x1, NoMove = 0x2, NoZOrder = 0x4, NoActivatePos = 0x10, FrameChanged = 0x20, NoOwnerZOrder = 0x200;
     public static readonly nint Topmost = -1, NotTopmost = -2, Bottom = 1;
@@ -62,6 +87,11 @@ internal static class User32
     [DllImport(Dll)] public static extern bool IsWindow(nint window);
     [DllImport(Dll)] public static extern bool IsWindowVisible(nint window);
     [DllImport(Dll)] public static extern bool IsIconic(nint window);
+    [DllImport(Dll)] public static extern bool IsZoomed(nint window);
+    [DllImport(Dll)] public static extern bool IsHungAppWindow(nint window);
+    [DllImport(Dll)] public static extern bool ShowWindow(nint window, int command);
+    [DllImport(Dll)] public static extern nint GetAncestor(nint window, uint kind);
+    [DllImport(Dll)] public static extern bool GetWindowPlacement(nint window, ref WindowPlacementData placement);
     [DllImport(Dll)] public static extern nint GetWindow(nint window, uint command);
     [DllImport(Dll)] public static extern nint GetForegroundWindow();
     [DllImport(Dll)] public static extern bool SetForegroundWindow(nint window);
@@ -136,6 +166,21 @@ internal static class User32
 
     [DllImport("dwmapi.dll")]
     public static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
+
+    [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")]
+    public static extern int DwmGetWindowRect(nint window, int attribute, out Rect value, int size);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmRegisterThumbnail(nint destination, nint source, out nint thumbnail);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmUnregisterThumbnail(nint thumbnail);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmUpdateThumbnailProperties(nint thumbnail, ref ThumbnailProperties properties);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmQueryThumbnailSourceSize(nint thumbnail, out PixelSize size);
 
     [DllImport("dwmapi.dll")]
     public static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);

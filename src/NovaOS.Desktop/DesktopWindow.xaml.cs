@@ -136,7 +136,7 @@ public partial class DesktopWindow
     // Hintergrund und Schriftfarbe
     private void LoadPicture()
     {
-        var wallpaper = Options.Wallpaper;
+        var wallpaper = Options.WallpaperFor(_monitor.Id);
         Picture.Source = Wallpaper.Load(wallpaper, _monitor.Bounds.Width);
         var custom = wallpaper is not (DesktopSettings.WallpaperAuto or DesktopSettings.WallpaperNight or DesktopSettings.WallpaperDay or DesktopSettings.WallpaperPlain);
         var light = wallpaper == DesktopSettings.WallpaperDay || (!custom && wallpaper != DesktopSettings.WallpaperNight && !ThemeManager.Current.IsDark);
@@ -164,9 +164,10 @@ public partial class DesktopWindow
     {
         if (section is not (null or DesktopSettings))
             return;
-        if (property is null or nameof(DesktopSettings.Wallpaper))
+        var picture = property is nameof(DesktopSettings.Wallpaper) or nameof(DesktopSettings.Wallpapers);
+        if (property is null || picture)
             LoadPicture();
-        if (property != nameof(DesktopSettings.Wallpaper))
+        if (!picture)
             ApplyOptions();
     }
 
@@ -524,10 +525,33 @@ public partial class DesktopWindow
             menu.Add("file", Texts.Get("common.paste"), Paste, Clipboard.ContainsFileDropList(), Texts.Get("key.ctrl") + "+V");
             menu.AddSeparator();
         }
+        if (Monitors.All().Count > 1)
+            FillWallpaperMenu(menu.AddSubmenu("image", Texts.Get("desktop.wallpaper.monitor")));
         menu.Add("palette", Texts.Get("desktop.personalize"), () => _shell.OpenSettings("appearance"));
         menu.Add("display", Texts.Get("windows.display"), () => _shell.Open("ms-settings:display"));
         menu.AddSeparator();
         menu.Add("signout", Texts.Get("shell.exit"), _shell.Exit);
+    }
+
+    private void FillWallpaperMenu(MenuItem wallpaperMenu)
+    {
+        var own = Options.Wallpapers.GetValueOrDefault(_monitor.Id);
+        var id = _monitor.Id;
+        wallpaperMenu.Add(null, Texts.Get("desktop.wallpaper.same"), () => Options.SetWallpaperFor(id, null), check: own is null);
+        wallpaperMenu.AddSeparator();
+        foreach (var (name, text) in new[]
+        {
+            (DesktopSettings.WallpaperAuto, "option.auto"), (DesktopSettings.WallpaperNight, "option.night"),
+            (DesktopSettings.WallpaperDay, "option.day"), (DesktopSettings.WallpaperPlain, "option.plain"),
+        })
+            wallpaperMenu.Add(null, Texts.Get(text), () => Options.SetWallpaperFor(id, name), check: own == name);
+        wallpaperMenu.AddSeparator();
+        var custom = own is not (null or DesktopSettings.WallpaperAuto or DesktopSettings.WallpaperNight or DesktopSettings.WallpaperDay or DesktopSettings.WallpaperPlain);
+        wallpaperMenu.Add(null, Texts.Get("set.wallpaper.own"), () =>
+        {
+            if (Pictures.Choose(this) is { } path)
+                Options.SetWallpaperFor(id, path);
+        }, check: custom);
     }
 
     // Automatische Anordnung umschalten

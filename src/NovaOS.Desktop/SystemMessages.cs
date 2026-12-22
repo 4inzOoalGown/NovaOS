@@ -1,6 +1,6 @@
 using System.Windows.Interop;
 using System.Windows.Threading;
-using NovaOS.Core.Settings;
+using NovaOS.Core.Windowing;
 using NovaOS.Native.Windows;
 
 namespace NovaOS.Desktop;
@@ -10,7 +10,7 @@ public sealed class SystemMessages : IDisposable
 {
     private const int DisplayChange = 0x7E, SettingChange = 0x1A;
     private readonly HwndSource _source;
-    private readonly HotKey _hotKey;
+    private readonly HotKeys _hotKeys;
     private readonly DispatcherTimer _debounce;
 
     public SystemMessages()
@@ -18,7 +18,7 @@ public sealed class SystemMessages : IDisposable
         _source = new HwndSource(new HwndSourceParameters("NovaOS Meldungen") { Width = 0, Height = 0, WindowStyle = 0 });
         _source.AddHook(OnMessage);
         WindowPlacement.HideFromSwitcher(_source.Handle, activatable: false);
-        _hotKey = new HotKey(_source.Handle);
+        _hotKeys = new HotKeys(_source.Handle);
         _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _debounce.Tick += (_, _) =>
         {
@@ -27,16 +27,17 @@ public sealed class SystemMessages : IDisposable
         };
     }
 
-    public event Action? HotKeyPressed;
+    public event Action<int>? HotKeyPressed;
     public event Action? ScreenChanged;
     public event Action? SystemThemeChanged;
 
-    public bool Register(LauncherKey key) => _hotKey.Register(key);
+    // false = Kombination belegt
+    public bool Register(int id, KeyChord? chord) => _hotKeys.Set(id, chord);
 
     public void Dispose()
     {
         _debounce.Stop();
-        _hotKey.Dispose();
+        _hotKeys.Dispose();
         _source.Dispose();
     }
 
@@ -44,8 +45,8 @@ public sealed class SystemMessages : IDisposable
     {
         switch (message)
         {
-            case HotKey.Message:
-                HotKeyPressed?.Invoke();
+            case HotKeys.Message:
+                HotKeyPressed?.Invoke((int)wParam);
                 handled = true;
                 break;
             case DisplayChange:

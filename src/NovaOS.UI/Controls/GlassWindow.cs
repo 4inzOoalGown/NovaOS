@@ -21,10 +21,15 @@ public class GlassWindow : Window
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.Manual;
-        AllowsTransparency = !_backdrop;
-        Background = Brushes.Transparent;
+        // Ohne Glaseffekt bleibt ein Fenster mit Fensterbildern undurchsichtig und eckig
+        var solid = !_backdrop && ShowsOtherWindows;
+        AllowsTransparency = !_backdrop && !solid;
+        if (solid)
+            SetResourceReference(BackgroundProperty, "Nova.Surface");
+        else
+            Background = Brushes.Transparent;
         // Windows 11 rundet Fenster immer mit 8 Einheiten
-        GlassRadius = new CornerRadius(_backdrop ? 8 : 14);
+        GlassRadius = new CornerRadius(_backdrop ? 8 : solid ? 0 : 14);
         SetResourceReference(StyleProperty, "Nova.Window");
         ThemeManager.Changed += OnThemeChanged;
         Closed += (_, _) => ThemeManager.Changed -= OnThemeChanged;
@@ -35,6 +40,9 @@ public class GlassWindow : Window
     public nint Handle { get; private set; }
 
     protected virtual bool CanActivate => true;
+
+    // Windows zeichnet Fensterbilder nicht zuverlässig in durchscheinende Fenster
+    protected virtual bool ShowsOtherWindows => false;
 
     public void MoveTo(PixelRect rect)
     {

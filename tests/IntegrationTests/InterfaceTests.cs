@@ -3,14 +3,23 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using NovaOS.Core;
+using NovaOS.Core.Apps;
+using NovaOS.Core.Layout;
 using NovaOS.Core.Settings;
+using NovaOS.Core.Windowing;
 using NovaOS.Desktop;
+using NovaOS.Dock;
+using NovaOS.Native.Windows;
+using NovaOS.Overview;
 using NovaOS.Settings;
 using NovaOS.UI.Controls;
+using NovaOS.UI.Services;
 using NovaOS.UI.Theming;
 
 namespace NovaOS.IntegrationTests;
@@ -34,6 +43,7 @@ public sealed partial class InterfaceTests
         Assert.True(names.Length > 20);
         Assert.DoesNotContain(names, name => !IconPaths.Names.Contains(name));
         Assert.All(IconPaths.Names, name => Assert.False(IconPaths.Find(name)!.Bounds.IsEmpty));
+        Assert.All(Enum.GetValues<SnapZone>(), zone => Assert.Contains(WindowMenu.IconOf(zone), IconPaths.Names));
     });
 
     [Fact]
@@ -86,9 +96,39 @@ public sealed partial class InterfaceTests
                 shell.Settings.Current.Desktop.Enabled = true;
                 shell.Settings.Reset();
                 await Rendered();
-                shell.OpenSettings("dock");
+                shell.OpenSettings("windows");
                 await Rendered();
                 Save("Einstellungen", Application.Current.Windows.OfType<SettingsWindow>().Single());
+                Application.Current.Windows.OfType<SettingsWindow>().Single().Close();
+
+                var probe = new Window { Title = "Nova Prüffenster", Width = 640, Height = 420 };
+                probe.Show();
+                var info = WindowList.Read(new WindowInteropHelper(probe).Handle)!;
+                var monitor = Monitors.All()[0];
+                var item = new DockItem("probe", shell.Apps);
+                item.Update(new DockGroup("probe", "Prüfprogramm", null, false, [info, info with { IsMinimized = true }]), 0);
+                foreach (var previews in new[] { true, false })
+                {
+                    shell.Settings.Current.Windows.Previews = previews;
+                    var flyout = new PreviewFlyout(item, shell, monitor, vertical: false);
+                    flyout.ShowAt(new PixelRect(0, monitor.Bounds.Bottom - 60, monitor.Bounds.Right, monitor.Bounds.Bottom), monitor, DockEdge.Bottom, 400);
+                    await Rendered();
+                    Assert.True(flyout.ActualWidth > 200 && flyout.ActualHeight > 60);
+                    Assert.NotEqual(previews, flyout.ActualHeight < 150);
+                    Save(previews ? "Vorschau" : "Fensterliste", flyout);
+                    flyout.CloseOnce();
+                }
+
+                shell.Windows.Refresh();
+                Assert.True(await WpfHost.Until(() => shell.Windows.Windows.Any(window => window.Handle == info.Handle)));
+                shell.ToggleOverview();
+                await Rendered();
+                var overview = Application.Current.Windows.OfType<OverviewWindow>().First(window => window.Monitor.Id == info.MonitorId);
+                Assert.Contains(overview.FindVisualChildren<TextBlock>(), text => text.Text == "Nova Prüffenster");
+                Save("Übersicht", overview);
+                shell.ToggleOverview();
+                Assert.Empty(Application.Current.Windows.OfType<OverviewWindow>());
+                probe.Close();
             });
             Assert.Empty(errors);
             WpfHost.Run(() => Assert.DoesNotContain(Application.Current.Windows.Cast<Window>(), window => window.IsVisible && window is not Desktop.WelcomeWindow));

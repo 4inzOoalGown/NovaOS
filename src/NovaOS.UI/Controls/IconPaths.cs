@@ -72,10 +72,32 @@ public static class IconPaths
         ["image"] = "M3.5 5 H20.5 V19 H3.5 Z M3.5 16 L9 11 L13 14.5 L16 12 L20.5 16 M15.5 8.5 V8.6",
         ["cut"] = "M8.5 8.5 L19 19 M8.5 15.5 L19 5 M6.5 4 A2.5 2.5 0 1 1 6.49 4 Z M6.5 15 A2.5 2.5 0 1 1 6.49 15 Z",
         ["copy"] = "M8.5 8.5 H19 V19.5 H8.5 Z M5 15.5 V4.5 H15.5",
+        ["overview"] = "M3.5 5 H12 V11.5 H3.5 Z M14.5 5 H20.5 V11.5 H14.5 Z M3.5 14 H9.5 V19 H3.5 Z M12 14 H20.5 V19 H12 Z",
+        ["tile"] = Screen + "M12 5 V19 M3.5 12 H20.5",
+        ["monitor-move"] = "M3.5 6 H14 V14.5 H3.5 Z M8.8 14.5 V18.5 M5.8 18.5 H11.8 M16.5 10.3 H21 M18.6 7.8 L21 10.3 L18.6 12.8",
+        ["snap-left"] = Zone(0, 0, 0.5, 1),
+        ["snap-right"] = Zone(0.5, 0, 1, 1),
+        ["snap-top"] = Zone(0, 0, 1, 0.5),
+        ["snap-bottom"] = Zone(0, 0.5, 1, 1),
+        ["snap-topleft"] = Zone(0, 0, 0.5, 0.5),
+        ["snap-topright"] = Zone(0.5, 0, 1, 0.5),
+        ["snap-bottomleft"] = Zone(0, 0.5, 0.5, 1),
+        ["snap-bottomright"] = Zone(0.5, 0.5, 1, 1),
+        ["snap-leftthird"] = Zone(0, 0, 1 / 3.0, 1),
+        ["snap-middlethird"] = Zone(1 / 3.0, 0, 2 / 3.0, 1),
+        ["snap-rightthird"] = Zone(2 / 3.0, 0, 1, 1),
+        ["snap-lefttwothirds"] = Zone(0, 0, 2 / 3.0, 1),
+        ["snap-righttwothirds"] = Zone(1 / 3.0, 0, 1, 1),
+        ["snap-center"] = Zone(0.2, 0.15, 0.8, 0.85),
+        ["snap-maximize"] = Zone(0, 0, 1, 1),
         ["motion"] = "M14.5 7 A5 5 0 1 1 14.49 7 Z M3 8 H9 M3 12 H6.5 M3 16 H9",
     };
 
     private static readonly Dictionary<string, Geometry> Cache = [];
+
+    // Bildschirm mit markierter Teilfläche
+    private static string Zone(double left, double top, double right, double bottom) => FormattableString.Invariant(
+        $"M3.5 5.5 H20.5 V18.5 H3.5 Z M{6.2 + 11.6 * left:0.##} {8.2 + 7.6 * top:0.##} H{6.2 + 11.6 * right:0.##} V{8.2 + 7.6 * bottom:0.##} H{6.2 + 11.6 * left:0.##} Z");
 
     public static IReadOnlyCollection<string> Names => Data.Keys;
 

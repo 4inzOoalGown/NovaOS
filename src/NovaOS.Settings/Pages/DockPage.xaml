@@ -39,6 +39,10 @@
     <ui:SettingRow Icon="display" Title="{ui:T set.allmonitors}" Description="{ui:T set.allmonitors.info}">
       <ui:NovaSwitch IsChecked="{Binding Dock.AllMonitors}" AutomationProperties.Name="{ui:T set.allmonitors}" />
     </ui:SettingRow>
+    <ui:SettingRow Icon="window" Title="{ui:T set.ownwindows}" Description="{ui:T set.ownwindows.info}"
+                   IsEnabled="{Binding Dock.AllMonitors}">
+      <ui:NovaSwitch IsChecked="{Binding Dock.OwnWindowsOnly}" AutomationProperties.Name="{ui:T set.ownwindows}" />
+    </ui:SettingRow>
     <ui:SettingRow Icon="clock" Title="{ui:T set.seconds}" Description="{ui:T set.seconds.info}">
       <ui:NovaSwitch IsChecked="{Binding Dock.ShowSeconds}" AutomationProperties.Name="{ui:T set.seconds}" />
     </ui:SettingRow>

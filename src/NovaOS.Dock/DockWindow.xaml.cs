@@ -28,7 +28,8 @@ public partial class DockWindow
 
     private readonly INovaShell _shell;
     private readonly DockViewModel _model;
-    private readonly DispatcherTimer _hideTimer;
+    private readonly DispatcherTimer _hideTimer, _previewTimer, _leaveTimer;
+    private Button? _hovered;
     private MonitorInfo _monitor;
     private AppBar? _appBar;
     private PixelRect _shown, _hidden;
@@ -40,15 +41,19 @@ public partial class DockWindow
     private Point _dragStart;
     private bool _wasDragged;
 
-    public DockWindow(INovaShell shell, DockViewModel model, MonitorInfo monitor)
+    public DockWindow(INovaShell shell, MonitorInfo monitor)
     {
         _shell = shell;
-        _model = model;
         _monitor = monitor;
+        _model = new DockViewModel(shell, WindowFilter);
         _hideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
         _hideTimer.Tick += (_, _) => TryHide();
+        _previewTimer = new DispatcherTimer();
+        _previewTimer.Tick += (_, _) => ShowPreview();
+        _leaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(260) };
+        _leaveTimer.Tick += (_, _) => LeavePreview();
         InitializeComponent();
-        DataContext = model;
+        DataContext = _model;
         Arrange();
 
         shell.Settings.Changed += OnSettingsChanged;
@@ -75,6 +80,7 @@ public partial class DockWindow
     protected override bool CanActivate => false;
 
     private DockSettings Options => _shell.Settings.Current.Dock;
+    private string? WindowFilter => Options is { OwnWindowsOnly: true, AllMonitors: true } ? _monitor.Id : null;
     private bool IsVertical => Options.Edge is DockEdge.Left or DockEdge.Right;
 
     // Ankerpunkt für das Startmenü
@@ -90,6 +96,7 @@ public partial class DockWindow
     public void MoveToMonitor(MonitorInfo monitor)
     {
         _monitor = monitor;
+        _model.MonitorId = WindowFilter;
         Place();
     }
 
@@ -170,6 +177,11 @@ public partial class DockWindow
         TimeText.TextAlignment = DateText.TextAlignment = vertical ? TextAlignment.Center : TextAlignment.Right;
         ((FrameworkElement)ClockButton.Content).Margin = vertical ? new Thickness(0) : new Thickness(10, 0, 10, 0);
         DateText.Visibility = vertical && options.Size < 64 ? Visibility.Collapsed : Visibility.Visible;
+        var windows = _shell.Settings.Current.Windows;
+        OverviewButton.Visibility = windows.OverviewButton ? Visibility.Visible : Visibility.Collapsed;
+        DesktopButton.Visibility = windows.DesktopButton ? Visibility.Visible : Visibility.Collapsed;
+        (DesktopButton.Width, DesktopButton.Height) = vertical ? (CellSize, 14.0) : (14.0, CellSize);
+        (DesktopMark.Width, DesktopMark.Height) = vertical ? (18.0, 2.0) : (2.0, 18.0);
         TimeText.FontSize = vertical && options.Size < 56 ? 11 : 13;
         TipPlacement = options.Edge switch
         {
@@ -183,8 +195,11 @@ public partial class DockWindow
 
     private void OnSettingsChanged(object? section, string? property)
     {
+        if (section is WindowSettings)
+            Arrange();
         if (section is not (null or DockSettings) || property == nameof(DockSettings.Pinned))
             return;
+        _model.MonitorId = WindowFilter;
         Arrange();
         Place();
     }
@@ -215,7 +230,7 @@ public partial class DockWindow
         _hideTimer.Stop();
         if (!Options.AutoHide || _isHidden || IsMouseOver || _dragged is not null)
             return;
-        if (_flyout is not null || Apps.IsMouseCaptureWithin || _menuOpen)
+        if (_flyout is not null || Apps.IsMouseCaptureWithin || _menuOpen || _previewTimer.IsEnabled)
             _hideTimer.Start();
         else
             SlideTo(true);
@@ -265,11 +280,27 @@ public partial class DockWindow
         }
         var button = (Button)sender;
         var item = (DockItem)button.DataContext;
-        var reopen = _flyout is WindowListFlyout list && list.Key == item.Key;
+        _previewTimer.Stop();
+        _shell.CloseLauncher();
+        var many = _model.Activate(item);
+        if (many && _flyout is PreviewFlyout preview && preview.Key == item.Key)
+            return;
+        CloseFlyout();
+        if (many)
+            ShowFlyout(new PreviewFlyout(item, _shell, _monitor, IsVertical), button);
+    }
+
+    private void OnOverview(object sender, RoutedEventArgs e)
+    {
+        CloseFlyout();
+        _shell.ToggleOverview();
+    }
+
+    private void OnShowDesktop(object sender, RoutedEventArgs e)
+    {
         CloseFlyout();
         _shell.CloseLauncher();
-        if (_model.Activate(item) && !reopen)
-            ShowFlyout(new WindowListFlyout(item, _shell), button);
+        _shell.Windows.ToggleDesktop();
     }
 
     private void OnItemMiddleClick(object sender, MouseButtonEventArgs e)
@@ -304,9 +335,59 @@ public partial class DockWindow
         _dragged = null;
     }
 
-    private void OnItemEnter(object sender, MouseEventArgs e) => Zoom(sender, 1.1);
+    private void OnItemEnter(object sender, MouseEventArgs e)
+    {
+        Zoom(sender, 1.1);
+        _hovered = (Button)sender;
+        _leaveTimer.Stop();
+        _previewTimer.Stop();
+        if (!WantsPreview((DockItem)_hovered.DataContext))
+            return;
+        _previewTimer.Interval = TimeSpan.FromMilliseconds(_flyout is PreviewFlyout ? 120 : 420);
+        _previewTimer.Start();
+    }
 
-    private void OnItemLeave(object sender, MouseEventArgs e) => Zoom(sender, 1);
+    private void OnItemLeave(object sender, MouseEventArgs e)
+    {
+        Zoom(sender, 1);
+        _previewTimer.Stop();
+        if (_flyout is PreviewFlyout)
+            _leaveTimer.Start();
+    }
+
+    // Die Vorschau ersetzt den Namenshinweis
+    private void OnItemTip(object sender, ToolTipEventArgs e) =>
+        e.Handled = _flyout is PreviewFlyout || WantsPreview((DockItem)((Button)sender).DataContext);
+
+    private bool WantsPreview(DockItem item) =>
+        _shell.Settings.Current.Windows.Previews && item.Windows.Count > 0 && _dragged is null && !_menuOpen && _flyout is null or PreviewFlyout;
+
+    private void ShowPreview()
+    {
+        _previewTimer.Stop();
+        if (_hovered is not { IsMouseOver: true, DataContext: DockItem item } button || !WantsPreview(item))
+            return;
+        if (_flyout is PreviewFlyout shown && shown.Key == item.Key)
+            return;
+        CloseFlyout();
+        var preview = new PreviewFlyout(item, _shell, _monitor, IsVertical);
+        preview.MouseEnter += (_, _) => _leaveTimer.Stop();
+        preview.MouseLeave += (_, _) => _leaveTimer.Start();
+        ShowFlyout(preview, button);
+    }
+
+    // Schließt, sobald die Maus Symbol und Vorschau verlassen hat
+    private void LeavePreview()
+    {
+        _leaveTimer.Stop();
+        if (_flyout is not PreviewFlyout preview)
+            return;
+        var onButton = _hovered is { IsMouseOver: true, DataContext: DockItem item } && item.Key == preview.Key;
+        if (preview.IsMouseOver || preview.IsMenuOpen || onButton || _previewTimer.IsEnabled)
+            _leaveTimer.Start();
+        else
+            CloseFlyout();
+    }
 
     private static void Zoom(object sender, double scale)
     {
@@ -325,7 +406,7 @@ public partial class DockWindow
         var button = (Button)sender;
         var item = (DockItem)button.DataContext;
         var menu = NewMenu(button);
-        if (item.Windows.Count > 0)
+        if (item.HasMany)
         {
             foreach (var window in item.Windows.Take(12))
                 menu.Add("window", window.Title, () => WindowActions.Activate(window.Handle));
@@ -339,14 +420,20 @@ public partial class DockWindow
             menu.Add("unpin", Texts.Get("dock.unpin"), () => _shell.Apps.ToggleDockPin(item.Key, item.Name));
         else if (item.Group.App is not null)
             menu.Add("pin", Texts.Get("dock.pin"), () => _shell.Apps.ToggleDockPin(item.Key, item.Name));
-        if (item.Windows.Count > 0)
+        menu.AddSeparator();
+        if (item.HasMany)
         {
-            menu.AddSeparator();
-            menu.Add("close", Texts.Get(item.HasMany ? "dock.closeall" : "window.close"), () =>
+            var windows = item.Windows;
+            menu.Add("tile", Texts.Get("dock.tile"), () => _shell.Windows.Tile(_monitor, windows));
+            menu.Add("close", Texts.Get("dock.closeall"), () =>
             {
-                foreach (var window in item.Windows)
+                foreach (var window in windows)
                     WindowActions.Close(window.Handle);
             });
+        }
+        else if (item.Windows.Count == 1)
+        {
+            WindowMenu.Fill(menu, item.Windows[0], _shell.Windows);
         }
         OpenMenu(menu, e);
     }
@@ -355,6 +442,10 @@ public partial class DockWindow
     {
         var menu = NewMenu(Frame);
         menu.Placement = PlacementMode.MousePoint;
+        menu.Add("overview", Texts.Get("dock.overview"), _shell.ToggleOverview);
+        menu.Add("display", Texts.Get("dock.showdesktop"), _shell.Windows.ToggleDesktop);
+        menu.Add("tile", Texts.Get("dock.tile"), () => _shell.Windows.Tile(_monitor));
+        menu.AddSeparator();
         menu.Add("settings", Texts.Get("dock.settings"), () => _shell.OpenSettings("dock"));
         menu.Add("cpu", Texts.Get("dock.taskmanager"), () => _shell.Open("taskmgr.exe"));
         menu.AddSeparator();
@@ -372,28 +463,13 @@ public partial class DockWindow
         return menu;
     }
 
-    // Menü braucht ein aktives Fenster
     private void OpenMenu(ContextMenu menu, ContextMenuEventArgs e)
     {
         e.Handled = true;
+        _previewTimer.Stop();
         CloseFlyout();
         _shell.CloseLauncher();
-        var previous = WindowActions.Foreground;
-        WindowActions.Activate(Handle);
-        _menuOpen = true;
-        menu.Closed += Closed;
-        menu.IsOpen = true;
-
-        void Closed(object sender, RoutedEventArgs args)
-        {
-            menu.Closed -= Closed;
-            _menuOpen = false;
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
-            {
-                if (WindowActions.Foreground == Handle && previous != 0)
-                    WindowActions.Activate(previous);
-            });
-        }
+        Menus.Open(menu, Handle, open => _menuOpen = open);
     }
 
     // Status
@@ -438,8 +514,11 @@ public partial class DockWindow
     private void OnClosed(object? sender, EventArgs e)
     {
         _hideTimer.Stop();
+        _previewTimer.Stop();
+        _leaveTimer.Stop();
         StopSliding();
         CloseFlyout();
+        _model.Dispose();
         _shell.Settings.Changed -= OnSettingsChanged;
         _shell.Windows.ActiveChanged -= CheckFullscreen;
     }

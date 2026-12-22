@@ -141,19 +141,161 @@ public sealed class SystemTests
     });
 
     [Fact]
-    public void Hotkey_is_registered_and_released() => WpfHost.Run(() =>
+    public async Task Windows_are_arranged_inside_the_work_area()
+    {
+        var monitor = Monitors.All().First(screen => screen.IsPrimary);
+        var gap = DockLayout.Scale(8, monitor.Scale);
+        var (windows, handles) = Open("Nova Links", "Nova Rechts");
+        try
+        {
+            Assert.True(WindowActions.Snap(handles[0], SnapZone.Left, monitor, 8));
+            Assert.True(WindowActions.Snap(handles[1], SnapZone.Right, monitor, 8));
+            Assert.True(await WpfHost.Until(() => Near(Frame(handles[0]), SnapLayout.Place(monitor.WorkArea, SnapZone.Left, gap))), Frame(handles[0]).ToString());
+            Assert.True(Near(Frame(handles[1]), SnapLayout.Place(monitor.WorkArea, SnapZone.Right, gap)), Frame(handles[1]).ToString());
+            Assert.Equal(gap, Frame(handles[1]).Left - Frame(handles[0]).Right);
+
+            Assert.True(WindowActions.Snap(handles[0], SnapZone.BottomRight, monitor, 0));
+            Assert.True(await WpfHost.Until(() => Near(Frame(handles[0]), SnapLayout.Place(monitor.WorkArea, SnapZone.BottomRight, 0))), Frame(handles[0]).ToString());
+
+            Assert.True(WindowActions.Tile(handles, monitor, 8));
+            Assert.True(await WpfHost.Until(() => !Frame(handles[0]).Intersects(Frame(handles[1]))));
+            Assert.All(handles, handle => Assert.True(monitor.WorkArea.Covers(Frame(handle)), Frame(handle).ToString()));
+
+            Assert.True(WindowActions.Snap(handles[0], SnapZone.Maximize, monitor, 8));
+            Assert.True(WindowActions.IsMaximized(handles[0]));
+            WindowActions.MinimizeWindow(handles[0]);
+            Assert.True(await WpfHost.Until(() => WindowActions.IsMinimized(handles[0])));
+            Assert.True(WindowList.Read(handles[0])!.IsMinimized);
+            WindowActions.RestoreWindow(handles[0]);
+            Assert.True(await WpfHost.Until(() => !WindowActions.IsMinimized(handles[0]) && WindowActions.IsMaximized(handles[0])));
+
+            Assert.True(WindowActions.Snap(handles[0], SnapZone.Center, monitor, 8));
+            Assert.False(WindowActions.IsMaximized(handles[0]));
+            var info = WindowList.Read(handles[0])!;
+            Assert.Equal(monitor.Id, info.MonitorId);
+            Assert.True(info.CanResize);
+            Assert.True(Near(info.Bounds, WindowPlacement.Bounds(handles[0])));
+        }
+        finally
+        {
+            Close(windows);
+        }
+    }
+
+    [Fact]
+    public async Task Fixed_size_windows_keep_their_size()
+    {
+        var monitor = Monitors.All().First(screen => screen.IsPrimary);
+        var (windows, handles) = Open(window => window.ResizeMode = ResizeMode.NoResize, "Nova Fest");
+        try
+        {
+            var before = Frame(handles[0]);
+            Assert.False(WindowActions.CanResize(handles[0]));
+            Assert.True(WindowActions.Snap(handles[0], SnapZone.Right, monitor, 8));
+            var zone = SnapLayout.Place(monitor.WorkArea, SnapZone.Right, DockLayout.Scale(8, monitor.Scale));
+            Assert.True(await WpfHost.Until(() => zone.Covers(Frame(handles[0]))), Frame(handles[0]).ToString());
+            Assert.Equal((before.Width, before.Height), (Frame(handles[0]).Width, Frame(handles[0]).Height));
+        }
+        finally
+        {
+            Close(windows);
+        }
+    }
+
+    [Fact]
+    public async Task Window_moves_to_another_screen_and_back()
+    {
+        var monitors = Monitors.All();
+        Assert.SkipUnless(monitors.Count > 1, "Nur ein Bildschirm");
+        var (windows, handles) = Open("Nova Unterwegs");
+        try
+        {
+            Assert.True(WindowActions.MoveTo(handles[0], monitors[1]));
+            Assert.True(await WpfHost.Until(() => Monitors.Of(handles[0])?.Id == monitors[1].Id));
+            Assert.True(monitors[1].WorkArea.Covers(Frame(handles[0])), Frame(handles[0]).ToString());
+            Assert.Equal(monitors[1].Id, WindowList.Read(handles[0])!.MonitorId);
+
+            Assert.True(WindowActions.Snap(handles[0], SnapZone.Maximize, monitors[0], 8));
+            Assert.True(await WpfHost.Until(() => Monitors.Of(handles[0])?.Id == monitors[0].Id && WindowActions.IsMaximized(handles[0])));
+            Assert.True(WindowActions.MoveTo(handles[0], monitors[1]));
+            Assert.True(await WpfHost.Until(() => Monitors.Of(handles[0])?.Id == monitors[1].Id && WindowActions.IsMaximized(handles[0])));
+        }
+        finally
+        {
+            Close(windows);
+        }
+    }
+
+    [Fact]
+    public void Live_picture_of_a_window_is_registered()
+    {
+        Assert.SkipWhen(WpfHost.IsWine, "Wine kennt keine Fensterbilder");
+        var (windows, handles) = Open("Nova Quelle", "Nova Ziel");
+        try
+        {
+            using var thumbnail = Thumbnail.Create(handles[1], handles[0]);
+            Assert.NotNull(thumbnail);
+            Assert.NotNull(thumbnail.SourceSize);
+            Assert.True(thumbnail.Show(new PixelRect(10, 10, 210, 160), 0.8));
+            thumbnail.Hide();
+            Assert.Null(Thumbnail.Create(handles[1], 0));
+        }
+        finally
+        {
+            Close(windows);
+        }
+    }
+
+    [Fact]
+    public void Hotkeys_are_registered_and_released() => WpfHost.Run(() =>
     {
         Window first = new(), second = new();
-        using var one = new HotKey(new WindowInteropHelper(first).EnsureHandle());
-        using var two = new HotKey(new WindowInteropHelper(second).EnsureHandle());
-        Assert.True(one.Register(LauncherKey.CtrlAltSpace));
-        Assert.False(two.Register(LauncherKey.CtrlAltSpace));
+        using var one = new HotKeys(new WindowInteropHelper(first).EnsureHandle());
+        using var two = new HotKeys(new WindowInteropHelper(second).EnsureHandle());
+        var launcher = KeyChord.Of(LauncherKey.CtrlAltSpace);
+        Assert.True(one.Set(1, launcher));
+        Assert.True(one.Set(2, KeyChord.Of(OverviewKey.CtrlAltW)));
+        Assert.False(two.Set(1, launcher));
+        Assert.True(one.Set(1, null));
+        Assert.True(two.Set(1, launcher));
+        Assert.False(two.Set(2, KeyChord.Of(OverviewKey.CtrlAltW)));
         one.Dispose();
-        Assert.True(two.Register(LauncherKey.CtrlAltSpace));
+        Assert.True(two.Set(2, KeyChord.Of(OverviewKey.CtrlAltW)));
         two.Dispose();
         first.Close();
         second.Close();
     });
+
+    private static (Window[] Windows, nint[] Handles) Open(params string[] titles) => Open(_ => { }, titles);
+
+    private static (Window[] Windows, nint[] Handles) Open(Action<Window> prepare, params string[] titles)
+    {
+        Window[] windows = [];
+        nint[] handles = [];
+        WpfHost.Run(() =>
+        {
+            windows = titles.Select(title => new Window { Title = title, Width = 520, Height = 380 }).ToArray();
+            foreach (var window in windows)
+            {
+                prepare(window);
+                window.Show();
+            }
+            handles = windows.Select(window => new WindowInteropHelper(window).Handle).ToArray();
+        });
+        return (windows, handles);
+    }
+
+    private static void Close(Window[] windows) => WpfHost.Run(() =>
+    {
+        foreach (var window in windows)
+            window.Close();
+    });
+
+    private static PixelRect Frame(nint window) => WindowActions.FrameOf(window) ?? WindowPlacement.Bounds(window);
+
+    private static bool Near(PixelRect first, PixelRect second) =>
+        Math.Abs(first.Left - second.Left) <= 2 && Math.Abs(first.Top - second.Top) <= 2
+        && Math.Abs(first.Right - second.Right) <= 2 && Math.Abs(first.Bottom - second.Bottom) <= 2;
 
     [Fact]
     public async Task Reserved_space_is_given_back()

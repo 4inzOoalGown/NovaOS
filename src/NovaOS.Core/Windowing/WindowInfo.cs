@@ -14,8 +14,14 @@ public sealed record WindowInfo
     public bool IsToolWindow { get; init; }
     public bool IsAppWindow { get; init; }
     public bool CannotActivate { get; init; }
+    public bool IsMaximized { get; init; }
+    public bool CanResize { get; init; } = true;
     public string? ExePath { get; init; }
     public string? AppId { get; init; }
+    public string? MonitorId { get; init; }
+
+    // Minimiert: Lage vor dem Minimieren
+    public PixelRect Bounds { get; init; }
 }
 
 public static class WindowRules

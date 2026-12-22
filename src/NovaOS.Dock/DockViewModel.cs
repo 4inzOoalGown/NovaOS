@@ -10,10 +10,12 @@ namespace NovaOS.Dock;
 public sealed class DockViewModel : ObservableObject, IDisposable
 {
     private readonly INovaShell _shell;
+    private string? _monitorId;
 
-    public DockViewModel(INovaShell shell)
+    public DockViewModel(INovaShell shell, string? monitorId = null)
     {
         _shell = shell;
+        _monitorId = monitorId;
         shell.Windows.Changed += Refresh;
         shell.Windows.ActiveChanged += UpdateActive;
         shell.Apps.CatalogChanged += Refresh;
@@ -24,6 +26,19 @@ public sealed class DockViewModel : ObservableObject, IDisposable
     public ObservableCollection<DockItem> Items { get; } = [];
     public StatusService Status => _shell.Status;
     public bool IsDragging { get; set; }
+
+    // null = Fenster aller Bildschirme
+    public string? MonitorId
+    {
+        get => _monitorId;
+        set
+        {
+            if (_monitorId == value)
+                return;
+            _monitorId = value;
+            Refresh();
+        }
+    }
 
     // true = Fensterliste nötig
     public bool Activate(DockItem item)
@@ -87,7 +102,8 @@ public sealed class DockViewModel : ObservableObject, IDisposable
     {
         if (IsDragging)
             return;
-        var groups = DockComposer.Compose(_shell.Settings.Current.Dock.Pinned, _shell.Windows.Windows, _shell.Apps.Catalog, Items.Select(item => item.Key).ToArray());
+        var windows = _monitorId is null ? _shell.Windows.Windows : _shell.Windows.Windows.Where(window => window.MonitorId == _monitorId).ToList();
+        var groups = DockComposer.Compose(_shell.Settings.Current.Dock.Pinned, windows, _shell.Apps.Catalog, Items.Select(item => item.Key).ToArray());
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];

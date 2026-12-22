@@ -30,6 +30,10 @@ public sealed class SettingsTests : IDisposable
             store.Current.Dock.Edge = DockEdge.Left;
             store.Current.Dock.Pinned = [new("a!b", "Größe & Maß")];
             store.Current.Desktop.IconCells["C:\\x"] = new(3, 4);
+            store.Current.Desktop.SetWallpaperFor(@"\\.\DISPLAY2", "nova-day");
+            store.Current.Windows.OverviewKey = OverviewKey.CtrlAltUp;
+            store.Current.Windows.Gap = 12;
+            store.Current.Dock.OwnWindowsOnly = true;
             store.SaveSoon();
         }
         using var again = new SettingsStore(FilePath);
@@ -38,6 +42,10 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(DockEdge.Left, again.Current.Dock.Edge);
         Assert.Equal(new PinnedApp("a!b", "Größe & Maß"), Assert.Single(again.Current.Dock.Pinned));
         Assert.Equal(4, again.Current.Desktop.IconCells["C:\\x"].Row);
+        Assert.Equal("nova-day", again.Current.Desktop.WallpaperFor(@"\\.\DISPLAY2"));
+        Assert.Equal(OverviewKey.CtrlAltUp, again.Current.Windows.OverviewKey);
+        Assert.Equal(12, again.Current.Windows.Gap);
+        Assert.True(again.Current.Dock.OwnWindowsOnly);
     }
 
     [Fact]
@@ -89,7 +97,8 @@ public sealed class SettingsTests : IDisposable
         File.WriteAllText(FilePath, """
             { "version": 99, "unbekannt": true,
               "appearance": { "accent": "rot", "transparency": 900 },
-              "desktop": { "wallpaper": " ", "iconCells": null },
+              "desktop": { "wallpaper": " ", "iconCells": null, "wallpapers": null },
+              "windows": { "gap": 500 },
               "dock": { "size": 5, "pinned": [ { "id": "a", "name": "A" }, { "id": "A", "name": "B" }, { "id": "", "name": "C" }, null ] },
               "launcher": null }
             """);
@@ -100,6 +109,8 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(100, settings.Appearance.Transparency);
         Assert.Equal(DesktopSettings.WallpaperAuto, settings.Desktop.Wallpaper);
         Assert.NotNull(settings.Desktop.IconCells);
+        Assert.NotNull(settings.Desktop.Wallpapers);
+        Assert.Equal(WindowSettings.MaxGap, settings.Windows.Gap);
         Assert.Equal(DockSettings.MinSize, settings.Dock.Size);
         Assert.Single(settings.Dock.Pinned);
         Assert.NotNull(settings.Launcher);

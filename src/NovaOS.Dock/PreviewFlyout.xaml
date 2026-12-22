@@ -1,0 +1,75 @@
+<ui:FlyoutWindow x:Class="NovaOS.Dock.PreviewFlyout"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="https://novaos/ui"
+                 xmlns:local="clr-namespace:NovaOS.Dock" x:Name="Self">
+  <Border Background="{DynamicResource Nova.Glass}" BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1"
+          CornerRadius="{Binding GlassRadius, ElementName=Self}" Padding="6">
+    <StackPanel>
+      <TextBlock x:Name="Heading" Style="{StaticResource Nova.Caption}" Margin="9,4,9,5" />
+      <ScrollViewer MaxHeight="560" Focusable="False">
+        <ItemsControl x:Name="List" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="{Binding ListOrientation, ElementName=Self}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type local:PreviewItem}">
+              <Border x:Name="Card" CornerRadius="9" Padding="6" Margin="1" Background="Transparent" Width="{Binding Width}"
+                      MouseLeftButtonUp="OnActivate" MouseDown="OnCardDown" ContextMenuOpening="OnCardMenu"
+                      AutomationProperties.Name="{Binding Title}">
+                <Border.ContextMenu>
+                  <ContextMenu />
+                </Border.ContextMenu>
+                <StackPanel>
+                  <DockPanel Height="26">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Nova.IconButton}" Focusable="False" Width="24" Height="24"
+                            Click="OnCloseWindow" AutomationProperties.Name="{ui:T window.close}">
+                      <ui:NovaIcon Kind="close" Size="11" />
+                    </Button>
+                    <Grid Width="16" Height="16" Margin="3,0,9,0" VerticalAlignment="Center">
+                      <ui:NovaIcon x:Name="NoIcon" Kind="window" Size="16" Visibility="Collapsed" />
+                      <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Nova.Body}" FontSize="12.5" Text="{Binding Title}" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <Grid x:Name="Picture" Height="{Binding PictureHeight}" Margin="0,6,0,0">
+                    <Border CornerRadius="6" Background="{DynamicResource Nova.Field}" />
+                    <StackPanel x:Name="Placeholder" VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <Grid Width="32" Height="32">
+                        <ui:NovaIcon x:Name="NoPicture" Kind="window" Size="30" Foreground="{DynamicResource Nova.TextMuted}" Visibility="Collapsed" />
+                        <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                      </Grid>
+                      <TextBlock x:Name="State" Style="{StaticResource Nova.Caption}" Text="{ui:T window.minimized}" Margin="0,7,0,0"
+                                 HorizontalAlignment="Center" Visibility="Collapsed" />
+                    </StackPanel>
+                    <ui:WindowPreview x:Name="Live" Source="{Binding Source}" Margin="3" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <DataTemplate.Triggers>
+                <Trigger SourceName="Card" Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Card" Property="Background" Value="{DynamicResource Nova.Hover}" />
+                </Trigger>
+                <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                  <Setter TargetName="NoIcon" Property="Visibility" Value="Visible" />
+                  <Setter TargetName="NoPicture" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMinimized}" Value="True">
+                  <Setter TargetName="State" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsLive, ElementName=Live}" Value="True">
+                  <Setter TargetName="Placeholder" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PictureHeight}" Value="0">
+                  <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+  </Border>
+</ui:FlyoutWindow>

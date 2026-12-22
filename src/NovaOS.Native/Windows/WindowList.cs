@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text;
+using NovaOS.Core.Layout;
 using NovaOS.Core.Windowing;
 using NovaOS.Native.Interop;
 
@@ -15,9 +16,10 @@ public static class WindowList
     {
         var result = new List<WindowInfo>();
         var processes = new HashSet<uint>();
+        var monitors = new Dictionary<nint, string?>();
         User32.EnumWindows((handle, _) =>
         {
-            if (User32.IsWindowVisible(handle) && Read(handle, processes) is { } window)
+            if (User32.IsWindowVisible(handle) && Read(handle, processes, monitors) is { } window)
                 result.Add(window);
             return true;
         }, 0);
@@ -26,9 +28,9 @@ public static class WindowList
         return result;
     }
 
-    public static WindowInfo? Read(nint handle) => Read(handle, null);
+    public static WindowInfo? Read(nint handle) => Read(handle, null, null);
 
-    private static WindowInfo? Read(nint handle, HashSet<uint>? processes)
+    private static WindowInfo? Read(nint handle, HashSet<uint>? processes, Dictionary<nint, string?>? monitors)
     {
         if (!User32.IsWindow(handle))
             return null;
@@ -52,7 +54,29 @@ public static class WindowList
         User32.GetWindowThreadProcessId(handle, out var process);
         processes?.Add(process);
         var (path, appId) = Processes.GetOrAdd(process, ReadProcess);
-        return info with { ExePath = path, AppId = AppIdOf(handle) ?? appId };
+        var monitor = User32.MonitorFromWindow(handle, 2);
+        if (monitors is null || !monitors.TryGetValue(monitor, out var monitorId))
+        {
+            monitorId = Monitors.IdOf(monitor);
+            monitors?.Add(monitor, monitorId);
+        }
+        return info with
+        {
+            ExePath = path,
+            AppId = AppIdOf(handle) ?? appId,
+            MonitorId = monitorId,
+            Bounds = BoundsOf(handle, info.IsMinimized),
+            IsMaximized = User32.IsZoomed(handle),
+            CanResize = WindowActions.CanResize(handle),
+        };
+    }
+
+    private static PixelRect BoundsOf(nint handle, bool minimized)
+    {
+        var placement = new WindowPlacementData { Length = Marshal.SizeOf<WindowPlacementData>() };
+        if (minimized && User32.GetWindowPlacement(handle, ref placement))
+            return placement.Normal.ToPixelRect();
+        return User32.GetWindowRect(handle, out var rect) ? rect.ToPixelRect() : default;
     }
 
     private static string TitleOf(nint handle)

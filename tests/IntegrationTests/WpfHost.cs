@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using NovaOS.Core.Settings;
 using NovaOS.UI.Theming;
@@ -29,6 +30,18 @@ public static class WpfHost
             if (condition())
                 return true;
         return condition();
+    }
+
+    public static IEnumerable<T> FindVisualChildren<T>(this DependencyObject parent) where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T match)
+                yield return match;
+            foreach (var deeper in child.FindVisualChildren<T>())
+                yield return deeper;
+        }
     }
 
     private static Dispatcher Start()

@@ -17,6 +17,7 @@ public class FlyoutWindow : GlassWindow
     {
         SizeToContent = SizeToContent.WidthAndHeight;
         Topmost = true;
+        ShowActivated = CanActivate;
         Left = Top = -20000;
         SizeChanged += (_, _) => Place();
         PreviewKeyDown += (_, e) =>
@@ -35,8 +36,11 @@ public class FlyoutWindow : GlassWindow
         Top = -20000;
         Show();
         Place();
-        Activate();
-        WindowActions.Activate(Handle);
+        if (CanActivate)
+        {
+            Activate();
+            WindowActions.Activate(Handle);
+        }
         if (Content is FrameworkElement content)
             Motion.Enter(content, y: edge == DockEdge.Top ? -10 : edge == DockEdge.Bottom ? 10 : 0);
     }

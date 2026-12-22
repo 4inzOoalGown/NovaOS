@@ -48,6 +48,7 @@ public partial class SettingsWindow
             "appearance" => new AppearancePage(),
             "desktop" => new DesktopPage(),
             "dock" => new DockPage(),
+            "windows" => new WindowsPage(),
             "launcher" => new LauncherPage(),
             "system" => new SystemPage(),
             "backup" => new BackupPage(),

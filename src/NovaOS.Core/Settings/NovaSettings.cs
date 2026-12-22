@@ -11,12 +11,13 @@ public enum DockEdge { Bottom, Top, Left, Right }
 public enum DockAlignment { Center, Start }
 public enum IconSize { Small, Medium, Large }
 public enum LauncherKey { CtrlAltSpace, CtrlSpace, AltSpace, None }
+public enum OverviewKey { CtrlAltW, CtrlAltUp, None }
 
 public sealed record PinnedApp(string Id, string Name);
 
 public sealed class NovaSettings
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public int Version { get; set; } = CurrentVersion;
     public bool FirstRun { get; set; } = true;
@@ -24,9 +25,10 @@ public sealed class NovaSettings
     public DesktopSettings Desktop { get; set; } = new();
     public DockSettings Dock { get; set; } = new();
     public LauncherSettings Launcher { get; set; } = new();
+    public WindowSettings Windows { get; set; } = new();
 
     [JsonIgnore]
-    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher];
+    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows];
 
     // Ungültige Werte korrigieren
     public void Normalize()
@@ -36,6 +38,7 @@ public sealed class NovaSettings
         Desktop ??= new();
         Dock ??= new();
         Launcher ??= new();
+        Windows ??= new();
 
         Appearance.Transparency = Math.Clamp(Appearance.Transparency, 0, 100);
         if (!NovaColor.TryParse(Appearance.Accent, out _))
@@ -46,6 +49,8 @@ public sealed class NovaSettings
         if (string.IsNullOrWhiteSpace(Desktop.Wallpaper))
             Desktop.Wallpaper = DesktopSettings.WallpaperAuto;
         Desktop.IconCells ??= [];
+        Desktop.Wallpapers ??= [];
+        Windows.Gap = Math.Clamp(Windows.Gap, 0, WindowSettings.MaxGap);
     }
 
     private static List<PinnedApp> Clean(List<PinnedApp>? apps) =>
@@ -85,6 +90,7 @@ public sealed class DesktopSettings : ObservableObject
     private IconSize _iconSize = IconSize.Medium;
     private bool _showClock = true;
     private bool _showStatus = true;
+    private Dictionary<string, string> _wallpapers = [];
 
     public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
     public string Wallpaper { get => _wallpaper; set => Set(ref _wallpaper, value); }
@@ -94,6 +100,22 @@ public sealed class DesktopSettings : ObservableObject
     public bool ShowClock { get => _showClock; set => Set(ref _showClock, value); }
     public bool ShowStatus { get => _showStatus; set => Set(ref _showStatus, value); }
     public Dictionary<string, GridCell> IconCells { get; set; } = [];
+
+    // Abweichender Hintergrund je Bildschirm
+    public Dictionary<string, string> Wallpapers { get => _wallpapers; set => Set(ref _wallpapers, value); }
+
+    public string WallpaperFor(string monitor) => Wallpapers.GetValueOrDefault(monitor) is { Length: > 0 } own ? own : Wallpaper;
+
+    // null = wie in den Einstellungen
+    public void SetWallpaperFor(string monitor, string? wallpaper)
+    {
+        var all = new Dictionary<string, string>(Wallpapers);
+        if (wallpaper is null)
+            all.Remove(monitor);
+        else
+            all[monitor] = wallpaper;
+        Wallpapers = all;
+    }
 }
 
 public sealed class DockSettings : ObservableObject
@@ -109,6 +131,7 @@ public sealed class DockSettings : ObservableObject
     private bool _reserveSpace = true;
     private bool _allMonitors;
     private bool _showSeconds;
+    private bool _ownWindowsOnly;
     private List<PinnedApp> _pinned = [];
 
     public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
@@ -119,6 +142,7 @@ public sealed class DockSettings : ObservableObject
     public bool ReserveSpace { get => _reserveSpace; set => Set(ref _reserveSpace, value); }
     public bool AllMonitors { get => _allMonitors; set => Set(ref _allMonitors, value); }
     public bool ShowSeconds { get => _showSeconds; set => Set(ref _showSeconds, value); }
+    public bool OwnWindowsOnly { get => _ownWindowsOnly; set => Set(ref _ownWindowsOnly, value); }
     public List<PinnedApp> Pinned { get => _pinned; set => Set(ref _pinned, value); }
 }
 
@@ -131,4 +155,21 @@ public sealed class LauncherSettings : ObservableObject
     public bool ShowRecent { get => _showRecent; set => Set(ref _showRecent, value); }
     public LauncherKey Key { get => _key; set => Set(ref _key, value); }
     public List<PinnedApp> Pinned { get => _pinned; set => Set(ref _pinned, value); }
+}
+
+public sealed class WindowSettings : ObservableObject
+{
+    public const int MaxGap = 24;
+
+    private bool _previews = true;
+    private bool _overviewButton = true;
+    private bool _desktopButton = true;
+    private OverviewKey _overviewKey = OverviewKey.CtrlAltW;
+    private int _gap = 8;
+
+    public bool Previews { get => _previews; set => Set(ref _previews, value); }
+    public bool OverviewButton { get => _overviewButton; set => Set(ref _overviewButton, value); }
+    public bool DesktopButton { get => _desktopButton; set => Set(ref _desktopButton, value); }
+    public OverviewKey OverviewKey { get => _overviewKey; set => Set(ref _overviewKey, value); }
+    public int Gap { get => _gap; set => Set(ref _gap, value); }
 }

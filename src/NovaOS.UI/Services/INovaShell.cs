@@ -12,8 +12,10 @@ public interface INovaShell
     StatusService Status { get; }
     bool IsSafeMode { get; }
     bool HotKeyFailed { get; }
+    bool OverviewKeyFailed { get; }
 
     void ToggleLauncher();
+    void ToggleOverview();
     void CloseLauncher();
     void OpenSettings(string? page = null);
     void Open(string target);

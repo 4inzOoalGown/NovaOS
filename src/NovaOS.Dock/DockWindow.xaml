@@ -44,7 +44,7 @@
       <Button Style="{StaticResource DockButton}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
               Click="OnItemClick" PreviewMouseLeftButtonDown="OnItemDown" PreviewMouseMove="OnItemMove"
               PreviewMouseLeftButtonUp="OnItemUp" MouseDown="OnItemMiddleClick" ContextMenuOpening="OnItemMenu"
-              MouseEnter="OnItemEnter" MouseLeave="OnItemLeave">
+              MouseEnter="OnItemEnter" MouseLeave="OnItemLeave" ToolTipOpening="OnItemTip">
         <Button.ContextMenu>
           <ContextMenu />
         </Button.ContextMenu>
@@ -91,6 +91,10 @@
                 ToolTip="{ui:T launcher.title}" AutomationProperties.Name="{ui:T launcher.title}">
           <ui:NovaLogo Size="{Binding IconSize, ElementName=Self}" />
         </Button>
+        <Button x:Name="OverviewButton" Style="{StaticResource DockButton}" Click="OnOverview"
+                ToolTip="{ui:T dock.overview}" AutomationProperties.Name="{ui:T dock.overview}">
+          <ui:NovaIcon Kind="overview" Size="22" />
+        </Button>
         <Border x:Name="Divider" Background="{DynamicResource Nova.Border}" />
         <ItemsControl x:Name="List" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource AppTemplate}" Focusable="False">
           <ItemsControl.ItemsPanel>
@@ -119,6 +123,10 @@
             <TextBlock x:Name="TimeText" Style="{StaticResource Nova.Body}" FontSize="13" FontWeight="SemiBold" Text="{Binding Time}" />
             <TextBlock x:Name="DateText" Style="{StaticResource Nova.Caption}" FontSize="11" Text="{Binding ShortDate}" />
           </StackPanel>
+        </Button>
+        <Button x:Name="DesktopButton" Style="{StaticResource DockButton}" Click="OnShowDesktop"
+                ToolTip="{ui:T dock.showdesktop}" AutomationProperties.Name="{ui:T dock.showdesktop}">
+          <Border x:Name="DesktopMark" CornerRadius="1" Background="{DynamicResource Nova.TextMuted}" Opacity="0.55" />
         </Button>
       </StackPanel>
     </local:DockBar>
