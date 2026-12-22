@@ -6,6 +6,7 @@
 NovaOS.Desktop   Programm, Desktop, Start und Ende
  ├─ NovaOS.Dock       Dock und Einblendungen
  ├─ NovaOS.Launcher   Startmenü und Suche
+ ├─ NovaOS.Overview   Fensterübersicht
  ├─ NovaOS.Settings   Einstellungsfenster
  └─ NovaOS.UI         Designsystem, Steuerelemente, gemeinsame Dienste
      └─ NovaOS.Native Windows-Schnittstellen
@@ -42,8 +43,30 @@ Abhängigkeiten zeigen nur nach unten. `NovaOS.Core` läuft auch unter Linux, de
 | Dock | immer oben, nimmt keinen Fokus, reserviert Platz als AppBar, geht bei Vollbildprogrammen nach hinten |
 | Startmenü | bleibt geladen und wird nur ein- und ausgeblendet |
 | Einblendungen | schließen, sobald sie den Fokus verlieren |
+| Fenstervorschau | nimmt keinen Fokus, schließt, wenn die Maus sie verlässt; per Klick geöffnet bleibt sie bis zum nächsten Fensterwechsel |
+| Übersicht | eines je Bildschirm, schließt nach der Auswahl oder beim Verlust des Fokus |
 
-Offene Fenster anderer Programme liest NovaOS über `EnumWindows` und `SetWinEventHook` im Modus „out of context“. Dabei wird kein Code in andere Prozesse geladen. Prozesse werden nur mit `PROCESS_QUERY_LIMITED_INFORMATION` geöffnet, um den Programmpfad zu lesen. Die Tastenkombination läuft über `RegisterHotKey`, es gibt keinen Tastatur-Hook.
+Offene Fenster anderer Programme liest NovaOS über `EnumWindows` und `SetWinEventHook` im Modus „out of context“. Dabei wird kein Code in andere Prozesse geladen. Prozesse werden nur mit `PROCESS_QUERY_LIMITED_INFORMATION` geöffnet, um den Programmpfad zu lesen. Die Tastenkombinationen laufen über `RegisterHotKey`, es gibt keinen Tastatur-Hook.
+
+### Anordnen
+
+`SnapLayout` in `NovaOS.Core` berechnet die Zielflächen, `WindowActions` setzt sie mit `SetWindowPos` um.
+
+- Windows-Fenster haben unsichtbare Ränder zum Ziehen. Ihre Breite ergibt sich aus dem Unterschied zwischen `GetWindowRect` und `DWMWA_EXTENDED_FRAME_BOUNDS` und wird ausgeglichen.
+- Gesetzt wird zweimal, weil ein Wechsel auf einen Bildschirm mit anderer Skalierung die Größe verändert.
+- Fenster mit fester Größe kommen in die Mitte der Zielfläche.
+- Alles läuft außerhalb des Oberflächen-Threads. Programme, die nicht reagieren, werden übersprungen.
+- Fenster von Programmen mit Administratorrechten kann NovaOS ohne diese Rechte nicht bewegen. Windows lehnt das ab, NovaOS zeigt einen Hinweis.
+
+### Live-Bilder
+
+Vorschau und Übersicht nutzen `DwmRegisterThumbnail`. Windows zeichnet das Bild selbst in das Fenster von NovaOS, das fremde Programm bekommt davon nichts mit. `PrintWindow` wäre einfacher, lässt aber das fremde Programm zeichnen. Das kommt für Spiele nicht infrage.
+
+Die Bilder liegen immer über dem übrigen Inhalt, deshalb steht die Schaltfläche zum Schließen daneben. In durchscheinende WPF-Fenster zeichnet Windows sie nicht zuverlässig, darum sind Vorschau und Übersicht ohne Glaseffekt undurchsichtig und eckig. Liefert Windows kein Bild oder ist das Fenster minimiert, erscheinen Symbol und Titel.
+
+### Virtuelle Desktops
+
+Windows hat keine öffentliche Schnittstelle zum Wechseln oder Anlegen virtueller Desktops und erlaubt es nicht, Fenster anderer Programme zu verschieben. NovaOS löst deshalb auf Klick die Tastenkombinationen von Windows aus (`SendInput`), etwa Win+Tab. Undokumentierte Schnittstellen, wie sie andere Werkzeuge nutzen, ändern sich mit Windows-Updates und werden nicht verwendet.
 
 ## Verwendete Windows-Schnittstellen
 
@@ -52,8 +75,31 @@ Offene Fenster anderer Programme liest NovaOS über `EnumWindows` und `SetWinEve
 - Dateien: `SHFileOperation`, damit Windows Rechte prüft, nachfragt und den Papierkorb nutzt
 - Randplatz: `SHAppBarMessage`
 - Glas: `DwmSetWindowAttribute`
-- Lautstärke: Core Audio
+- Lautstärke und Name des Ausgabegeräts: Core Audio
+- WLAN und Bluetooth: `Windows.Devices.Radios` und `Windows.Networking.Connectivity`
+- Benachrichtigungen: `Windows.UI.Notifications.Management.UserNotificationListener`
+- Dateisuche: Suchindex von Windows über `Search.CollatorDSO`
 - Nicht selbst änderbare Einstellungen: `ms-settings:`-Seiten von Windows
+
+## Suche
+
+Programme, offene Fenster, Einstellungen und Rechnungen durchsucht `SearchEngine` sofort, Dateien folgen im Hintergrund. In die Abfrage an den Suchindex gelangen nur Buchstaben und Ziffern, damit Eingaben sie nicht verändern können. Gesucht wird im Benutzerprofil und in persönlichen Ordnern, die auf einem anderen Laufwerk liegen. Fehlt der Index, durchsucht NovaOS Desktop, Dokumente, Downloads, Bilder, Musik und Videos selbst, begrenzt auf 50.000 Einträge und fünf Ebenen.
+
+## Benachrichtigungen
+
+Die Anzeige ist ausgeschaltet, bis der Benutzer sie einschaltet. Dann fragt Windows um Erlaubnis. Gelesen wird alle vier Sekunden. Das Änderungsereignis von Windows nutzt NovaOS nicht, weil Entwickler aus Programmen ohne Paket von Fehlern dabei berichten. NovaOS speichert nichts davon. Laut Microsoft braucht die Schnittstelle eine Angabe im Paketmanifest. Ob Windows 11 sie einem Programm ohne Paket trotzdem öffnet, muss der erste Test zeigen. Lehnt Windows ab, sagt NovaOS das an der Glocke und in den Einstellungen.
+
+## Designs
+
+Ein Design besteht aus Modus, Akzentfarbe, Transparenz und Hintergrund. Als `.novadesign` ist es ein ZIP mit `design.json` und höchstens einem Bild. Beim Einlesen gilt:
+
+- Es wird nur ein Bild mit festem Namen gelesen, nie ein Pfad aus dem Paket.
+- Größen werden beim Entpacken gezählt, nicht aus den Angaben im Paket übernommen: 64 KB für `design.json`, 40 MB für das Bild.
+- Das Bild muss mit der Kennung eines bekannten Bildformats beginnen und wird unter seinem Prüfwert abgelegt.
+
+## Widgets
+
+Der Platz eines Widgets wird als Abstand vom rechten und oberen Rand gespeichert. So bleibt er bei einer anderen Auflösung sinnvoll. Symbole meiden die Zellen unter Widgets, ihre eigenen Plätze bleiben gespeichert.
 
 ## Daten
 
@@ -65,6 +111,7 @@ Alles liegt in `%LOCALAPPDATA%\NovaOS`. Die Umgebungsvariable `NOVAOS_DATA` legt
 | `history.json` | zuletzt gestartete Programme, abschaltbar |
 | `session.json` | Zähler für Abstürze und reservierter Randplatz |
 | `logs/novaos.log` | Protokoll, höchstens 1 MB plus eine ältere Datei |
+| `designs` | eigene Designs und ihre Bilder |
 
 Geschrieben wird zuerst in eine temporäre Datei, dann wird ausgetauscht. Ist `settings.json` beschädigt, lädt NovaOS die Sicherung und hebt die beschädigte Datei als `.damaged` auf. Ungültige Werte werden auf erlaubte zurückgesetzt.
 

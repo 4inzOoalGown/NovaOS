@@ -1,4 +1,4 @@
-# NovaOS 0.1.0-alpha ausprobieren
+# NovaOS 0.2.0-alpha ausprobieren
 
 NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben Windows läuft.
 
@@ -19,18 +19,28 @@ NovaOS wird nicht installiert. Es ist ein Ordner mit einem Programm, das neben W
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-0.1.0-alpha-win-x64.zip
+Get-FileHash .\NovaOS-0.2.0-alpha-win-x64.zip
 ```
+
+Eine ältere Version vorher beenden. Der neue Ordner kann danebenliegen, die Einstellungen werden übernommen.
 
 ## Bedienen
 
 | Aktion | Weg |
 | --- | --- |
 | Startmenü | Stern im Dock oder Strg+Alt+Leertaste |
-| Suchen oder rechnen | Startmenü öffnen und tippen |
+| Dateien, Programme und Fenster suchen oder rechnen | Startmenü öffnen und tippen |
 | Einstellungen | Reglersymbol im Startmenü oder Rechtsklick auf den Desktop → „Anpassen“ |
 | Programm anheften | Rechtsklick auf das Programm |
 | Weiteres Fenster | Mittlere Maustaste auf das Symbol im Dock |
+| Ordner im Startmenü | Ein angeheftetes Programm auf ein anderes ziehen |
+| Alle Fenster sehen | Schaltfläche neben dem Stern oder Strg+Alt+W |
+| Fenster anordnen | Rechtsklick auf das Symbol im Dock oder auf die Vorschau → „Anordnen“ |
+| Desktop anzeigen | Schmale Schaltfläche am Ende des Docks, zweiter Klick holt die Fenster zurück |
+| WLAN, Bluetooth, Lautstärke, virtuelle Desktops | Klick auf die Symbole neben der Uhr |
+| Benachrichtigungen | Einstellungen → Benachrichtigungen → einschalten, dann die Glocke im Dock |
+| Design wechseln | Einstellungen → Darstellung |
+| Widgets | Einstellungen → Desktop, verschieben mit der Maus |
 
 Die Windows-Taskleiste bleibt sichtbar, das Dock liegt darüber. Mehr Platz gibt es, wenn du sie in Windows ausblendest: Einstellungen → Personalisierung → Taskleiste → Verhalten der Taskleiste → „Taskleiste automatisch ausblenden“. NovaOS ändert das nicht selbst.
 

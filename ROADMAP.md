@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.1.0-alpha
+Stand: Version 0.2.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -21,7 +21,7 @@ Unter Windows 11 ist noch nichts geprüft, Einzelheiten im [Teststand](docs/TEST
 | Eigenes Hintergrundbild | ✅ | Dateiauswahl noch ungeprüft |
 | Dock mit angehefteten und laufenden Programmen | ✅ | |
 | Reservierter Platz am Bildschirmrand | 🔵 | |
-| Netzwerk, Lautstärke, Akku im Dock | 🔵 | Geräte fehlen in der Testumgebung |
+| Netzwerk, Lautstärke, Akku im Dock | 🔵 | Geräte fehlen in der Testumgebung, seit 0.2 im Schnellzugriff |
 | Uhr, Datum, Kalender | ✅ | |
 | Startmenü, Programmstart, Suche, Rechner | ✅ | |
 | Sperren, Benutzerwechsel, Abmelden, Neustart, Herunterfahren | 🔵 | |
@@ -33,14 +33,24 @@ Unter Windows 11 ist noch nichts geprüft, Einzelheiten im [Teststand](docs/TEST
 
 | Funktion | Stand | Hinweis |
 | --- | --- | --- |
-| Fensterverwaltung | 🟡 | Liste, Wechsel und Schließen; Vorschau und Anordnen fehlen |
-| Virtuelle Desktops | ⬜ | nur soweit Windows es offiziell erlaubt |
-| Suche nach Dateien | ⬜ | über den Windows-Suchindex |
-| Startmenü mit Ordnern und eigenen Kategorien | ⬜ | |
-| Benachrichtigungen | ⬜ | |
-| Mehrere Bildschirme | 🔵 | Desktop auf allen, Dock wahlweise |
-| Personalisierung | 🟡 | weitere Widgets und Design-Pakete fehlen |
-| Schnellzugriff, Bluetooth-Status | ⬜ | |
+| Fenster anordnen in Hälften, Vierteln, Dritteln und nebeneinander | ✅ | Fenster von Programmen mit Administratorrechten lehnt Windows ab |
+| Fensterübersicht mit Maus und Tastatur | ✅ | Strg+Alt+W oder Schaltfläche im Dock |
+| „Desktop anzeigen“ | ✅ | |
+| Fenstervorschau im Dock | ✅ | |
+| Live-Bilder der Fenster in Vorschau und Übersicht | 🔵 | Wine kennt die Schnittstelle nicht, dort erscheint Symbol und Titel |
+| Mehrere Bildschirme | ✅ | Dock je Bildschirm, nur eigene Fenster je Dock, Fenster verschieben, eigener Hintergrund |
+| Unterschiedliche Skalierung je Bildschirm | 🔵 | geprüft sind 100 % und 150 % auf allen Bildschirmen zugleich |
+| Schnellzugriff | ✅ | |
+| WLAN und Bluetooth schalten, verbundene Geräte | 🔵 | keine Funkmodule in der Testumgebung |
+| Virtuelle Desktops zeigen, wechseln, anlegen | 🔵 | über die Tastenkombinationen von Windows, andere Wege bietet Windows nicht |
+| Benachrichtigungen | 🔵 | Anzeige mit Testdaten geprüft; ob Windows sie einem Programm ohne Paket herausgibt, ist offen |
+| Suche nach Dateien, Ordnern und offenen Fenstern | ✅ | |
+| Suche über den Windows-Suchindex | 🔵 | ohne Index durchsucht NovaOS die eigenen Ordner des Benutzers |
+| Startmenü mit Ordnern, Sortieren und eigenen Kategorien | ✅ | |
+| Designs mit Galerie, Speichern, Export und Import | ✅ | Dateiauswahl noch ungeprüft |
+| Widgets für Kalender, Netzwerk und Notizen, frei verschiebbar | ✅ | Datenmengen im Netzwerk-Widget ungeprüft, die Testumgebung hat kein Netzwerk |
+| Fenster zwischen virtuellen Desktops verschieben | ⬜ | Windows bietet dafür keine öffentliche Schnittstelle |
+| Standard-Audiogerät wechseln, Helligkeit | ⬜ | |
 
 ## 0.3 Anwendungen
 

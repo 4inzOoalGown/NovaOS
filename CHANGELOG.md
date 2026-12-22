@@ -2,6 +2,26 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.2.0-alpha (2026-12-22)
+
+Desktop Experience: Fensterverwaltung, Suche, Benachrichtigungen, mehrere Bildschirme und Personalisierung.
+
+- Fenster anordnen in Hälften, Vierteln und Dritteln, mehrere Fenster nebeneinander, Fenster auf einen anderen Bildschirm verschieben
+- Fensterübersicht mit Strg+Alt+W oder über das Dock, bedienbar mit Maus und Tastatur
+- Fenstervorschau im Dock mit Live-Bildern von Windows, „Desktop anzeigen“ am Ende des Docks
+- Schnellzugriff mit WLAN, Bluetooth, dunklem Modus, Bildschirmfoto, virtuellen Desktops und Lautstärke samt Gerätename
+- Benachrichtigungen anderer Programme hinter einer Glocke im Dock, erst nach Zustimmung in Windows, ausgeschaltet bis du sie einschaltest
+- Suche findet Dateien, Ordner und offene Fenster, über den Suchindex von Windows oder ersatzweise in den eigenen Ordnern
+- Startmenü mit Ordnern, Sortieren per Ziehen und eigenen Kategorien
+- Sechs Designs, eigene Designs speichern und als `.novadesign` weitergeben, drei neue Hintergründe
+- Widgets für Kalender, Netzwerk und Notizen, alle Widgets frei verschiebbar, Symbole weichen aus
+- Mehrere Bildschirme: jedes Dock zeigt auf Wunsch nur die Fenster seines Bildschirms, eigener Hintergrund je Bildschirm
+- Untermenüs und Häkchen in Kontextmenüs
+- Ohne Glaseffekt von Windows scheint der Hintergrund nur noch leicht durch, damit Text lesbar bleibt
+- Einstellungen aus 0.1 werden übernommen
+
+Geprüft unter Wine mit einem und mit zwei Bildschirmen sowie bei 150 % Skalierung. Noch nicht unter Windows 11 getestet, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.1.0-alpha (2026-12-22)
 
 Erste Version der Desktopumgebung, läuft im Vorschau-Modus neben der Windows-Oberfläche.

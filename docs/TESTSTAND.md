@@ -1,4 +1,4 @@
-# Teststand 0.1.0-alpha
+# Teststand 0.2.0-alpha
 
 Stand: 22.12.2026
 
@@ -8,20 +8,32 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 135 Unit-Tests | Linux | alle bestanden |
-| 15 Integrationstests | Wine 9.0 | 13 bestanden, 2 übersprungen |
+| 244 Unit-Tests | Linux | alle bestanden |
+| 25 Integrationstests | Wine 9.0, ein Bildschirm | 21 bestanden, 4 übersprungen |
+| 25 Integrationstests | Wine 9.0, zwei Bildschirme | 22 bestanden, 3 übersprungen |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
-Übersprungen werden zwei Tests, die Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht und vergibt beim Kopieren in denselben Ordner keinen neuen Namen.
+Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt keine Live-Bilder von Fenstern. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
+
+Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge als Testdaten beschriftet sind. Im Programm selbst gibt es keine erfundenen Benachrichtigungen.
 
 ## Von Hand unter Wine geprüft
 
 - Start, Willkommensfenster, Beenden, zweite Instanz, `--safe`, `--reset`, `--settings`, `--exit`
 - Notfallmodus nach zwei erzwungenen Abstürzen, Freigabe des Randplatzes nach einem Absturz
-- Dock an allen vier Rändern, automatisches Ausblenden, Sortieren, Fensterliste, Kalender
+- Dock an allen vier Rändern, automatisches Ausblenden, Sortieren, Kalender
+- Fenstervorschau beim Überfahren und per Klick, Wechsel per Klick, Fenstermenü mit „Anordnen“
+- Fenster nebeneinander anordnen, Fensterübersicht mit Maus, Pfeiltasten, Eingabe und Esc, „Desktop anzeigen“ hin und zurück
+- Zwei Bildschirme: Dock auf beiden, je Dock nur die eigenen Fenster, Fenster auf den zweiten Bildschirm verschieben, eigener Hintergrund für den zweiten Bildschirm
+- Skalierung 150 %: Desktop, Dock, Widgets, Schnellzugriff, Benachrichtigungen, Vorschau, Übersicht
+- Schnellzugriff: dunkler Modus hin und zurück, Anzeige ohne Funkmodule und ohne Audiogerät
+- Benachrichtigungen: Glocke und Hinweis, dass Windows nichts herausgibt
 - Startmenü mit Suche, Rechner, Programmstart, allen Apps, Ein/Aus-Menü und Tastenkombination
+- Suche nach einer Datei auf dem Desktop und nach einem offenen Fenster
+- Startmenü: App auf App ziehen ergibt einen Ordner
 - Desktop mit Auswahlrahmen, Umbenennen, freiem Verschieben, Ablegen auf Ordnern und Papierkorb
-- Alle Einstellungsseiten, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe, eigenes Hintergrundbild
+- Widgets: alle fünf anzeigen, eines verschieben, im Notiz-Widget schreiben
+- Alle Einstellungsseiten, Design per Klick, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe
 
 ## Noch ungeprüft
 
@@ -30,14 +42,23 @@ Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
 | Funktion | Grund |
 | --- | --- |
 | Glaseffekte Mica und Acrylic, abgerundete Fenster | gibt es in Wine nicht |
+| Live-Bilder der Fenster in Vorschau und Übersicht | Wine kennt die DWM-Schnittstelle dafür nicht |
 | Reservierter Platz neben der Windows-Taskleiste | Wine hat keine Taskleiste |
 | Verhalten bei Win+D und nach Neustart des Explorers | Wine hat keinen vergleichbaren Explorer |
-| Mehrere Bildschirme, Skalierung über 100 %, 4K | nur ein virtueller Bildschirm |
+| Anordnen von Fenstern mit unsichtbarem Rand | Wine-Fenster haben keinen, der Ausgleich ist nur als Rechnung getestet |
+| Fenster von Programmen mit Administratorrechten | Wine kennt keine Benutzerkontensteuerung |
+| Unterschiedliche Skalierung je Bildschirm, 4K | in Wine nur eine Skalierung für alle Bildschirme |
+| WLAN und Bluetooth schalten, Namen von Netzwerk und Geräten | keine Funkmodule, die WinRT-Schnittstellen fehlen in Wine |
+| Benachrichtigungen von Windows lesen und entfernen | Schnittstelle fehlt in Wine; Windows gibt sie Programmen ohne Paket möglicherweise nicht heraus |
+| Virtuelle Desktops zeigen, wechseln, anlegen | Wine hat keine, NovaOS löst nur die Tastenkombinationen von Windows aus |
+| Suche über den Windows-Suchindex | in Wine nicht vorhanden, geprüft ist die Suche in den Ordnern |
+| Bildschirmfoto aus dem Schnellzugriff | öffnet ein Werkzeug von Windows |
+| Datenmengen im Netzwerk-Widget | die Testumgebung hat kein Netzwerk |
 | Store-Apps und Symbole aus dem Windows-Anwendungsordner | in Wine nicht vorhanden |
-| Lautstärke und Akku | keine Geräte vorhanden |
+| Lautstärke, Gerätename und Akku | keine Geräte vorhanden |
 | Sperren, Abmelden, Energie sparen, Neustart, Herunterfahren | bewusst nicht ausgelöst |
 | „Als Administrator ausführen“ | Wine kennt keine Benutzerkontensteuerung |
-| Deinstallieren aus dem Startmenü | öffnet eine Seite der Windows-Einstellungen |
+| Dateiauswahl für Hintergrundbild, Export und Import | Fenster von Windows, nur die Verarbeitung der Dateien ist automatisch getestet |
 | Ausschneiden, Kopieren und Einfügen von Dateien | kein Windows-Explorer, Wine vergibt keine neuen Namen |
 | Bildschirmleser und hoher Kontrast | keine Hilfsmittel vorhanden |
 | Vollbildspiele, Spieleplattformen und Anti-Cheat | keine Spiele vorhanden, **keine Aussage zur Kompatibilität** |

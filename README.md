@@ -2,19 +2,23 @@
 <h1 align="center">NovaOS</h1>
 <p align="center">Eigene Desktopumgebung für Windows 11.<br><b>Your computer. Your rules.</b></p>
 
-NovaOS legt einen eigenen Desktop, ein eigenes Dock und ein eigenes Startmenü über Windows 11. Der Windows-Kernel, alle Treiber und alle Programme bleiben unverändert, damit Spiele, Hardware und Anti-Cheat weiter funktionieren können.
+NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und eine eigene Fensterverwaltung über Windows 11. Der Windows-Kernel, alle Treiber und alle Programme bleiben unverändert, damit Spiele, Hardware und Anti-Cheat weiter funktionieren können.
 
-**Stand: 0.1.0-alpha.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und keine Registry-Einträge, trägt sich nicht in den Autostart ein und braucht keine Administratorrechte. Nach dem Beenden ist alles wie vorher.
+**Stand: 0.2.0-alpha.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und keine Registry-Einträge, trägt sich nicht in den Autostart ein und braucht keine Administratorrechte. Nach dem Beenden ist alles wie vorher.
 
 > **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md).
 
-![Desktop mit Dock und Startmenü](docs/bilder/desktop.jpg)
+![Desktop mit Widgets, Dock und Startmenü](docs/bilder/desktop.jpg)
 
-<sub>Aufgenommen unter Wine. Dort fehlen die Glaseffekte und die Schrift von Windows 11.</sub>
+| Designs | Schnellzugriff | Fensterübersicht |
+| --- | --- | --- |
+| ![Galerie der Designs](docs/bilder/designs.jpg) | ![Schnellzugriff](docs/bilder/schnellzugriff.jpg) | ![Fensterübersicht](docs/bilder/uebersicht.jpg) |
+
+<sub>Aufgenommen unter Wine. Dort fehlen die Glaseffekte und die Schrift von Windows 11, Netzwerk und Bluetooth der Testumgebung und die Live-Bilder der Fenster.</sub>
 
 ## Ausprobieren
 
-1. `NovaOS-0.1.0-alpha-win-x64.zip` entpacken
+1. `NovaOS-0.2.0-alpha-win-x64.zip` entpacken
 2. `NovaOS.exe` starten
 3. Beenden mit Rechtsklick auf Dock oder Desktop, dann „NovaOS beenden“
 
@@ -24,11 +28,16 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 
 | Bereich | Funktionen |
 | --- | --- |
-| Nova Desktop | Dateien des echten Desktop-Ordners, Mehrfachauswahl, Ziehen und Ablegen, Umbenennen, Papierkorb, Kontextmenüs, automatische oder freie Anordnung, Uhr und Auslastung, eigenes Hintergrundbild |
-| Nova Dock | Angeheftete und laufende Programme, Fensterliste, Sortieren per Ziehen, vier Bildschirmränder, Größe, automatisches Ausblenden, Netzwerk, Lautstärke, Akku, Uhr mit Kalender |
-| Nova Launcher | Installierte Programme, Sofortsuche in Programmen und Einstellungen, Rechner, Angeheftetes, zuletzt Verwendetes, Sperren bis Herunterfahren |
-| Nova Settings | Hell und dunkel, Akzentfarbe, Transparenz, Animationen, Deutsch und Englisch, Export, Import, Zurücksetzen |
+| Nova Desktop | Dateien des echten Desktop-Ordners, Mehrfachauswahl, Ziehen und Ablegen, Umbenennen, Papierkorb, Kontextmenüs, automatische oder freie Anordnung, verschiebbare Widgets für Uhr, Auslastung, Kalender, Netzwerk und Notizen, eigener Hintergrund je Bildschirm |
+| Nova Dock | Angeheftete und laufende Programme, Fenstervorschau, Sortieren per Ziehen, vier Bildschirmränder, automatisches Ausblenden, Uhr mit Kalender, Schnellzugriff mit WLAN, Bluetooth, Lautstärke und virtuellen Desktops, Benachrichtigungen, auf Wunsch ein Dock je Bildschirm |
+| Fenster | Übersicht aller offenen Fenster, Anordnen in Hälften, Vierteln und Dritteln, mehrere Fenster nebeneinander, „Desktop anzeigen“, Verschieben auf einen anderen Bildschirm |
+| Nova Launcher | Installierte Programme, Sofortsuche in Programmen, Dateien, offenen Fenstern und Einstellungen, Rechner, Ordner, Sortieren per Ziehen, eigene Kategorien, zuletzt Verwendetes, Sperren bis Herunterfahren |
+| Nova Settings | Designs mit Galerie, eigene Designs speichern und als Datei weitergeben, hell und dunkel, Akzentfarbe, Transparenz, Animationen, Deutsch und Englisch, Export, Import, Zurücksetzen |
 | Sicherheit | Notfallmodus nach wiederholten Abstürzen, Sicherungskopie der Einstellungen, lokales Protokoll |
+
+Neu in 0.2 sind Fensterverwaltung, Schnellzugriff, Benachrichtigungen, Dateisuche, Ordner und Kategorien im Startmenü, Designs und weitere Widgets. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
+
+Was Windows nicht erlaubt, baut NovaOS nicht nach: Fenster anderer Programme lassen sich nicht zwischen virtuellen Desktops verschieben, und Benachrichtigungen zeigt NovaOS nur, wenn Windows sie herausgibt und du zugestimmt hast.
 
 Dateimanager, Task-Manager, Store, Gaming Hub, Update-Verwaltung und Installer sind geplant und noch nicht vorhanden. Der Stand jedes Punkts steht in der [Roadmap](ROADMAP.md).
 
