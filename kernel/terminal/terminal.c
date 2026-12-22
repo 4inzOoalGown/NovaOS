@@ -3,6 +3,7 @@
 #include "lineedit.h"
 #include <nova/console.h>
 #include <nova/keyboard.h>
+#include <nova/storage.h>
 #include <nova/terminal.h>
 #include <nova/version.h>
 #include <stdbool.h>
@@ -13,6 +14,7 @@
 static void print_prompt(void)
 {
     kprintf_color(COLOR_VIOLET, "nova");
+    kprintf_color(COLOR_MUTED, ":%s", current_directory());
     kprintf_color(COLOR_CYAN, "> ");
 }
 
@@ -46,8 +48,11 @@ static int split(char *text, char **argv, bool *open_quote)
     return argc;
 }
 
-static const char *completion(const char *before, size_t index)
+static const char *completion(const char *before, const char *word, size_t index)
 {
+    static const char *const file_commands[] = {
+        "ls", "cd", "mkdir", "touch", "cat", "rm", "nano",
+    };
     while (*before == ' ')
         before++;
     if (!*before || strcmp(before, "help ") == 0)
@@ -56,6 +61,11 @@ static const char *completion(const char *before, size_t index)
         return keyboard_layout_at(index, NULL);
     if (strcmp(before, "memory ") == 0)
         return index == 0 ? "karte" : index == 1 ? "test" : NULL;
+    for (size_t i = 0; i < sizeof(file_commands) / sizeof(file_commands[0]); i++) {
+        size_t length = strlen(file_commands[i]);
+        if (strncmp(before, file_commands[i], length) == 0 && before[length] == ' ')
+            return complete_path(word, index);
+    }
     return NULL;
 }
 
@@ -87,6 +97,10 @@ void terminal_run(void)
     kprintf("Mit ");
     kprintf_color(COLOR_CYAN, "help");
     kprintf(" siehst du alle Befehle. Tastatur: %s.\n\n", keyboard_layout_description());
+
+    if (storage_check()->performed)
+        kprintf_color(COLOR_ORANGE, "NovaOS wurde nicht sauber beendet, die Festplatte wurde geprüft.\n"
+                      "Entfernte beschädigte Einträge: %u\n\n", storage_check()->removed);
 
     for (;;) {
         lineedit_read(print_prompt, completion, line, sizeof(line));

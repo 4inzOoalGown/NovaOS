@@ -9,16 +9,18 @@
 #include <nova/panic.h>
 #include <nova/power.h>
 #include <nova/rtc.h>
+#include <nova/storage.h>
 #include <nova/system.h>
 #include <nova/timer.h>
 #include <nova/version.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <utf8.h>
 
 #define MEMORY_BAR_WIDTH 40
 
-static void print_error(const char *text)
+void print_error(const char *text)
 {
     kprintf_color(COLOR_LIGHT_RED, "%s\n", text);
 }
@@ -50,6 +52,13 @@ static void format_usage(char *out, size_t size)
     snprintf(out, size, "%s von %s belegt", used, total);
 }
 
+static void print_command(const struct command *command, size_t width)
+{
+    size_t length = utf8_length(command->description);
+    kprintf_color(COLOR_CYAN, "  %-10s", command->name);
+    kprintf("%s%*s", command->description, length < width ? (int)(width - length) : 0, "");
+}
+
 /* help */
 static void run_help(int argc, char **argv)
 {
@@ -63,9 +72,13 @@ static void run_help(int argc, char **argv)
         kprintf("\n%s\n", command->description);
         return;
     }
-    for (size_t i = 0; i < command_count; i++) {
-        kprintf_color(COLOR_CYAN, "  %-10s", commands[i].name);
-        kprintf("%s\n", commands[i].description);
+    /* Zwei Spalten */
+    size_t rows = (command_count + 1) / 2;
+    for (size_t i = 0; i < rows; i++) {
+        print_command(&commands[i], 28);
+        if (i + rows < command_count)
+            print_command(&commands[i + rows], 0);
+        kprintf("\n");
     }
     kprintf_color(COLOR_MUTED, "\n  Tab vervollständigt, Pfeil hoch/runter blättert in der Historie.\n");
 }
@@ -110,6 +123,19 @@ static void run_info(int argc, char **argv)
     print_field("Gestartet von", text);
     format_uptime(text, sizeof(text));
     print_field("Laufzeit", text);
+    if (!storage_disk()) {
+        print_field("Festplatte", novafs_error_text(NOVAFS_NOT_MOUNTED));
+        return;
+    }
+    print_field("Festplatte", storage_disk()->model);
+    struct novafs_usage usage;
+    novafs_get_usage(&usage);
+    char available[24];
+    format_pages(available, sizeof(available), (uint32_t)(usage.available / PAGE_SIZE));
+    format_pages(text, sizeof(text), (uint32_t)(usage.total / PAGE_SIZE));
+    strlcat(text, ", frei: ", sizeof(text));
+    strlcat(text, available, sizeof(text));
+    print_field("NovaFS", text);
 }
 
 /* version */
@@ -291,12 +317,21 @@ static void run_history(int argc, char **argv)
     }
 }
 
+/* Dateisystem sauber abschließen */
+static void finish_storage(void)
+{
+    enum novafs_result result = novafs_sync();
+    if (result != NOVAFS_OK && result != NOVAFS_NOT_MOUNTED)
+        print_error(novafs_error_text(result));
+}
+
 /* reboot */
 static void run_reboot(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
     kprintf("Neustart ...\n");
+    finish_storage();
     power_reboot();
 }
 
@@ -306,6 +341,7 @@ static void run_shutdown(int argc, char **argv)
     (void)argc;
     (void)argv;
     kprintf("NovaOS wird heruntergefahren ...\n");
+    finish_storage();
     power_off();
     print_error("Ausschalten über ACPI ist auf diesem Computer nicht möglich.");
     kprintf("Du kannst den Computer jetzt von Hand ausschalten.\n");
@@ -339,17 +375,24 @@ const struct command commands[] = {
     { "clear", "clear", "Bildschirm leeren", run_clear },
     { "echo", "echo [Text ...]", "Text ausgeben", run_echo },
     { "info", "info", "Systeminformationen anzeigen", run_info },
-    { "version", "version", "Betriebssystemversion anzeigen", run_version },
+    { "version", "version", "Version anzeigen", run_version },
     { "time", "time", "Uhrzeit anzeigen", run_time },
     { "date", "date", "Datum anzeigen", run_date },
-    { "uptime", "uptime", "Laufzeit seit dem Start anzeigen", run_uptime },
-    { "memory", "memory [karte|test]", "Speicherauslastung anzeigen, Speicher testen", run_memory },
-    { "cpu", "cpu", "Prozessorinformationen anzeigen", run_cpu },
-    { "keymap", "keymap [de|ch|us]", "Tastaturbelegung anzeigen oder ändern", run_keymap },
-    { "history", "history [clear]", "Befehlshistorie anzeigen oder löschen", run_history },
+    { "uptime", "uptime", "Laufzeit seit dem Start", run_uptime },
+    { "ls", "ls [-l] [Ordner]", "Dateien anzeigen", run_ls },
+    { "cd", "cd [Ordner]", "Verzeichnis wechseln", run_cd },
+    { "mkdir", "mkdir <Ordner ...>", "Ordner erstellen", run_mkdir },
+    { "touch", "touch <Datei ...>", "Datei erstellen", run_touch },
+    { "cat", "cat <Datei ...>", "Datei anzeigen", run_cat },
+    { "rm", "rm [-r] <Datei ...>", "Löschen, -r für Ordner", run_rm },
+    { "nano", "nano <Datei>", "Datei im Texteditor öffnen", run_nano },
+    { "memory", "memory [karte|test]", "Speicher anzeigen, testen", run_memory },
+    { "cpu", "cpu", "Prozessor anzeigen", run_cpu },
+    { "keymap", "keymap [de|ch|us]", "Tastaturbelegung wählen", run_keymap },
+    { "history", "history [clear]", "Befehlshistorie", run_history },
     { "reboot", "reboot", "Computer neu starten", run_reboot },
     { "shutdown", "shutdown", "Computer herunterfahren", run_shutdown },
-    { "panic", "panic [div|gpf|null|code|stack|heap]", "Kernel-Panic zum Testen auslösen", run_panic },
+    { "panic", "panic [div|gpf|null|code|stack|heap]", "Kernel-Panic testen", run_panic },
 };
 const size_t command_count = sizeof(commands) / sizeof(commands[0]);
 

@@ -1,6 +1,7 @@
 """NovaOS in QEMU steuern: Tasten senden, Bildschirm auslesen"""
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -9,6 +10,7 @@ import time
 
 QEMU = os.environ.get("QEMU", "qemu-system-i386")
 COLUMNS, ROWS = 80, 25
+PROMPT = re.compile(r"nova:(/.*)>")
 
 SPECIAL = {
     "\n": ["ret"], "\t": ["tab"], "\b": ["backspace"], " ": ["spc"],
@@ -31,13 +33,13 @@ def keys_for(char):
 
 
 class Machine:
-    def __init__(self, image, memory="128", drive="ide", extra=()):
+    def __init__(self, image, memory="128", drive="ide", extra=(), snapshot=True):
         self.folder = tempfile.mkdtemp(prefix="novaos-")
         self.serial_path = os.path.join(self.folder, "serial.log")
         monitor = os.path.join(self.folder, "qmp.sock")
         interface = "floppy" if drive == "floppy" else "ide"
         self.process = subprocess.Popen(
-            [QEMU, "-m", str(memory), "-display", "none", "-snapshot",
+            [QEMU, "-m", str(memory), "-display", "none", *(["-snapshot"] if snapshot else []),
              "-drive", f"format=raw,file.driver=file,file.filename={image},file.locking=off,if={interface}",
              "-serial", f"file:{self.serial_path}",
              "-qmp", f"unix:{monitor},server=on,wait=off", *extra],
@@ -132,7 +134,7 @@ class Machine:
         """Wartet auf eine leere Eingabezeile"""
         def ready():
             rows = [row for row in self.rows() if row]
-            return bool(rows) and rows[-1] == "nova>"
+            return bool(rows) and PROMPT.fullmatch(rows[-1]) is not None
         self.wait(ready, "Eingabezeile")
 
     def boot(self):
@@ -143,9 +145,14 @@ class Machine:
     def run(self, line):
         """Befehl ausführen und seine Bildschirmausgabe liefern"""
         self.press("ctrl", "l")
-        self.wait(lambda: [row for row in self.rows() if row] == ["nova>"], "leerer Bildschirm")
+        self.wait(lambda: self.rows()[0].endswith(">") and not any(self.rows()[1:]),
+                  "leerer Bildschirm")
+        prompt = self.rows()[0]
         self.type(line)
-        self.wait(lambda: self.rows()[0] == "nova> " + line.rstrip(), f"Eingabe {line!r}")
+        self.wait(lambda: self.rows()[0] == f"{prompt} {line}".rstrip(), f"Eingabe {line!r}")
         self.press("ret")
         self.wait_prompt()
-        return "\n".join(self.rows()[1:]).split("\nnova>")[0].rstrip()
+        rows = [row for row in self.rows()[1:]]
+        while rows and not PROMPT.fullmatch(rows[-1]):
+            rows.pop()
+        return "\n".join(rows[:-1]).rstrip()

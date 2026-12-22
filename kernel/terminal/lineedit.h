@@ -5,8 +5,9 @@
 #define LINE_MAX_BYTES (LINE_MAX_CHARS * 3 + 1)
 #define HISTORY_SIZE   32
 
-/* Vorschlag Nummer index für das Wort hinter before, NULL am Ende der Liste */
-typedef const char *(*completion_source)(const char *before, size_t index);
+/* Vorschlag Nummer index für word, das hinter before steht; NULL am Ende der Liste.
+ * Vorschläge mit "/" am Ende sind Ordner und werden nicht abgeschlossen */
+typedef const char *(*completion_source)(const char *before, const char *word, size_t index);
 
 /* Eingabezeile mit Cursor, Historie und Autovervollständigung */
 void lineedit_read(void (*print_prompt)(void), completion_source source,

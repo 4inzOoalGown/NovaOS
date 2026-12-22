@@ -121,47 +121,78 @@ static void encode(int start, int end, char *out)
     *out = '\0';
 }
 
+/* Anfang des Worts am Cursor, Leerzeichen in Anführungszeichen trennen nicht */
+static int word_start(void)
+{
+    int start = 0;
+    bool quoted = false;
+    for (int i = 0; i < line.cursor; i++) {
+        if (line.text[i] == '"')
+            quoted = !quoted;
+        else if (line.text[i] == ' ' && !quoted)
+            start = i + 1;
+    }
+    return start;
+}
+
+/* Wort ab start bis zum Cursor ersetzen */
+static void replace_word(int start, const char *text, size_t length, bool complete_word)
+{
+    bool quote = false;
+    for (size_t i = 0; i < length; i++)
+        quote = quote || text[i] == ' ';
+
+    while (line.cursor > start)
+        delete_at(--line.cursor);
+    if (quote)
+        insert('"');
+    for (const char *position = text; position < text + length;)
+        insert(utf8_next(&position));
+    if (!complete_word || text[length - 1] == '/')
+        return;
+    if (quote)
+        insert('"');
+    if (line.cursor == line.length || line.text[line.cursor] != ' ')
+        insert(' ');
+}
+
 static void complete(completion_source source)
 {
-    char before[LINE_MAX_BYTES], word[LINE_MAX_BYTES];
-    int start = line.cursor;
-    while (start > 0 && line.text[start - 1] != ' ')
-        start--;
+    static char before[LINE_MAX_BYTES], word[LINE_MAX_BYTES], common[LINE_MAX_BYTES];
+    int start = word_start();
     encode(0, start, before);
     encode(start, line.cursor, word);
+    char *write = word;
+    for (const char *read = word; *read; read++)
+        if (*read != '"')
+            *write++ = *read;
+    *write = '\0';
 
-    size_t typed = strlen(word), matches = 0, common = 0;
-    const char *first = NULL, *candidate;
-    for (size_t i = 0; (candidate = source(before, i)); i++) {
+    size_t typed = strlen(word), matches = 0, length = 0;
+    const char *candidate;
+    for (size_t i = 0; (candidate = source(before, word, i)); i++) {
         if (strncmp(candidate, word, typed) != 0)
             continue;
-        if (matches++ == 0) {
-            first = candidate;
-            common = strlen(candidate);
-        } else {
-            size_t same = 0;
-            while (same < common && candidate[same] == first[same])
-                same++;
-            common = same;
-        }
+        if (matches++ == 0)
+            length = strlcpy(common, candidate, sizeof(common));
+        size_t same = 0;
+        while (same < length && candidate[same] == common[same])
+            same++;
+        length = same;
     }
+    while (length > typed && (common[length] & 0xC0) == 0x80)
+        length--;
     if (!matches)
         return;
-
-    for (size_t i = typed; i < common; i++)
-        insert((unsigned char)first[i]);
-    if (matches == 1) {
-        if (line.cursor == line.length || line.text[line.cursor] != ' ')
-            insert(' ');
+    if (matches == 1 || length > typed) {
+        replace_word(start, common, length, matches == 1);
         return;
     }
-    if (common > typed)
-        return;
 
     int cursor = line.cursor;
     move_to_end();
     kprintf("\n");
-    for (size_t i = 0; (candidate = source(before, i)); i++)
+    for (size_t i = 0; (candidate = source(before, word, i)); i++)
         if (strncmp(candidate, word, typed) == 0)
             kprintf_color(COLOR_CYAN, "%s  ", candidate);
     kprintf("\n");
