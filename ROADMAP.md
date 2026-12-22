@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.8.0-alpha
+Stand: Version 0.9.0-beta
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -138,7 +138,17 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 
 ## 0.9 Beta
 
-⬜ Leistung, Kompatibilitätstests, Fehlerbehebung, Barrierefreiheit.
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Weniger Last im Leerlauf, etwas schnellerer Start | ✅ | nur in Wine gemessen, Zahlen im Teststand |
+| Abfragen ruhen bei gesperrter Sitzung | 🔵 | geprüft mit nachgestellten Meldungen |
+| Kontrastdesigns von Windows | 🔵 | Farben geprüft, die Erkennung nicht, weil Wine den Schalter nicht weitergibt |
+| Textgröße | ✅ | auch der Wert aus Windows; Dock und Titelzeilen wachsen nicht mit |
+| Dock mit der Tastatur | ✅ | |
+| Namen für Bildschirmleser | 🔵 | automatische Prüfung aller Bereiche, kein Test mit einem Bildschirmleser |
+| Selbstprüfung mit Bericht | ✅ | |
+| Kompatibilitätstest unter Windows 11 | ⬜ | braucht einen PC mit Windows 11 |
+| Test mit Spielen und Anti-Cheat | ⬜ | keine Aussage zur Kompatibilität |
 
 ## 1.0 Stable
 

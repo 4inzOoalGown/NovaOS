@@ -4,9 +4,9 @@
 
 NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und eine eigene Fensterverwaltung über Windows 11, dazu einen Dateimanager und eine Prozessübersicht. Der Windows-Kernel, alle Treiber und alle Programme bleiben unverändert, damit Spiele, Hardware und Anti-Cheat weiter funktionieren können.
 
-**Stand: 0.8.0-alpha.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
+**Stand: 0.9.0-beta.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
 
-> **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md).
+> **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md). Hilfreich ist der Bericht der Selbstprüfung: Einstellungen → Über NovaOS → „Prüfen“.
 
 ![Desktop mit Widgets, Dock und Startmenü](docs/bilder/desktop.jpg)
 
@@ -38,6 +38,14 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 | --- | --- |
 | ![Nova Update](docs/bilder/update.jpg) | ![Regeln](docs/bilder/update-regeln.jpg) |
 
+| Kontrastdesign | Textgröße 150 % |
+| --- | --- |
+| ![Kontrastdesign](docs/bilder/kontrast.jpg) | ![Große Schrift](docs/bilder/grosse-schrift.jpg) |
+
+| Selbstprüfung, unter Wine mit erwarteten Fehlern |
+| --- |
+| ![Selbstprüfung](docs/bilder/selbstpruefung.jpg) |
+
 | Nova Gaming Hub, mit Beispieldaten | Gaming-Modus |
 | --- | --- |
 | ![Nova Gaming Hub](docs/bilder/spiele.jpg) | ![Gaming-Modus](docs/bilder/gaming-modus.jpg) |
@@ -46,7 +54,7 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 
 ## Ausprobieren
 
-1. `NovaOS-0.8.0-alpha-win-x64.zip` entpacken
+1. `NovaOS-0.9.0-beta-win-x64.zip` entpacken
 2. `NovaOS-Setup.exe` starten und NovaOS installieren, oder ohne Installation direkt `NovaOS.exe` starten
 3. Beenden mit Rechtsklick auf Dock oder Desktop, dann „NovaOS beenden“
 
@@ -70,9 +78,11 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 | Aufräumen | Temporäre Dateien, Absturzabbilder, Fehlerberichte, Shader-Zwischenspeicher und Papierkorb, erst ansehen, dann löschen; große Dateien finden |
 | Energie | Energiesparplan wählen, Zeiten für Bildschirm und Standby |
 | Nova Settings | Ersteinrichtung in vier Schritten, Bestandteile ein- und ausschalten, Designs mit Galerie, eigene Designs speichern und als Datei weitergeben, hell und dunkel, Akzentfarbe, Transparenz, Animationen, Deutsch und Englisch, Export, Import, Zurücksetzen |
+| Barrierefreiheit | Farben aus den Kontrastdesigns von Windows, Textgröße bis 150 % oder wie in Windows, Dock und Menüs mit der Tastatur, Namen für Bildschirmleser |
+| Selbstprüfung | Zeigt, welche Windows-Funktionen auf deinem PC antworten, mit Bericht ohne persönliche Daten |
 | Sicherung und Rückkehr | Tägliche Sicherungen der Einstellungen, Änderungsprotokoll, jede Änderung an Windows einzeln oder ganz zurücknehmen, Wiederherstellungspunkte, Neustart nach Abstürzen, Notfallmodus, vollständig entfernen |
 
-Neu in 0.8 sind der Installer und die Ersteinrichtung. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
+Neu in 0.9 sind Kontrastdesigns, große Schrift, das Dock per Tastatur, weniger Last im Leerlauf und die Selbstprüfung. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
 
 Was Windows nicht erlaubt, baut NovaOS nicht nach: Fenster anderer Programme lassen sich nicht zwischen virtuellen Desktops verschieben, und Benachrichtigungen zeigt NovaOS nur, wenn Windows sie herausgibt und du zugestimmt hast.
 

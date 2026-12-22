@@ -2,6 +2,23 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 0.9.0-beta (2026-12-22)
+
+Leistung und Barrierefreiheit.
+
+- Im Leerlauf weniger als halb so viel Prozessorlast, Start etwas schneller, gemessen in Wine
+- Ist der PC gesperrt, ruhen die Abfragen
+- Kontrastdesigns von Windows: NovaOS übernimmt deren Farben und zeigt kein Hintergrundbild
+- Textgröße wie in Windows oder von 100 bis 150 %
+- Dock mit der Tastatur bedienen: Strg+Alt+D, Pfeiltasten, Eingabe, Esc
+- Selbstprüfung unter „Über NovaOS“ und mit `NovaOS.exe --check`, mit Bericht ohne persönliche Daten
+- Behoben: Prozesse, Autostart-Einträge, Dienste, Programme im Store, der Verlauf von Windows Update und Suchtreffer hatten für Bildschirmleser keinen brauchbaren Namen
+- Behoben: Einträge in Listen zeigten den Tastaturfokus nicht
+- Behoben: Das Hintergrundbild wurde bei jeder Farbänderung neu geladen
+- Behoben: Das Willkommensfenster blieb beim Beenden offen
+
+Noch nie unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 0.8.0-alpha (2026-12-22)
 
 Nova Installer und Ersteinrichtung.

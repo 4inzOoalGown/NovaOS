@@ -1,4 +1,4 @@
-# Teststand 0.8.0-alpha
+# Teststand 0.9.0-beta
 
 Stand: 22.12.2026
 
@@ -8,9 +8,9 @@ Stand: 22.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 379 Unit-Tests | Linux | alle bestanden |
-| 49 Integrationstests | Wine 9.0, ein Bildschirm | 42 bestanden, 7 übersprungen |
-| 49 Integrationstests | Wine 9.0, zwei Bildschirme | 43 bestanden, 6 übersprungen |
+| 390 Unit-Tests | Linux | alle bestanden |
+| 61 Integrationstests | Wine 9.0, ein Bildschirm | 54 bestanden, 7 übersprungen |
+| 61 Integrationstests | Wine 9.0, zwei Bildschirme | 55 bestanden, 6 übersprungen |
 | Alle Tests | Windows | noch nicht ausgeführt |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
@@ -18,6 +18,21 @@ Stand: 22.12.2026
 Der Nova Store wird mit einer Testquelle geprüft, die nichts installiert. Der Test mit dem echten WinGet läuft nur, wo es vorhanden ist, in Wine wird er übersprungen. Für Windows Update gilt dasselbe: Die Einträge der Testquelle sind als Testeintrag beschriftet.
 
 Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge als Testdaten beschriftet sind. Im Programm selbst gibt es keine erfundenen Benachrichtigungen.
+
+Eine Testreihe öffnet alle Fenster und Seiten und meldet jedes Bedienelement, das für Bildschirmleser keinen Namen hat. Eine zweite prüft die Farben mit vier Beispielpaletten für Kontrastdesigns.
+
+## Leistung
+
+Gemessen mit dem fertigen Programm in Wine auf vier Prozessorkernen, jeweils vier Starts, der erste nach dem Kopieren nicht gewertet. Unter Windows werden die Werte andere sein.
+
+| Messung | 0.8.0-alpha | 0.9.0-beta |
+| --- | --- | --- |
+| Start bis zur Meldung „bereit“ | 1,87 bis 2,04 s | 1,84 bis 1,89 s |
+| Prozessorlast im Leerlauf, Anteil eines Kerns | 3,9 % | 1,6 % |
+| Arbeitsspeicher | 350 MB | 339 MB |
+| Größe entpackt | 161 MB | 164 MB |
+
+Beide Versionen wurden direkt nacheinander gemessen. Frühere Messungen schwankten beim Start zwischen 1,7 und 2,1 Sekunden und beim Arbeitsspeicher zwischen 335 und 354 MB. Sicher ist deshalb nur der Gewinn im Leerlauf, der beim Start ist klein.
 
 ## Von Hand unter Wine geprüft
 
@@ -50,6 +65,10 @@ Die Tests für Benachrichtigungen arbeiten mit einer Testquelle, deren Einträge
 - Reparatur bei laufendem NovaOS: eine beschädigte und eine fehlende Datei ersetzt, sonst nichts kopiert
 - Entfernen aus den Einstellungen und ohne Fenster: Programm, Verknüpfungen, Autostart, Registry-Eintrag, Daten und die Setup-Kopie im Temp-Ordner waren weg, eine fremde Datei im Programmordner blieb liegen
 - Setup mit unvollständigem Paket und mit unbekanntem Parameter: abgelehnt, nichts geändert
+- Update mit dem fertigen Paket von 0.8.0 auf 0.9.0 und anschließend entfernt
+- Dock mit Strg+Alt+D, Pfeiltasten, Ende und Eingabe bedient, Kalender damit geöffnet
+- Textgröße 130 % aus dem Windows-Wert übernommen
+- Selbstprüfung ohne Fenster: Bericht geschrieben, er nennt richtig, was in Wine fehlt
 - Alle Einstellungsseiten, Design per Klick, heller und dunkler Modus, Deutsch und Englisch, Akzentfarbe
 
 ## Noch ungeprüft
@@ -85,7 +104,10 @@ Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
 | „Als Administrator ausführen“ | Wine kennt keine Benutzerkontensteuerung |
 | Dateiauswahl für Hintergrundbild, Export und Import | Fenster von Windows, nur die Verarbeitung der Dateien ist automatisch getestet |
 | Ausschneiden, Kopieren und Einfügen von Dateien | kein Windows-Explorer, Wine vergibt keine neuen Namen |
-| Bildschirmleser und hoher Kontrast | keine Hilfsmittel vorhanden |
+| Bildschirmleser | keiner vorhanden, geprüft sind nur die Namen der Bedienelemente |
+| Kontrastdesign in Windows einschalten | Wine gibt den Schalter nicht an Programme weiter, geprüft ist die Darstellung mit eingesetzten Farben |
+| Textgröße in Windows ändern, während NovaOS läuft | Wine meldet die Änderung nicht, beim Start wird sie übernommen |
+| Sitzung sperren und entsperren | geprüft sind nur nachgestellte Meldungen |
 | Echte Installationen von Steam, Epic Games, Xbox und Battle.net, Start über die Plattform | nicht vorhanden, geprüft sind nachgebaute Dateien |
 | Controller | keiner vorhanden, die Steuerung ist nur automatisch getestet |
 | Bildschirm anlassen und Energiesparplan beim Spielen | Wine schaltet keinen Bildschirm ab und kennt keine Energiesparpläne |

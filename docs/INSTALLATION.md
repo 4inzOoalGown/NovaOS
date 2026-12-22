@@ -1,4 +1,4 @@
-# NovaOS 0.8.0-alpha ausprobieren
+# NovaOS 0.9.0-beta ausprobieren
 
 NovaOS läuft als normales Programm neben Windows. Du kannst es installieren oder ohne Installation direkt aus dem entpackten Ordner starten.
 
@@ -7,7 +7,7 @@ NovaOS läuft als normales Programm neben Windows. Du kannst es installieren ode
 ## Voraussetzungen
 
 - Windows 11, 64 Bit
-- etwa 260 MB freier Speicherplatz, belegt werden 160 MB
+- etwa 270 MB freier Speicherplatz, belegt werden 164 MB
 - .NET ist enthalten und muss nicht installiert werden
 
 ## Installieren oder starten
@@ -19,7 +19,7 @@ NovaOS läuft als normales Programm neben Windows. Du kannst es installieren ode
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-0.8.0-alpha-win-x64.zip
+Get-FileHash .\NovaOS-0.9.0-beta-win-x64.zip
 ```
 
 Nach der Installation kannst du den entpackten Ordner löschen. NovaOS steht im Startmenü von Windows.
@@ -41,6 +41,8 @@ Für Skripte: `NovaOS-Setup.exe --install --quiet`, dazu bei Bedarf `--profile=f
 | Weiteres Fenster | Mittlere Maustaste auf das Symbol im Dock |
 | Ordner im Startmenü | Ein angeheftetes Programm auf ein anderes ziehen |
 | Alle Fenster sehen | Schaltfläche neben dem Stern oder Strg+Alt+W |
+| Dock ohne Maus | Strg+Alt+D, dann Pfeiltasten, Eingabe zum Öffnen, Menütaste für das Menü, Esc zurück |
+| Größere Schrift | Einstellungen → Darstellung → Textgröße |
 | Fenster anordnen | Rechtsklick auf das Symbol im Dock oder auf die Vorschau → „Anordnen“ |
 | Desktop anzeigen | Schmale Schaltfläche am Ende des Docks, zweiter Klick holt die Fenster zurück |
 | WLAN, Bluetooth, Lautstärke, virtuelle Desktops | Klick auf die Symbole neben der Uhr |
@@ -73,11 +75,14 @@ Im Ordner von NovaOS in die Adresszeile `cmd` eingeben, dann:
 | --- | --- |
 | `NovaOS.exe --exit` | beendet eine laufende Instanz |
 | `NovaOS.exe --safe` | Notfallmodus: ohne Desktop, Glaseffekte und Animationen |
+| `NovaOS.exe --check` | Selbstprüfung: zeigt, welche Windows-Funktionen antworten. Läuft auch, wenn NovaOS sonst nicht startet. `--check=quiet` schreibt nur `logs\check.txt` in den Datenordner |
 | `NovaOS.exe --undo` | nimmt alle Änderungen an Windows zurück, ohne NovaOS zu öffnen. NovaOS muss dafür beendet sein |
 | `NovaOS.exe --no-glass` | nur ohne Glaseffekte, zum Beispiel bei schwarzen Flächen |
 | `NovaOS.exe --reset` | Startet mit Standardeinstellungen, die alten bleiben als `settings.json.reset` erhalten |
 
 Nach einem Absturz startet NovaOS von selbst neu, nach dem zweiten in Folge im Notfallmodus. Stürzt auch der ab, bleibt NovaOS aus. Das Protokoll liegt in `%LOCALAPPDATA%\NovaOS\logs\novaos.log`. Es bleibt auf dem PC, kann aber Namen von Dateien und Programmen enthalten.
+
+Für eine Fehlermeldung hilft der Bericht der Selbstprüfung. Er enthält Windows-Version, Bildschirmgrößen und Ergebnisse, aber keine Namen, Konten oder Dateien. NovaOS sendet ihn nirgendwohin.
 
 ## Entfernen
 

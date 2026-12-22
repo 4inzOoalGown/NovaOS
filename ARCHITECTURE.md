@@ -74,12 +74,32 @@ Die Bilder liegen immer über dem übrigen Inhalt, deshalb steht die Schaltfläc
 
 Windows hat keine öffentliche Schnittstelle zum Wechseln oder Anlegen virtueller Desktops und erlaubt es nicht, Fenster anderer Programme zu verschieben. NovaOS löst deshalb auf Klick die Tastenkombinationen von Windows aus (`SendInput`), etwa Win+Tab. Undokumentierte Schnittstellen, wie sie andere Werkzeuge nutzen, ändern sich mit Windows-Updates und werden nicht verwendet.
 
+## Leistung
+
+- Die eigenen Bibliotheken und .NET sind vorübersetzt (ReadyToRun). `Microsoft.Windows.SDK.NET.dll` bleibt ausgenommen, sie würde das Paket um 30 MB vergrößern. Desktop und Setup liegen im selben Ordner und müssen deshalb gleich veröffentlicht werden.
+- Dock und Desktop erscheinen zuerst. Das Startmenü und die WinRT-Meldung zur Textgröße folgen, sobald die Oberfläche nichts mehr zu tun hat.
+- Hintergrundbilder werden in einem eigenen Thread dekodiert und nur neu geladen, wenn sich Bild, Größe oder Modus ändern.
+- `StatusService` weckt den Prozessor nur zum Wechsel der Minute und alle zwei Sekunden, mit Sekundenanzeige jede Sekunde. Bei Vollbildprogrammen und gesperrter Sitzung ruht er.
+
+## Barrierefreiheit
+
+- Ist ein Kontrastdesign aktiv, baut `Palette.Contrast` alle Farben aus den fünf Systemfarben. Glas und Hintergrundbild entfallen.
+- Die Textgröße vergrößert den Inhalt der Fenster als Ganzes, damit nichts abgeschnitten wird. Passt ein Fenster nicht mehr auf den Bildschirm, wächst es weniger. Das Dock hat eine eigene Größe.
+- Den Startwert liest NovaOS aus `HKCU\Software\Microsoft\Accessibility`, weil die dokumentierte Klasse `UISettings` den Start spürbar verlangsamt. Fehlt der Wert, gilt 100 %. Änderungen meldet `UISettings`.
+- Das Dock nimmt im Alltag keinen Fokus. Erst die Tastenkombination macht seine Schaltflächen erreichbar, beim Verlassen endet das wieder.
+- Listenzeilen liefern ihren vorgelesenen Text über `ToString`.
+
+## Selbstprüfung
+
+`SystemCheck` ruft jede genutzte Windows-Schnittstelle einmal lesend auf, höchstens 20 Sekunden je Punkt. `--check` läuft vor allem anderen und braucht weder Dock noch Desktop. Der Bericht enthält nur Anzahlen, Bildschirmgrößen und Fehlernummern.
+
 ## Verwendete Windows-Schnittstellen
 
 - Programme: Ordner `shell:AppsFolder`, ersatzweise das Startmenü-Verzeichnis
 - Symbole: `IShellItemImageFactory`, ersatzweise `SHGetFileInfo`
 - Dateien: `SHFileOperation`, damit Windows Rechte prüft, nachfragt und den Papierkorb nutzt
 - Randplatz: `SHAppBarMessage`
+- Sperren der Sitzung: `WTSRegisterSessionNotification`
 - Glas: `DwmSetWindowAttribute`
 - Lautstärke und Name des Ausgabegeräts: Core Audio
 - WLAN und Bluetooth: `Windows.Devices.Radios` und `Windows.Networking.Connectivity`
@@ -203,6 +223,7 @@ Alles liegt in `%LOCALAPPDATA%\NovaOS`. Die Umgebungsvariable `NOVAOS_DATA` legt
 | `backups` | die letzten 15 Sicherungen der Einstellungen |
 | `session.json` | Zähler für Abstürze und reservierter Randplatz |
 | `logs/novaos.log` | Protokoll, höchstens 1 MB plus eine ältere Datei |
+| `logs/check.txt` | Bericht von `--check=quiet` |
 | `designs` | eigene Designs und ihre Bilder |
 
 Geschrieben wird zuerst in eine temporäre Datei, dann wird ausgetauscht. Ist `settings.json` beschädigt, lädt NovaOS die Sicherung und hebt die beschädigte Datei als `.damaged` auf. Ungültige Werte werden auf erlaubte zurückgesetzt.
