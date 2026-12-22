@@ -93,7 +93,7 @@
                 </StackPanel>
               </ui:SettingRow>
 
-              <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T update.restart}" Margin="2,20,0,10" />
+              <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T update.restart}" Margin="2,20,0,10" />
               <ui:SettingRow x:Name="PlanRow" Icon="restart" Title="{ui:T update.plan}">
                 <StackPanel Orientation="Horizontal">
                   <TextBox x:Name="PlanTime" x:FieldModifier="public" Width="72" MaxLength="5" Text="03:00" TextAlignment="Center" AutomationProperties.Name="{ui:T update.plan.time}" />
@@ -101,7 +101,7 @@
                 </StackPanel>
               </ui:SettingRow>
 
-              <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T update.limits}" Margin="2,20,0,10" />
+              <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T update.limits}" Margin="2,20,0,10" />
               <Border Style="{StaticResource Nova.CardFrame}">
                 <TextBlock Style="{StaticResource Nova.Body}" FontSize="13" Text="{ui:T update.limits.info}" TextWrapping="Wrap" TextTrimming="None" LineHeight="21" />
               </Border>

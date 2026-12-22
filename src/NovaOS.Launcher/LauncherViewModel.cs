@@ -24,6 +24,7 @@ public sealed class ResultItem(SearchResult result, AppItem? app, AppService app
     public SearchResult Result { get; } = result;
     public AppItem? App { get; } = app;
     public string Title => Result.Kind == SearchKind.Calculation ? "= " + Result.Title : Result.Title;
+    public override string ToString() => $"{Title}, {Kind}";
     public string Detail => Result.Path is { } path ? FileSearch.FolderOf(path) : "";
     public string Icon => Result.Kind switch
     {

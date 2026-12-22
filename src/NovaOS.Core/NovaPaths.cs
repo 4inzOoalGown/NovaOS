@@ -10,6 +10,7 @@ public sealed class NovaPaths(string root)
     public string History => Path.Combine(Root, "history.json");
     public string Session => Path.Combine(Root, "session.json");
     public string Log => Path.Combine(Root, "logs", "novaos.log");
+    public string Check => Path.Combine(Root, "logs", "check.txt");
     public string Designs => Path.Combine(Root, "designs");
     public string Changes => Path.Combine(Root, "changes.json");
     public string Startup => Path.Combine(Root, "startup.json");

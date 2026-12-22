@@ -37,6 +37,19 @@ public sealed class ProgramTests : IDisposable
         Assert.True(await WpfHost.Until(() => Monitors.All().First(monitor => monitor.IsPrimary).WorkArea == area));
     }
 
+    [Fact]
+    public void Check_writes_a_report_without_personal_data()
+    {
+        using var program = Start("--check=quiet");
+        Assert.True(program.WaitForExit(60000));
+        Assert.Equal(0, program.ExitCode);
+        var report = Read(new NovaPaths(_folder).Check);
+        Assert.Equal(20, report.Split('\n').Count(line => line.Contains(" ms", StringComparison.Ordinal)));
+        Assert.DoesNotContain(Environment.MachineName, report, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(@":\", report);
+        Assert.Equal(["check.txt"], Directory.GetFiles(_folder, "*", SearchOption.AllDirectories).Select(Path.GetFileName));
+    }
+
     private Process Start(params string[] arguments)
     {
         var start = new ProcessStartInfo(Exe, arguments) { UseShellExecute = false };

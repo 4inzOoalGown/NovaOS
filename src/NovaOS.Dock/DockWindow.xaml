@@ -8,7 +8,8 @@
   <ui:GlassWindow.Resources>
     <Style x:Key="DockButton" TargetType="ButtonBase">
       <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
-      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Focusable" Value="{Binding HasKeys, ElementName=Self}" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
       <Setter Property="Width" Value="{Binding CellSize, ElementName=Self}" />
       <Setter Property="Height" Value="{Binding CellSize, ElementName=Self}" />
       <Setter Property="Margin" Value="1" />
@@ -18,15 +19,21 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ButtonBase">
-            <Border x:Name="Frame" CornerRadius="9" Background="Transparent">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
+            <Grid>
+              <Border x:Name="Frame" CornerRadius="9" Background="Transparent">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Border x:Name="Ring" CornerRadius="9" BorderThickness="2" BorderBrush="{DynamicResource Nova.AccentText}" IsHitTestVisible="False" Visibility="Collapsed" />
+            </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Pressed}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -81,7 +88,8 @@
   </ui:GlassWindow.Resources>
 
   <Border x:Name="Frame" Background="{DynamicResource Nova.Glass}" BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1"
-          CornerRadius="{Binding GlassRadius, ElementName=Self}" ContextMenuOpening="OnBarMenu">
+          CornerRadius="{Binding GlassRadius, ElementName=Self}" ContextMenuOpening="OnBarMenu"
+          KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="None">
     <Border.ContextMenu>
       <ContextMenu />
     </Border.ContextMenu>
@@ -118,7 +126,7 @@
             </Border>
           </Grid>
         </Button>
-        <Button x:Name="QuickButton" Style="{StaticResource DockButton}" Click="OnQuick" MouseWheel="OnVolumeWheel"
+        <Button x:Name="QuickButton" x:FieldModifier="public" Style="{StaticResource DockButton}" Click="OnQuick" MouseWheel="OnVolumeWheel"
                 AutomationProperties.Name="{ui:T quick.title}">
           <Button.ToolTip>
             <ToolTip>
@@ -137,14 +145,14 @@
             <ui:NovaIcon Kind="{Binding BatteryIcon}" Size="20" Visibility="{Binding HasBattery, Converter={x:Static ui:VisibleConverter.Instance}}" />
           </StackPanel>
         </Button>
-        <Button x:Name="ClockButton" Style="{StaticResource DockButton}" Width="Auto" Click="OnClock"
+        <Button x:Name="ClockButton" x:FieldModifier="public" Style="{StaticResource DockButton}" Width="Auto" Click="OnClock"
                 ToolTip="{Binding Date}" AutomationProperties.Name="{Binding Time}">
           <StackPanel Margin="10,0" MinWidth="34">
             <TextBlock x:Name="TimeText" Style="{StaticResource Nova.Body}" FontSize="13" FontWeight="SemiBold" Text="{Binding Time}" />
             <TextBlock x:Name="DateText" Style="{StaticResource Nova.Caption}" FontSize="11" Text="{Binding ShortDate}" />
           </StackPanel>
         </Button>
-        <Button x:Name="DesktopButton" Style="{StaticResource DockButton}" Click="OnShowDesktop"
+        <Button x:Name="DesktopButton" x:FieldModifier="public" Style="{StaticResource DockButton}" Click="OnShowDesktop"
                 ToolTip="{ui:T dock.showdesktop}" AutomationProperties.Name="{ui:T dock.showdesktop}">
           <Border x:Name="DesktopMark" CornerRadius="1" Background="{DynamicResource Nova.TextMuted}" Opacity="0.55" />
         </Button>

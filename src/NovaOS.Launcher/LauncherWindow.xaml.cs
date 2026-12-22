@@ -40,8 +40,8 @@ public partial class LauncherWindow
     public void Open(PixelRect dock, MonitorInfo monitor, DockEdge edge, int anchor)
     {
         _model.Reset();
-        var width = DockLayout.Scale(Width, monitor.Scale);
-        var height = Math.Min(DockLayout.Scale(700, monitor.Scale), monitor.Bounds.Height - dock.Height * (edge is DockEdge.Top or DockEdge.Bottom ? 1 : 0) - DockLayout.Scale(60, monitor.Scale));
+        var width = Math.Min(DockLayout.Scale(640 * TextScale, monitor.Scale), monitor.Bounds.Width);
+        var height = Math.Min(DockLayout.Scale(700 * TextScale, monitor.Scale), monitor.Bounds.Height - dock.Height * (edge is DockEdge.Top or DockEdge.Bottom ? 1 : 0) - DockLayout.Scale(60, monitor.Scale));
         var place = DockLayout.Flyout(dock, monitor.Bounds, edge, anchor, width, height, monitor.Scale);
         Root.Opacity = 0;
         new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();

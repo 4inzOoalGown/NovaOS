@@ -2,6 +2,7 @@ using NovaOS.Core.Mvvm;
 using NovaOS.Core.Settings;
 using NovaOS.Native.Windows;
 using NovaOS.UI.Services;
+using NovaOS.UI.Theming;
 
 namespace NovaOS.Settings;
 
@@ -19,6 +20,7 @@ public sealed class SettingsViewModel : ObservableObject
     {
         Shell = shell;
         shell.Settings.Changed += OnChanged;
+        ThemeManager.Changed += OnTheme;
     }
 
     public INovaShell Shell { get; }
@@ -33,9 +35,19 @@ public sealed class SettingsViewModel : ObservableObject
     public bool IsSafeMode => Shell.IsSafeMode;
     public bool HotKeyFailed => Shell.HotKeyFailed;
     public bool OverviewKeyFailed => Shell.OverviewKeyFailed;
+    public bool DockKeyFailed => Shell.DockKeyFailed;
     public bool HasBackdrop { get; } = Backdrop.IsSupported;
 
-    public void Detach() => Shell.Settings.Changed -= OnChanged;
+    // Windows gibt die Farben vor
+    public bool IsContrast => ThemeManager.Current.IsContrast;
+
+    public void Detach()
+    {
+        Shell.Settings.Changed -= OnChanged;
+        ThemeManager.Changed -= OnTheme;
+    }
+
+    private void OnTheme() => Raise(nameof(IsContrast));
 
     private void OnChanged(object? section, string? property)
     {
@@ -45,5 +57,7 @@ public sealed class SettingsViewModel : ObservableObject
             Raise(nameof(HotKeyFailed));
         else if (property == nameof(WindowSettings.OverviewKey))
             Raise(nameof(OverviewKeyFailed));
+        else if (property == nameof(WindowSettings.DockKey))
+            Raise(nameof(DockKeyFailed));
     }
 }

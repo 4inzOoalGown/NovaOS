@@ -40,6 +40,11 @@ public class GlassWindow : Window
 
     protected virtual bool CanActivate => true;
 
+    // Inhalt folgt der Textgröße
+    protected virtual bool FollowsTextSize => true;
+
+    protected double TextScale { get; private set; } = 1;
+
     // Fenster mit Live-Bildern
     protected virtual bool ShowsOtherWindows => false;
 
@@ -61,6 +66,20 @@ public class GlassWindow : Window
         OnThemeChanged();
     }
 
+    protected override void OnInitialized(EventArgs e)
+    {
+        base.OnInitialized(e);
+        ApplyTextSize();
+    }
+
+    private void ApplyTextSize()
+    {
+        if (!FollowsTextSize || Content is not FrameworkElement content)
+            return;
+        TextScale = ThemeManager.TextScaleFor(640, 560);
+        content.LayoutTransform = ThemeManager.Zoom(TextScale);
+    }
+
     protected virtual nint OnMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
     {
         switch (message)
@@ -78,6 +97,7 @@ public class GlassWindow : Window
 
     private void OnThemeChanged()
     {
+        ApplyTextSize();
         if (Handle == 0)
             return;
         Backdrop.Apply(Handle, BackdropKind.Acrylic, ThemeManager.Current.IsDark);

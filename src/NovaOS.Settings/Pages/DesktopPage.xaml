@@ -36,7 +36,7 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.icons}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.icons}" />
     <ui:SettingRow Icon="file" Title="{ui:T set.icons}" Description="{ui:T set.icons.info}">
       <ui:NovaSwitch IsChecked="{Binding Desktop.ShowIcons}" AutomationProperties.Name="{ui:T set.icons}" />
     </ui:SettingRow>
@@ -52,7 +52,7 @@
         </StackPanel>
       </Border>
     </ui:SettingRow>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.widgets}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.widgets}" />
     <ui:SettingRow Icon="clock" Title="{ui:T set.clock}" Description="{ui:T set.clock.info}">
       <ui:NovaSwitch IsChecked="{Binding Desktop.ShowClock}" AutomationProperties.Name="{ui:T set.clock}" />
     </ui:SettingRow>

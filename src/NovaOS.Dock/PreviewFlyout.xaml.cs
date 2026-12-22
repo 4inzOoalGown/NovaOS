@@ -49,9 +49,9 @@ public partial class PreviewFlyout
         _shell = shell;
         _vertical = vertical;
         _pictures = shell.Settings.Current.Windows.Previews;
-        _available = (vertical ? monitor.Bounds.Height : monitor.Bounds.Width) / monitor.Scale - 80;
         Key = item.Key;
         InitializeComponent();
+        _available = (vertical ? monitor.Bounds.Height : monitor.Bounds.Width) / monitor.Scale / TextScale - 80;
         Heading.Text = item.Name;
         shell.Windows.Changed += Refresh;
         Closed += (_, _) => shell.Windows.Changed -= Refresh;

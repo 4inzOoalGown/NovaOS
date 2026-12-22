@@ -16,7 +16,7 @@ public sealed class EqualsConverter : IValueConverter
     {
         if (value is not true || parameter is null)
             return Binding.DoNothing;
-        return type.IsEnum ? Enum.Parse(type, parameter.ToString()!) : parameter;
+        return type.IsEnum ? Enum.Parse(type, parameter.ToString()!) : type == typeof(int) ? int.Parse(parameter.ToString()!, CultureInfo.InvariantCulture) : parameter;
     }
 }
 

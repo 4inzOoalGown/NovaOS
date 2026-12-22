@@ -13,6 +13,7 @@ public enum DockAlignment { Center, Start }
 public enum IconSize { Small, Medium, Large }
 public enum LauncherKey { CtrlAltSpace, CtrlSpace, AltSpace, None }
 public enum OverviewKey { CtrlAltW, CtrlAltUp, None }
+public enum DockKey { CtrlAltD, CtrlAltT, None }
 
 // Apps gesetzt = Ordner im Startmenü
 public sealed record PinnedApp(string Id, string Name, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<PinnedApp>? Apps = null)
@@ -58,6 +59,8 @@ public sealed class NovaSettings
         Explorer.Favorites = (Explorer.Favorites ?? []).Where(path => !string.IsNullOrWhiteSpace(path)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         Appearance.Transparency = Math.Clamp(Appearance.Transparency, 0, 100);
+        if (Appearance.TextSize != 0)
+            Appearance.TextSize = Math.Clamp(Appearance.TextSize, 100, AppearanceSettings.MaxTextSize);
         if (!NovaColor.TryParse(Appearance.Accent, out _))
             Appearance.Accent = AppearanceSettings.DefaultAccent;
         Dock.Size = Math.Clamp(Dock.Size, DockSettings.MinSize, DockSettings.MaxSize);
@@ -79,16 +82,20 @@ public sealed class NovaSettings
 public sealed class AppearanceSettings : ObservableObject
 {
     public const string DefaultAccent = "#8B5CF6";
+    public const int MaxTextSize = 200;
 
     private NovaTheme _theme = NovaTheme.Dark;
     private string _accent = DefaultAccent;
     private int _transparency = 30;
+    private int _textSize;
     private bool _animations = true;
     private LanguageMode _language = LanguageMode.System;
 
     public NovaTheme Theme { get => _theme; set => Set(ref _theme, value); }
     public string Accent { get => _accent; set => Set(ref _accent, value); }
     public int Transparency { get => _transparency; set => Set(ref _transparency, value); }
+    // Prozent, 0 = wie Windows
+    public int TextSize { get => _textSize; set => Set(ref _textSize, value); }
     public bool Animations { get => _animations; set => Set(ref _animations, value); }
     public LanguageMode Language { get => _language; set => Set(ref _language, value); }
 }
@@ -214,12 +221,14 @@ public sealed class WindowSettings : ObservableObject
     private bool _overviewButton = true;
     private bool _desktopButton = true;
     private OverviewKey _overviewKey = OverviewKey.CtrlAltW;
+    private DockKey _dockKey = DockKey.CtrlAltD;
     private int _gap = 8;
 
     public bool Previews { get => _previews; set => Set(ref _previews, value); }
     public bool OverviewButton { get => _overviewButton; set => Set(ref _overviewButton, value); }
     public bool DesktopButton { get => _desktopButton; set => Set(ref _desktopButton, value); }
     public OverviewKey OverviewKey { get => _overviewKey; set => Set(ref _overviewKey, value); }
+    public DockKey DockKey { get => _dockKey; set => Set(ref _dockKey, value); }
     public int Gap { get => _gap; set => Set(ref _gap, value); }
 }
 

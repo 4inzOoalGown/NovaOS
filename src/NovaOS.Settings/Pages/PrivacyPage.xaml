@@ -9,7 +9,7 @@
       <Button Content="{ui:T privacy.all}" Click="OnAll" />
       <Button Content="{ui:T changes.undo}" Click="OnUndo" Margin="8,0,0,0" />
     </StackPanel>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T privacy.permissions}" Margin="2,24,0,4" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T privacy.permissions}" Margin="2,24,0,4" />
     <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T privacy.permissions.info}" TextWrapping="Wrap" TextTrimming="None" Margin="2,0,0,10" />
     <WrapPanel x:Name="Links" />
   </StackPanel>

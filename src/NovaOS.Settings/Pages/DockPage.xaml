@@ -46,7 +46,7 @@
     <ui:SettingRow Icon="clock" Title="{ui:T set.seconds}" Description="{ui:T set.seconds.info}">
       <ui:NovaSwitch IsChecked="{Binding Dock.ShowSeconds}" AutomationProperties.Name="{ui:T set.seconds}" />
     </ui:SettingRow>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowstaskbar}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.windowstaskbar}" />
     <ui:SettingRow Icon="external" Title="{ui:T set.taskbar}" Description="{ui:T set.taskbar.info}">
       <Button Content="{ui:T common.openwindows}" Click="OnTaskbar" />
     </ui:SettingRow>

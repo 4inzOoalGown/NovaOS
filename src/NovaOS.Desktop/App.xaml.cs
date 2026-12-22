@@ -36,6 +36,11 @@ public partial class App
         if (options.After is { } previous)
             AppRestart.WaitFor(previous);
         var paths = _paths = NovaPaths.Default();
+        if (options.Command == StartCommand.Check)
+        {
+            await CheckAsync(paths, options.Quiet);
+            return;
+        }
         _instance = new SingleInstance();
 
         if (options.Command == StartCommand.Undo)
@@ -120,6 +125,30 @@ public partial class App
             OwnFiles.Delete(_paths!);
         }
         base.OnExit(e);
+    }
+
+    // Selbstprüfung ohne Desktop und Dock, auch neben einem laufenden NovaOS
+    private async Task CheckAsync(NovaPaths paths, bool quiet)
+    {
+        try
+        {
+            using var settings = new SettingsStore(paths.Settings);
+            Texts.Use(settings.Current.Appearance.Language, System.Globalization.CultureInfo.CurrentUICulture);
+            ThemeManager.Apply(settings.Current.Appearance);
+            if (quiet)
+            {
+                await CheckWindow.WriteAsync(paths.Check);
+                Shutdown();
+                return;
+            }
+            var window = new CheckWindow();
+            window.Closed += (_, _) => Shutdown();
+            window.Show();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Shutdown(1);
+        }
     }
 
     // Nimmt alle Änderungen an Windows zurück, ohne NovaOS zu öffnen

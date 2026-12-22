@@ -276,7 +276,7 @@ public sealed partial class InterfaceTests
                 probe.Close();
             });
             Assert.Empty(errors);
-            WpfHost.Run(() => Assert.DoesNotContain(Application.Current.Windows.Cast<Window>(), window => window.IsVisible && window is not Desktop.WelcomeWindow));
+            WpfHost.Run(() => Assert.DoesNotContain(Application.Current.Windows.Cast<Window>(), window => window.IsVisible));
             Assert.True(File.Exists(Path.Combine(folder, "settings.json")));
         }
         finally

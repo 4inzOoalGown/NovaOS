@@ -24,6 +24,11 @@
     <Setter Property="FontFamily" Value="{StaticResource Nova.DisplayFont}" />
     <Setter Property="FontSize" Value="24" />
     <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+  </Style>
+  <Style x:Key="Nova.Heading" TargetType="TextBlock" BasedOn="{StaticResource Nova.Subtitle}">
+    <Setter Property="Margin" Value="2,14,0,10" />
+    <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
   </Style>
 
   <Style x:Key="Nova.Window" TargetType="Window">
@@ -200,7 +205,7 @@
   <Style x:Key="Nova.ListItem" TargetType="ListBoxItem">
     <Setter Property="Foreground" Value="{DynamicResource Nova.Text}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Nova.InnerFocus}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
@@ -460,7 +465,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToolTip">
-          <Border CornerRadius="7" Padding="10,6" Background="{DynamicResource Nova.Surface}"
+          <Border CornerRadius="7" Padding="10,6" Background="{DynamicResource Nova.Surface}" LayoutTransform="{DynamicResource Nova.Zoom}"
                   BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1">
             <ContentPresenter />
           </Border>
@@ -476,7 +481,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border Margin="0,0,14,14" MinWidth="210" CornerRadius="10" Padding="5" Background="{DynamicResource Nova.Surface}"
+          <Border Margin="0,0,14,14" MinWidth="210" CornerRadius="10" Padding="5" Background="{DynamicResource Nova.Surface}" LayoutTransform="{DynamicResource Nova.Zoom}"
                   BorderBrush="{DynamicResource Nova.Border}" BorderThickness="1">
             <Border.Effect>
               <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Opacity="0.35" />
@@ -641,7 +646,7 @@
                   <TextBlock Style="{StaticResource Nova.Caption}" Text="{TemplateBinding Title}" VerticalAlignment="Center" />
                 </StackPanel>
               </DockPanel>
-              <ContentPresenter Grid.Row="1" />
+              <ContentPresenter Grid.Row="1" LayoutTransform="{TemplateBinding Zoom}" />
             </Grid>
           </Grid>
           <ControlTemplate.Triggers>

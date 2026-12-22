@@ -9,7 +9,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate>
           <StackPanel Margin="0,10,0,6">
-            <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{Binding Key}" Margin="2,0,0,8" />
+            <TextBlock Style="{StaticResource Nova.Heading}" Text="{Binding Key}" Margin="2,0,0,8" />
             <ItemsControl ItemsSource="{Binding Value}" Focusable="False">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>

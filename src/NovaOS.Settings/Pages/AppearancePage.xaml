@@ -3,6 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="https://novaos/ui">
   <StackPanel>
+    <Border x:Name="Contrast" x:FieldModifier="public" Style="{StaticResource Nova.CardFrame}" Margin="0,0,0,14" Visibility="{Binding IsContrast, Converter={x:Static ui:VisibleConverter.Instance}}">
+      <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" Text="{ui:T set.contrast.info}" />
+    </Border>
     <ItemsControl x:Name="Gallery" Focusable="False">
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
@@ -40,7 +43,7 @@
       <Button Content="{ui:T design.save}" Click="OnSaveDesign" />
       <Button Content="{ui:T design.import}" Click="OnImportDesign" Margin="8,0,0,0" />
     </StackPanel>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.custom}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.custom}" />
     <ui:SettingRow Icon="moon" Title="{ui:T set.theme}" Description="{ui:T set.theme.info}">
       <Border Style="{StaticResource Nova.Segments}">
         <StackPanel Orientation="Horizontal">
@@ -74,6 +77,17 @@
         <Slider Width="190" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding Appearance.Transparency}" AutomationProperties.Name="{ui:T set.transparency}" />
         <TextBlock Style="{StaticResource Nova.Body}" Width="56" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Appearance.Transparency, StringFormat={}{0} %}" />
       </StackPanel>
+    </ui:SettingRow>
+    <ui:SettingRow Icon="plus" Title="{ui:T set.textsize}" Description="{ui:T set.textsize.info}">
+      <Border Style="{StaticResource Nova.Segments}">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.system}" IsChecked="{Binding Appearance.TextSize, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=0}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="100 %" IsChecked="{Binding Appearance.TextSize, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=100}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="115 %" IsChecked="{Binding Appearance.TextSize, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=115}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="130 %" IsChecked="{Binding Appearance.TextSize, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=130}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="150 %" IsChecked="{Binding Appearance.TextSize, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=150}" />
+        </StackPanel>
+      </Border>
     </ui:SettingRow>
     <ui:SettingRow Icon="motion" Title="{ui:T set.animations}" Description="{ui:T set.animations.info}">
       <ui:NovaSwitch IsChecked="{Binding Appearance.Animations}" AutomationProperties.Name="{ui:T set.animations}" />

@@ -102,7 +102,7 @@
         </ScrollViewer.Style>
         <StackPanel>
           <DockPanel Margin="4,6,0,6">
-            <Button DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Click="OnAll" Foreground="{DynamicResource Nova.AccentText}">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Click="OnAll" Foreground="{DynamicResource Nova.AccentText}" AutomationProperties.Name="{ui:T launcher.all}">
               <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{ui:T launcher.all}" />
                 <ui:NovaIcon Kind="right" Size="13" Margin="6,1,0,0" />
@@ -144,7 +144,7 @@
           </Style>
         </DockPanel.Style>
         <DockPanel DockPanel.Dock="Top" Margin="4,6,10,12">
-          <Button DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Click="OnBack" Foreground="{DynamicResource Nova.AccentText}">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Click="OnBack" Foreground="{DynamicResource Nova.AccentText}" AutomationProperties.Name="{ui:T common.back}">
             <StackPanel Orientation="Horizontal">
               <ui:NovaIcon Kind="left" Size="13" Margin="0,1,6,0" />
               <TextBlock Text="{ui:T common.back}" />
@@ -168,7 +168,7 @@
           </Style>
         </DockPanel.Style>
         <DockPanel DockPanel.Dock="Top" Margin="4,6,16,6">
-          <Button DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Click="OnBack" Foreground="{DynamicResource Nova.AccentText}">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Click="OnBack" Foreground="{DynamicResource Nova.AccentText}" AutomationProperties.Name="{ui:T common.back}">
             <StackPanel Orientation="Horizontal">
               <ui:NovaIcon Kind="left" Size="13" Margin="0,1,6,0" />
               <TextBlock Text="{ui:T common.back}" />

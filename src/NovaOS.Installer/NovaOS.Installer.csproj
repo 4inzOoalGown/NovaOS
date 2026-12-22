@@ -10,7 +10,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\branding\novaos.ico</ApplicationIcon>
     <PlatformTarget>x64</PlatformTarget>
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NovaOS.UI\NovaOS.UI.csproj" />
   </ItemGroup>

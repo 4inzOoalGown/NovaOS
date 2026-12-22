@@ -26,10 +26,13 @@ public partial class DockWindow
     public static readonly DependencyProperty TipPlacementProperty = Register(nameof(TipPlacement), PlacementMode.Top);
     public static readonly DependencyProperty TipOffsetProperty = Register(nameof(TipOffset), 0.0);
 
+    public static readonly DependencyProperty HasKeysProperty = Register(nameof(HasKeys), false);
+
     private readonly INovaShell _shell;
     private readonly DockViewModel _model;
     private readonly DispatcherTimer _hideTimer, _previewTimer, _leaveTimer;
     private Button? _hovered;
+    private nint _keysFrom;
     private nint? _pinnedAt;
     private MonitorInfo _monitor;
     private AppBar? _appBar;
@@ -63,6 +66,8 @@ public partial class DockWindow
         MouseEnter += (_, _) => Reveal();
         MouseLeave += (_, _) => _hideTimer.Start();
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
+        Deactivated += (_, _) => LeaveKeys();
+        PreviewKeyDown += OnKey;
         Closed += OnClosed;
     }
 
@@ -75,11 +80,15 @@ public partial class DockWindow
     public PlacementMode TipPlacement { get => (PlacementMode)GetValue(TipPlacementProperty); set => SetValue(TipPlacementProperty, value); }
     public double TipOffset { get => (double)GetValue(TipOffsetProperty); set => SetValue(TipOffsetProperty, value); }
 
+    // Bedienung mit der Tastatur
+    public bool HasKeys { get => (bool)GetValue(HasKeysProperty); private set => SetValue(HasKeysProperty, value); }
+
     public MonitorInfo Monitor => _monitor;
     public PixelRect Bounds => _shown;
     public bool IsFullscreenCovered => _isFullscreen;
 
     protected override bool CanActivate => false;
+    protected override bool FollowsTextSize => false;
 
     private DockSettings Options => _shell.Settings.Current.Dock;
     private string? WindowFilter => Options is { OwnWindowsOnly: true, AllMonitors: true } ? _monitor.Id : null;
@@ -224,6 +233,95 @@ public partial class DockWindow
         FullscreenChanged?.Invoke();
     }
 
+    // Tastatur
+    public void ToggleKeys()
+    {
+        if (HasKeys)
+        {
+            ReturnKeys();
+            return;
+        }
+        if (_isFullscreen)
+            return;
+        CloseFlyout();
+        _keysFrom = WindowActions.Foreground;
+        HasKeys = true;
+        Reveal();
+        WindowActions.Activate(Handle);
+        Activate();
+        var first = Buttons().FirstOrDefault();
+        if (first is null || !first.Focus())
+            LeaveKeys();
+    }
+
+    private IEnumerable<ButtonBase> Buttons()
+    {
+        var found = new List<ButtonBase>();
+        Collect(Bar);
+        return found;
+
+        void Collect(DependencyObject parent)
+        {
+            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, index);
+                if (child is ButtonBase { IsVisible: true } button)
+                    found.Add(button);
+                else
+                    Collect(child);
+            }
+        }
+    }
+
+    private void OnKey(object sender, KeyEventArgs e)
+    {
+        if (!HasKeys || _menuOpen)
+            return;
+        var buttons = Buttons().ToList();
+        var index = buttons.FindIndex(button => button.IsKeyboardFocused);
+        switch (e.Key)
+        {
+            case Key.Escape:
+                ReturnKeys();
+                break;
+            case Key.Right or Key.Down:
+                buttons[(index + 1) % buttons.Count].Focus();
+                break;
+            case Key.Left or Key.Up:
+                buttons[(Math.Max(index, 0) + buttons.Count - 1) % buttons.Count].Focus();
+                break;
+            case Key.Home:
+                buttons[0].Focus();
+                break;
+            case Key.End:
+                buttons[^1].Focus();
+                break;
+            case Key.Enter when index >= 0:
+                buttons[index].RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, buttons[index]));
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
+    }
+
+    private void ReturnKeys()
+    {
+        var previous = _keysFrom;
+        LeaveKeys();
+        if (previous != 0 && previous != Handle && WindowActions.Exists(previous))
+            WindowActions.Activate(previous);
+    }
+
+    private void LeaveKeys()
+    {
+        if (!HasKeys)
+            return;
+        HasKeys = false;
+        Keyboard.ClearFocus();
+        _hideTimer.Start();
+    }
+
     // Automatisch ausblenden
     private void Reveal()
     {
@@ -237,7 +335,7 @@ public partial class DockWindow
         _hideTimer.Stop();
         if (!Options.AutoHide || _isHidden || IsMouseOver || _dragged is not null)
             return;
-        if (_flyout is not null || Apps.IsMouseCaptureWithin || _menuOpen || _previewTimer.IsEnabled)
+        if (HasKeys || _flyout is not null || Apps.IsMouseCaptureWithin || _menuOpen || _previewTimer.IsEnabled)
             _hideTimer.Start();
         else
             SlideTo(true);
@@ -289,6 +387,11 @@ public partial class DockWindow
         var item = (DockItem)button.DataContext;
         _previewTimer.Stop();
         _shell.CloseLauncher();
+        if (HasKeys && item.HasMany)
+        {
+            OpenItemMenu(button);
+            return;
+        }
         var many = _model.Activate(item);
         if (many && _flyout is PreviewFlyout preview && preview.Key == item.Key)
         {
@@ -423,7 +526,12 @@ public partial class DockWindow
 
     private void OnItemMenu(object sender, ContextMenuEventArgs e)
     {
-        var button = (Button)sender;
+        e.Handled = true;
+        OpenItemMenu((Button)sender);
+    }
+
+    private void OpenItemMenu(Button button)
+    {
         var item = (DockItem)button.DataContext;
         var menu = NewMenu(button);
         if (item.HasMany)
@@ -455,13 +563,15 @@ public partial class DockWindow
         {
             WindowMenu.Fill(menu, item.Windows[0], _shell.Windows);
         }
-        OpenMenu(menu, e);
+        OpenMenu(menu);
     }
 
     private void OnBarMenu(object sender, ContextMenuEventArgs e)
     {
+        e.Handled = true;
         var menu = NewMenu(Frame);
-        menu.Placement = PlacementMode.MousePoint;
+        if (!HasKeys)
+            menu.Placement = PlacementMode.MousePoint;
         menu.Add("overview", Texts.Get("dock.overview"), _shell.ToggleOverview);
         menu.Add("display", Texts.Get("dock.showdesktop"), () => _shell.Windows.ToggleDesktop());
         menu.Add("tile", Texts.Get("dock.tile"), () => _shell.Windows.Tile(_monitor));
@@ -473,7 +583,7 @@ public partial class DockWindow
         menu.Add("external", Texts.Get("dock.taskmanager"), () => _shell.Open("taskmgr.exe"));
         menu.AddSeparator();
         menu.Add("signout", Texts.Get("shell.exit"), _shell.Exit);
-        OpenMenu(menu, e);
+        OpenMenu(menu);
     }
 
     private ContextMenu NewMenu(FrameworkElement owner)
@@ -486,9 +596,8 @@ public partial class DockWindow
         return menu;
     }
 
-    private void OpenMenu(ContextMenu menu, ContextMenuEventArgs e)
+    private void OpenMenu(ContextMenu menu)
     {
-        e.Handled = true;
         _previewTimer.Stop();
         CloseFlyout();
         _shell.CloseLauncher();

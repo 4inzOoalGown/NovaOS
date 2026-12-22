@@ -18,7 +18,7 @@
       <ui:NovaSwitch IsChecked="{Binding Notifications.ShowContent}" AutomationProperties.Name="{ui:T set.notify.content}" />
     </ui:SettingRow>
     <ui:SettingRow Icon="shield" Title="{ui:T set.notify.privacy}" Description="{ui:T set.notify.privacy.info}" />
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowsown}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.windowsown}" />
     <ui:SettingRow Icon="external" Title="{ui:T set.notify.windows}" Description="{ui:T set.notify.windows.info}">
       <Button Content="{ui:T common.openwindows}" Click="OnWindows" />
     </ui:SettingRow>

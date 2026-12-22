@@ -14,6 +14,8 @@ public sealed class StartTests : IDisposable
     {
         Assert.Equal(new StartOptions(StartCommand.Run, false, false, null, null), StartOptions.Parse([]));
         Assert.Equal(StartCommand.Exit, StartOptions.Parse(["--EXIT"]).Command);
+        Assert.Equal((StartCommand.Check, false), (StartOptions.Parse(["--check"]).Command, StartOptions.Parse(["--check"]).Quiet));
+        Assert.True(StartOptions.Parse(["--check=quiet"]).Quiet);
         Assert.Equal(StartCommand.Reset, StartOptions.Parse(["--reset"]).Command);
         var options = StartOptions.Parse(["--safe", "--no-glass", "--settings=dock", "--quatsch", "x"]);
         Assert.True(options is { SafeMode: true, NoGlass: true, Page: "dock", Unknown: "--quatsch" });

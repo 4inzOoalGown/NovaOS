@@ -11,10 +11,12 @@ namespace NovaOS.UI.Services;
 // Uhrzeit und Messwerte für Dock und Desktop
 public sealed class StatusService : ObservableObject, IDisposable
 {
+    private const long Second = 1000;
+
     private readonly SettingsStore _settings;
     private readonly DispatcherTimer _timer;
     private readonly SystemStatus _system = new();
-    private int _ticks;
+    private long _measured = -Second * 60, _slow = -Second * 60, _radioTime = -Second * 60;
     private bool _busy, _paused;
     private string _time = "", _date = "", _shortDate = "";
     private NetworkKind _network;
@@ -42,6 +44,7 @@ public sealed class StatusService : ObservableObject, IDisposable
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
         Texts.Changed += UpdateAll;
+        settings.Changed += OnSettingsChanged;
         Tick();
     }
 
@@ -136,15 +139,41 @@ public sealed class StatusService : ObservableObject, IDisposable
     {
         _timer.Stop();
         Texts.Changed -= UpdateAll;
+        _settings.Changed -= OnSettingsChanged;
+    }
+
+    // Abstand bis zur nächsten Abfrage, genau zum Wechsel von Sekunde oder Minute
+    public static TimeSpan NextTick(DateTime now, bool seconds)
+    {
+        const int late = 15;
+        var toSecond = 1000 - now.Millisecond;
+        var toChange = seconds ? toSecond : (59 - now.Second) * 1000 + toSecond;
+        return TimeSpan.FromMilliseconds(Math.Min(toChange, 2000) + late);
+    }
+
+    private void OnSettingsChanged(object? section, string? property)
+    {
+        if (section is null or DockSettings && property is null or nameof(DockSettings.ShowSeconds) && !_paused)
+            Tick();
     }
 
     private void Tick()
     {
         UpdateClock();
-        if (_ticks % 30 == 0)
+        _timer.Interval = NextTick(DateTime.Now, _settings.Current.Dock.ShowSeconds);
+        var now = Environment.TickCount64;
+        if (now - _radioTime >= 30 * Second)
+        {
+            _radioTime = now;
             _ = RefreshRadiosAsync();
-        if (_ticks++ % 2 == 0)
-            Measure(slow: _ticks % 10 == 1);
+        }
+        if (now - _measured < 1900)
+            return;
+        _measured = now;
+        var slow = now - _slow >= 10 * Second - 100;
+        if (slow)
+            _slow = now;
+        Measure(slow);
     }
 
     private void UpdateClock()
@@ -183,9 +212,9 @@ public sealed class StatusService : ObservableObject, IDisposable
         if (Set(ref _battery, sample.Battery, nameof(HasBattery)))
             RaiseAll(nameof(BatteryIcon), nameof(BatteryPercent), nameof(BatteryText));
         ApplyVolume(sample.Volume);
-        if (Set(ref _cpu, sample.Cpu, nameof(CpuValue)))
+        if (Set(ref _cpu, sample.Cpu is { } cpu ? Math.Round(cpu) : null, nameof(CpuValue)))
             Raise(nameof(CpuText));
-        if (Set(ref _memory, sample.Memory, nameof(MemoryValue)))
+        if (Set(ref _memory, sample.Memory?.Rounded(), nameof(MemoryValue)))
             Raise(nameof(MemoryText));
         if (Set(ref _disk, sample.Disk, nameof(DiskValue)))
             RaiseAll(nameof(DiskText), nameof(DiskName));

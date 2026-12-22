@@ -8,7 +8,7 @@
       <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" Text="{ui:T safe.info}" />
     </Border>
 
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T restore.group.settings}" Margin="2,0,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T restore.group.settings}" Margin="2,0,0,10" />
     <ui:SettingRow Icon="backup" Title="{ui:T restore.snapshots}" Description="{ui:T restore.snapshots.info}">
       <Button x:Name="SnapshotButton" Content="{ui:T restore.snapshots.now}" Click="OnSnapshot" />
     </ui:SettingRow>
@@ -27,7 +27,7 @@
       <Button Content="{ui:T common.open}" Click="OnFolder" />
     </ui:SettingRow>
 
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T restore.group.windows}" Margin="2,20,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T restore.group.windows}" Margin="2,20,0,10" />
     <ui:SettingRow Icon="backup" Title="{ui:T changes.title}" Description="{ui:T changes.info}">
       <Button x:Name="ChangesButton" Content="{ui:T changes.undo}" Click="OnChanges" />
     </ui:SettingRow>
@@ -60,7 +60,7 @@
       </StackPanel>
     </ui:SettingRow>
 
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T restore.group.exit}" Margin="2,20,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T restore.group.exit}" Margin="2,20,0,10" />
     <ui:SettingRow Icon="power" Title="{ui:T autostart.title}" Description="{ui:T autostart.info}">
       <ui:NovaSwitch x:Name="Autostart" Checked="OnAutostart" Unchecked="OnAutostart" AutomationProperties.Name="{ui:T autostart.title}" />
     </ui:SettingRow>

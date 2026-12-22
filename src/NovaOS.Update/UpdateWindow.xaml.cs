@@ -11,7 +11,10 @@ using NovaOS.UI.Services;
 
 namespace NovaOS.Update;
 
-public sealed record HistoryRow(string Title, string Time, string Outcome);
+public sealed record HistoryRow(string Title, string Time, string Outcome)
+{
+    public override string ToString() => $"{Title}, {Time}, {Outcome}";
+}
 
 public partial class UpdateWindow
 {

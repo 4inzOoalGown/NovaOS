@@ -15,6 +15,7 @@ public sealed class StoreRow(StorePackage package, bool canCheck, bool isChecked
     public string Letter => Package.Name.Length > 0 ? Package.Name[..1].ToUpperInvariant() : "?";
     public string Info => string.Join("  ·  ", new[] { Package.Publisher, Package.Id }.Where(text => !string.IsNullOrEmpty(text)));
     public string Status => StoreTexts.Status(Package);
+    public override string ToString() => string.Join(", ", new[] { Name, Status }.Where(text => !string.IsNullOrEmpty(text)));
     public bool CanCheck { get; } = canCheck;
     public Visibility FavoriteVisibility { get; } = isFavorite ? Visibility.Visible : Visibility.Collapsed;
 

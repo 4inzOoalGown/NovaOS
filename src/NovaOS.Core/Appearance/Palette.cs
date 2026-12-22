@@ -13,12 +13,15 @@ public sealed record Palette
     public required NovaColor OnAccent { get; init; }
     public required NovaColor AccentText { get; init; }
 
-    public NovaColor Overlay => IsDark ? NovaColor.White : Text;
-    public NovaColor Border => Overlay.WithAlpha(IsDark ? 0.09 : 0.12);
-    public NovaColor Hover => Overlay.WithAlpha(IsDark ? 0.08 : 0.06);
-    public NovaColor Pressed => Overlay.WithAlpha(IsDark ? 0.04 : 0.11);
-    public NovaColor AccentHover => Accent.Mix(IsDark ? NovaColor.White : Text, 0.12);
-    public NovaColor AccentSoft => Accent.WithAlpha(0.18);
+    // Farben stammen aus einem Kontrastdesign von Windows
+    public bool IsContrast { get; init; }
+
+    public NovaColor Overlay => IsDark && !IsContrast ? NovaColor.White : Text;
+    public NovaColor Border => IsContrast ? Text : Overlay.WithAlpha(IsDark ? 0.09 : 0.12);
+    public NovaColor Hover => Overlay.WithAlpha(IsContrast ? 0.16 : IsDark ? 0.08 : 0.06);
+    public NovaColor Pressed => Overlay.WithAlpha(IsContrast ? 0.26 : IsDark ? 0.04 : 0.11);
+    public NovaColor AccentHover => IsContrast ? Accent : Accent.Mix(IsDark ? NovaColor.White : Text, 0.12);
+    public NovaColor AccentSoft => IsContrast ? Text.WithAlpha(0.22) : Accent.WithAlpha(0.18);
     public NovaColor Secondary { get; init; } = NovaColor.Parse("#22D3EE");
     public NovaColor Success { get; init; } = NovaColor.Parse("#22C55E");
     public NovaColor Warning { get; init; } = NovaColor.Parse("#F59E0B");
@@ -44,6 +47,24 @@ public sealed record Palette
             AccentText = Readable(accent, surface, dark),
         };
     }
+
+    public static Palette Contrast(NovaColor window, NovaColor text, NovaColor highlight, NovaColor onHighlight, NovaColor link) => new()
+    {
+        IsContrast = true,
+        IsDark = NovaColor.White.ContrastTo(window) > window.ContrastTo(new NovaColor(0, 0, 0)),
+        Background = window,
+        Surface = window,
+        SurfaceAlt = window,
+        Text = text,
+        TextMuted = text,
+        Accent = highlight,
+        OnAccent = onHighlight,
+        AccentText = link,
+        Secondary = link,
+        Success = text,
+        Warning = text,
+        Error = text,
+    };
 
     private static NovaColor ReadableOn(NovaColor accent)
     {

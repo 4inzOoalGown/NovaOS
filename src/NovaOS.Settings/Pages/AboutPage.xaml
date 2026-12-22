@@ -16,11 +16,14 @@
     <ui:SettingRow Icon="star" Title="{ui:T welcome.again}" Description="{ui:T welcome.again.info}">
       <Button Content="{ui:T welcome.again.button}" Click="OnWelcome" />
     </ui:SettingRow>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T about.preview}" Margin="2,14,0,10" />
+    <ui:SettingRow Icon="check" Title="{ui:T check.title}" Description="{ui:T check.row}">
+      <Button Content="{ui:T check.start}" Click="OnCheck" />
+    </ui:SettingRow>
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T about.preview}" />
     <Border Style="{StaticResource Nova.CardFrame}">
       <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" LineHeight="22" Text="{ui:T about.preview.info}" />
     </Border>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T about.privacy}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T about.privacy}" />
     <Border Style="{StaticResource Nova.CardFrame}">
       <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" LineHeight="22" Text="{ui:T about.privacy.info}" />
     </Border>

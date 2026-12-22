@@ -10,6 +10,9 @@ public enum NetworkKind { None, Ethernet, Wireless, Mobile, Other }
 public sealed record MemoryUsage(ulong Total, ulong Available)
 {
     public double Percent => Total == 0 ? 0 : 100.0 * (Total - Available) / Total;
+
+    // Auf 16 MB genau, für Anzeigen
+    public MemoryUsage Rounded() => this with { Available = Available >> 24 << 24 };
 }
 
 public sealed record BatteryState(int Percent, bool IsCharging, bool OnMains);

@@ -6,7 +6,7 @@
     <TextBlock Style="{StaticResource Nova.Body}" Foreground="{DynamicResource Nova.TextMuted}" Text="{ui:T modules.info}" TextWrapping="Wrap" LineHeight="21" Margin="2,0,0,14" />
     <StackPanel x:Name="Rows" x:FieldModifier="public" />
     <StackPanel x:Name="Installed" Visibility="Collapsed">
-      <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T modules.setup}" Margin="2,14,0,10" />
+      <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T modules.setup}" />
       <ui:SettingRow Icon="download" Title="{ui:T modules.setup.open}" Description="{ui:T modules.setup.info}">
         <Button Content="{ui:T modules.setup.button}" Click="OnSetup" />
       </ui:SettingRow>

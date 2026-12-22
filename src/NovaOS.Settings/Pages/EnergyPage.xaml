@@ -11,7 +11,7 @@
       <StackPanel x:Name="Times" />
       <Button Content="{ui:T changes.undo}" HorizontalAlignment="Left" Click="OnUndo" Margin="0,8,0,0" />
     </StackPanel>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowsown}" Margin="2,24,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.windowsown}" Margin="2,24,0,10" />
     <ui:SettingRow Icon="external" Title="{ui:T windows.power}" Description="{ui:T energy.windows.info}">
       <Button Content="{ui:T common.openwindows}" Click="OnWindows" />
     </ui:SettingRow>

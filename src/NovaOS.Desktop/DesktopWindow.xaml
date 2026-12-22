@@ -28,7 +28,7 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Frame" Property="Background" Value="#1FFFFFFF" />
+                <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.Hover}" />
               </Trigger>
               <Trigger Property="IsSelected" Value="True">
                 <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Nova.AccentSoft}" />
@@ -43,7 +43,7 @@
       </Setter>
     </Style>
     <DataTemplate DataType="{x:Type local:DesktopItem}">
-      <StackPanel Margin="2,7,2,0">
+      <StackPanel Margin="2,7,2,0" LayoutTransform="{DynamicResource Nova.Zoom}">
         <Grid Width="{Binding IconSize, ElementName=Self}" Height="{Binding IconSize, ElementName=Self}">
           <ui:NovaIcon x:Name="Fallback" Kind="file" Size="{Binding IconSize, ElementName=Self}" Foreground="{Binding LabelBrush, ElementName=Self}" Visibility="Collapsed" />
           <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -92,6 +92,7 @@
         <Canvas.Resources>
           <Style x:Key="Card" TargetType="Border">
             <Setter Property="Width" Value="270" />
+            <Setter Property="LayoutTransform" Value="{DynamicResource Nova.Zoom}" />
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Background" Value="{DynamicResource Nova.Glass}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Nova.Border}" />
@@ -100,7 +101,7 @@
           </Style>
         </Canvas.Resources>
 
-        <StackPanel x:Name="Clock" Tag="clock" Background="Transparent" Cursor="SizeAll" AutomationProperties.Name="{ui:T set.clock}"
+        <StackPanel x:Name="Clock" Tag="clock" LayoutTransform="{DynamicResource Nova.Zoom}" Background="Transparent" Cursor="SizeAll" AutomationProperties.Name="{ui:T set.clock}"
                     MouseLeftButtonDown="OnWidgetDown" MouseMove="OnWidgetMove" MouseLeftButtonUp="OnWidgetUp" ContextMenuOpening="OnWidgetMenu" SizeChanged="OnWidgetSize">
           <StackPanel.ContextMenu><ContextMenu /></StackPanel.ContextMenu>
           <TextBlock Text="{Binding Time}" FontFamily="{StaticResource Nova.DisplayFont}" FontSize="68" FontWeight="Light" TextAlignment="Right" Foreground="{Binding LabelBrush, ElementName=Self}" />

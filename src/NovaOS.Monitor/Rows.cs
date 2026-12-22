@@ -18,6 +18,7 @@ public sealed class ProcessRow(ProcessUsage usage, AppService apps) : Observable
     public string Name => Process.Name;
     public int Id => Process.Id;
     public string Cpu => Usage.Cpu is { } value ? value.ToString("0.0", Texts.Culture) + " %" : "–";
+    public override string ToString() => $"{Name}, {Cpu}, {Memory}";
     public string Memory => $"{(Process.Memory / 1048576.0).ToString("N0", Texts.Culture)} MB";
     public string Disk => Usage.Disk is { } value ? ByteRate.Format(value, Texts.Culture) : "–";
     public int Threads => Process.Threads;
@@ -60,6 +61,7 @@ public sealed record StartupRow(StartupEntry Entry, ParkedStartup? Parked = null
     public bool CanSwitch => StartupSwitch.CanSwitch(Entry);
     public string Name => Entry.Name;
     public string Command => Entry.Command;
+    public override string ToString() => $"{Name}, {Source}";
     public string Source => Texts.Get(Entry.Source switch
     {
         StartupSource.UserRegistry => "startup.user",
@@ -73,6 +75,7 @@ public sealed record ServiceRow(ServiceEntry Service)
 {
     public string Title => Service.Title;
     public string Name => Service.Name;
+    public override string ToString() => $"{Title}, {State}, {Start}";
     public string State => Texts.Get($"service.{Service.State.ToString().ToLowerInvariant()}");
     public string Start => Texts.Get($"service.start.{Service.Start.ToString().ToLowerInvariant()}");
     public bool IsRunning => Service.State == ServiceState.Running;

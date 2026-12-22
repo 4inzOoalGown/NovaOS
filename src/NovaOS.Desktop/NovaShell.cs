@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
@@ -38,7 +39,7 @@ namespace NovaOS.Desktop;
 // Verbindet Desktop, Dock, Startmenü und Einstellungen
 public sealed class NovaShell : INovaShell, IDisposable
 {
-    private const int LauncherKeyId = 0x4E4F, OverviewKeyId = 0x4E50;
+    private const int LauncherKeyId = 0x4E4F, OverviewKeyId = 0x4E50, DockKeyId = 0x4E51;
     private static readonly CultureInfo SystemLanguage = CultureInfo.CurrentUICulture;
 
     private readonly Dispatcher _dispatcher;
@@ -50,7 +51,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     private DesktopFiles? _files;
     private LauncherWindow? _launcher;
     private SettingsWindow? _settingsWindow;
-    private bool _started, _exiting, _refusalShown;
+    private bool _started, _exiting, _refusalShown, _locked;
 
     public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null, TimeSpan? gameInterval = null, IPackageSource? packages = null, IUpdateSource? updates = null, HttpMessageHandler? web = null)
     {
@@ -81,6 +82,11 @@ public sealed class NovaShell : INovaShell, IDisposable
         _messages.HotKeyPressed += OnHotKey;
         _messages.ScreenChanged += UpdateScreens;
         _messages.SystemThemeChanged += () => ThemeManager.Apply(Settings.Current.Appearance);
+        _messages.SessionLocked += locked =>
+        {
+            _locked = locked;
+            PauseServices();
+        };
         Settings.Changed += OnSettingsChanged;
     }
 
@@ -101,13 +107,14 @@ public sealed class NovaShell : INovaShell, IDisposable
     public bool DeleteData { get; private set; }
     public bool HotKeyFailed { get; private set; }
     public bool OverviewKeyFailed { get; private set; }
+    public bool DockKeyFailed { get; private set; }
 
     public async Task StartAsync(string? page)
     {
         RegisterHotKeys();
         _started = true;
-        _launcher = new LauncherWindow(this);
         UpdateScreens();
+        _ = _dispatcher.InvokeAsync(PrepareLauncher, DispatcherPriority.ApplicationIdle);
         Windows.Refresh();
 
         if (IsSafeMode)
@@ -116,6 +123,7 @@ public sealed class NovaShell : INovaShell, IDisposable
             OpenSettings(page);
 
         await Apps.ReloadAsync(force: true);
+        _ = _dispatcher.InvokeAsync(WatchLater, DispatcherPriority.ApplicationIdle);
         _ = Gaming.ReloadAsync();
         if (Settings.Current.FirstRun)
         {
@@ -125,8 +133,22 @@ public sealed class NovaShell : INovaShell, IDisposable
             if (!IsSafeMode)
                 OpenWelcome();
         }
-        Log.Info("NovaOS bereit");
+        Log.Info($"NovaOS bereit nach {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:0} ms");
     }
+
+    private void PrepareLauncher()
+    {
+        if (!_exiting)
+            _launcher ??= new LauncherWindow(this);
+    }
+
+    private void WatchLater()
+    {
+        if (!_exiting)
+            _messages.WatchTextSize();
+    }
+
+    public void OpenCheck() => Present(Application.Current.Windows.OfType<CheckWindow>().FirstOrDefault() ?? new CheckWindow());
 
     public void OpenWelcome()
     {
@@ -145,23 +167,22 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void ToggleLauncher()
     {
-        if (_launcher is null)
+        if (!_started || _exiting)
             return;
         if (!IsOn(NovaModule.Launcher))
         {
             OpenSettings();
             return;
         }
+        PrepareLauncher();
         _overview.Close();
-        if (_launcher.IsVisible)
+        if (_launcher!.IsVisible)
         {
             _launcher.Hide();
             return;
         }
-        var (x, y) = WindowActions.Cursor();
-        var monitors = Monitors.All();
-        var under = monitors.FirstOrDefault(monitor => monitor.Bounds.Contains(x, y)) ?? monitors[0];
-        var dock = _docks.FirstOrDefault(window => window.Monitor.Id == under.Id) ?? _docks.FirstOrDefault();
+        var under = MonitorUnderCursor();
+        var dock = DockOn(under);
         var edge = Settings.Current.Dock.Edge;
         if (dock is not null)
             _launcher.Open(dock.Bounds, dock.Monitor, edge, dock.LauncherAnchor);
@@ -171,6 +192,23 @@ public sealed class NovaShell : INovaShell, IDisposable
     }
 
     public void CloseLauncher() => _launcher?.Hide();
+
+    private static MonitorInfo MonitorUnderCursor()
+    {
+        var (x, y) = WindowActions.Cursor();
+        var monitors = Monitors.All();
+        return monitors.FirstOrDefault(monitor => monitor.Bounds.Contains(x, y)) ?? monitors[0];
+    }
+
+    private DockWindow? DockOn(MonitorInfo monitor) => _docks.FirstOrDefault(window => window.Monitor.Id == monitor.Id) ?? _docks.FirstOrDefault();
+
+    // Dock mit der Tastatur bedienen
+    public void FocusDock()
+    {
+        CloseLauncher();
+        _overview.Close();
+        DockOn(MonitorUnderCursor())?.ToggleKeys();
+    }
 
     public void ToggleOverview()
     {
@@ -315,6 +353,8 @@ public sealed class NovaShell : INovaShell, IDisposable
             Try(desktop.Close);
         Try(() => _launcher?.CloseForever());
         Try(() => _settingsWindow?.Close());
+        foreach (var window in Application.Current.Windows.OfType<NovaWindow>().Where(window => window is WelcomeWindow or CheckWindow).ToArray())
+            Try(window.Close);
         foreach (var tool in _tools.Values.ToArray())
             Try(tool.Close);
         Updates.Dispose();
@@ -356,8 +396,8 @@ public sealed class NovaShell : INovaShell, IDisposable
     private void PauseServices()
     {
         var covered = IsCovered();
-        Status.Pause(covered);
-        Notifications.Pause(covered || (Gaming.IsModeOn && Settings.Current.Gaming.Quiet));
+        Status.Pause(covered || _locked);
+        Notifications.Pause(covered || _locked || (Gaming.IsModeOn && Settings.Current.Gaming.Quiet));
     }
 
     // Symbole und Widgets weichen Taskleiste und Dock aus
@@ -407,7 +447,7 @@ public sealed class NovaShell : INovaShell, IDisposable
             CloseUnused();
         if (section is null || property is nameof(DockSettings.Enabled) or nameof(DockSettings.AllMonitors))
             UpdateScreens();
-        if (section is null or ModuleSettings || property is nameof(LauncherSettings.Key) or nameof(WindowSettings.OverviewKey))
+        if (section is null or ModuleSettings || property is nameof(LauncherSettings.Key) or nameof(WindowSettings.OverviewKey) or nameof(WindowSettings.DockKey) or nameof(DockSettings.Enabled))
             RegisterHotKeys();
     }
 
@@ -427,6 +467,9 @@ public sealed class NovaShell : INovaShell, IDisposable
         OverviewKeyFailed = !_messages.Register(OverviewKeyId, KeyChord.Of(Settings.Current.Windows.OverviewKey));
         if (OverviewKeyFailed)
             Log.Error($"Tastenkombination belegt: {Settings.Current.Windows.OverviewKey}");
+        DockKeyFailed = !_messages.Register(DockKeyId, KeyChord.Of(Settings.Current.Dock.Enabled ? Settings.Current.Windows.DockKey : DockKey.None));
+        if (DockKeyFailed)
+            Log.Error($"Tastenkombination belegt: {Settings.Current.Windows.DockKey}");
     }
 
     private void OnHotKey(int id)
@@ -435,6 +478,8 @@ public sealed class NovaShell : INovaShell, IDisposable
             ToggleLauncher();
         else if (id == OverviewKeyId)
             ToggleOverview();
+        else if (id == DockKeyId)
+            FocusDock();
     }
 
     private void OnRefused()

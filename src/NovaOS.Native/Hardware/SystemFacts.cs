@@ -38,6 +38,42 @@ public static class SystemFacts
         return result;
     }
 
+    // Textgröße aus den Windows-Einstellungen, 1 = normal
+    public static double TextScale()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Accessibility");
+        return key?.GetValue("TextScaleFactor") is int percent and >= 100 and <= 225 ? percent / 100.0 : 1;
+    }
+
+    // null = von Windows nicht angeboten
+    public static IDisposable? WatchTextScale(Action changed)
+    {
+        try
+        {
+            return new TextScaleWatch(changed);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private sealed class TextScaleWatch : IDisposable
+    {
+        private readonly global::Windows.UI.ViewManagement.UISettings _settings = new();
+        private readonly Action _changed;
+
+        public TextScaleWatch(Action changed)
+        {
+            _changed = changed;
+            _settings.TextScaleFactorChanged += OnChanged;
+        }
+
+        public void Dispose() => _settings.TextScaleFactorChanged -= OnChanged;
+
+        private void OnChanged(global::Windows.UI.ViewManagement.UISettings settings, object value) => _changed();
+    }
+
     // Helles Windows-Design für Anwendungen
     public static bool PrefersLight()
     {

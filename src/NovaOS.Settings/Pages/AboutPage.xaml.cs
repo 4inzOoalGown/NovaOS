@@ -13,4 +13,6 @@ public partial class AboutPage
     }
 
     private void OnWelcome(object sender, System.Windows.RoutedEventArgs e) => ((SettingsViewModel)DataContext).Shell.OpenWelcome();
+
+    private void OnCheck(object sender, System.Windows.RoutedEventArgs e) => ((SettingsViewModel)DataContext).Shell.OpenCheck();
 }

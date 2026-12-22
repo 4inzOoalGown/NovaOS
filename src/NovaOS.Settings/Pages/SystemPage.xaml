@@ -37,7 +37,7 @@
         </DockPanel>
       </StackPanel>
     </Border>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T system.device}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T system.device}" />
     <Border Style="{StaticResource Nova.CardFrame}">
       <ItemsControl x:Name="Facts" Focusable="False">
         <ItemsControl.ItemTemplate>

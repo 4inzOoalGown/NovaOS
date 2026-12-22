@@ -22,11 +22,13 @@ public interface INovaShell
     bool IsSafeMode { get; }
     bool HotKeyFailed { get; }
     bool OverviewKeyFailed { get; }
+    bool DockKeyFailed { get; }
 
     void ToggleLauncher();
     void ToggleOverview();
     void CloseLauncher();
     void OpenWelcome();
+    void OpenCheck();
     void OpenSetup(bool uninstall);
     void OpenSettings(string? page = null);
     void OpenTool(NovaTool tool, string? argument = null);

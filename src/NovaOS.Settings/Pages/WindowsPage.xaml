@@ -12,7 +12,7 @@
         <TextBlock Style="{StaticResource Nova.Body}" Width="56" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Windows.Gap, StringFormat={}{0} px}" />
       </StackPanel>
     </ui:SettingRow>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.overview}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.overview}" />
     <ui:SettingRow Icon="overview" Title="{ui:T set.overviewkey}" Description="{ui:T set.overviewkey.info}">
       <Border Style="{StaticResource Nova.Segments}">
         <StackPanel Orientation="Horizontal">
@@ -26,13 +26,26 @@
             Visibility="{Binding OverviewKeyFailed, Converter={x:Static ui:VisibleConverter.Instance}}">
       <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" Text="{ui:T set.key.taken}" />
     </Border>
+    <ui:SettingRow Icon="dock" Title="{ui:T set.dockkey}" Description="{ui:T set.dockkey.info}">
+      <Border Style="{StaticResource Nova.Segments}">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.ctrlaltd}" IsChecked="{Binding Windows.DockKey, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=CtrlAltD}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.ctrlaltt}" IsChecked="{Binding Windows.DockKey, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=CtrlAltT}" />
+          <RadioButton Style="{StaticResource Nova.Segment}" Content="{ui:T option.none}" IsChecked="{Binding Windows.DockKey, Converter={x:Static ui:EqualsConverter.Instance}, ConverterParameter=None}" />
+        </StackPanel>
+      </Border>
+    </ui:SettingRow>
+    <Border Style="{StaticResource Nova.CardFrame}" BorderBrush="{DynamicResource Nova.Warning}" Margin="0,0,0,8"
+            Visibility="{Binding DockKeyFailed, Converter={x:Static ui:VisibleConverter.Instance}}">
+      <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" Text="{ui:T set.key.taken}" />
+    </Border>
     <ui:SettingRow Icon="dock" Title="{ui:T set.overviewbutton}" Description="{ui:T set.overviewbutton.info}">
       <ui:NovaSwitch IsChecked="{Binding Windows.OverviewButton}" AutomationProperties.Name="{ui:T set.overviewbutton}" />
     </ui:SettingRow>
     <ui:SettingRow Icon="display" Title="{ui:T set.desktopbutton}" Description="{ui:T set.desktopbutton.info}">
       <ui:NovaSwitch IsChecked="{Binding Windows.DesktopButton}" AutomationProperties.Name="{ui:T set.desktopbutton}" />
     </ui:SettingRow>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowsown}" Margin="2,14,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.windowsown}" />
     <ui:SettingRow Icon="external" Title="{ui:T set.multitasking}" Description="{ui:T set.multitasking.info}">
       <Button Content="{ui:T common.openwindows}" Click="OnMultitasking" />
     </ui:SettingRow>

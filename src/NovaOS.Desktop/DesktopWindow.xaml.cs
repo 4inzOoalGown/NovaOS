@@ -43,6 +43,8 @@ public partial class DesktopWindow
     private Point _widgetStart, _widgetOrigin;
     private bool _widgetMoved;
     private DateOnly _calendarDay;
+    private (string Wallpaper, int Width, bool Dark)? _picture;
+    private double _textScale;
 
     public DesktopWindow(INovaShell shell, MonitorInfo monitor, DesktopFiles? files)
     {
@@ -56,7 +58,7 @@ public partial class DesktopWindow
         if (files is not null)
             files.Changed += LayoutIcons;
         shell.Settings.Changed += OnSettingsChanged;
-        ThemeManager.Changed += LoadPicture;
+        ThemeManager.Changed += OnThemeChanged;
         Texts.Changed += RefreshNames;
         shell.Status.PropertyChanged += OnStatusChanged;
         Closed += OnClosed;
@@ -128,7 +130,9 @@ public partial class DesktopWindow
             Core.Settings.IconSize.Large => (72.0, 122.0, 132.0),
             _ => (48.0, 98.0, 106.0),
         };
-        var pixels = DockLayout.Scale(IconSize, Math.Max(_monitor.Scale, 1.5));
+        _textScale = ThemeManager.TextScale;
+        (CellWidth, CellHeight) = (Math.Ceiling(CellWidth * _textScale), Math.Ceiling(CellHeight * _textScale));
+        var pixels = DockLayout.Scale(IconSize * _textScale, Math.Max(_monitor.Scale, 1.5));
         if (_files is not null && _files.IconPixels != pixels)
         {
             _files.IconPixels = pixels;
@@ -217,7 +221,7 @@ public partial class DesktopWindow
         if (!_widgetMoved && Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
             return;
         _widgetMoved = true;
-        var (x, y) = WidgetLayout.Clamp(Area.Width, Area.Height, _widgetOrigin.X + moved.X, _widgetOrigin.Y + moved.Y, _widget.ActualWidth, _widget.ActualHeight);
+        var (x, y) = WidgetLayout.Clamp(Area.Width, Area.Height, _widgetOrigin.X + moved.X, _widgetOrigin.Y + moved.Y, _widget.DesiredSize.Width, _widget.DesiredSize.Height);
         Canvas.SetLeft(_widget, x);
         Canvas.SetTop(_widget, y);
     }
@@ -231,7 +235,7 @@ public partial class DesktopWindow
         widget.ReleaseMouseCapture();
         e.Handled = true;
         if (_widgetMoved)
-            Options.SetWidgetPlace((string)widget.Tag, WidgetLayout.PlaceOf(Area.Width, Canvas.GetLeft(widget), Canvas.GetTop(widget), widget.ActualWidth));
+            Options.SetWidgetPlace((string)widget.Tag, WidgetLayout.PlaceOf(Area.Width, Canvas.GetLeft(widget), Canvas.GetTop(widget), widget.DesiredSize.Width));
     }
 
     private void OnWidgetMenu(object sender, ContextMenuEventArgs e)
@@ -260,13 +264,40 @@ public partial class DesktopWindow
     // Hintergrund und Schriftfarbe
     private void LoadPicture()
     {
+        if (ThemeManager.Current.IsContrast)
+        {
+            _picture = null;
+            Picture.Source = null;
+            LabelBrush = ThemeManager.ToBrush(ThemeManager.Current.Text);
+            LabelBack = ThemeManager.ToBrush(ThemeManager.Current.Background);
+            return;
+        }
         var wallpaper = Options.WallpaperFor(_monitor.Id);
-        Picture.Source = Wallpapers.Load(wallpaper, _monitor.Bounds.Width);
+        ShowPicture(wallpaper, _monitor.Bounds.Width, wallpaper == DesktopSettings.WallpaperAuto && ThemeManager.Current.IsDark);
         var custom = !DesktopSettings.IsBuiltIn(wallpaper);
         var light = wallpaper == DesktopSettings.WallpaperDay
             || (wallpaper is DesktopSettings.WallpaperAuto or DesktopSettings.WallpaperPlain && !ThemeManager.Current.IsDark);
         LabelBrush = ThemeManager.ToBrush(NovaColor.Parse(light ? "#0F172A" : "#F8FAFC"));
         LabelBack = custom ? ThemeManager.ToBrush(NovaColor.Parse("#090C14").WithAlpha(0.5)) : Brushes.Transparent;
+    }
+
+    // Im Hintergrund dekodieren, das bisherige Bild bleibt bis dahin stehen
+    private async void ShowPicture(string wallpaper, int width, bool dark)
+    {
+        var wanted = (wallpaper, width, dark);
+        if (_picture == wanted)
+            return;
+        _picture = wanted;
+        var picture = await Task.Run(() => Wallpapers.Load(wallpaper, width, dark));
+        if (_picture == wanted)
+            Picture.Source = picture;
+    }
+
+    private void OnThemeChanged()
+    {
+        LoadPicture();
+        if (_handle != 0 && _textScale != ThemeManager.TextScale)
+            ApplyOptions();
     }
 
     private void LayoutIcons()
@@ -702,7 +733,7 @@ public partial class DesktopWindow
         if (_files is not null)
             _files.Changed -= LayoutIcons;
         _shell.Settings.Changed -= OnSettingsChanged;
-        ThemeManager.Changed -= LoadPicture;
+        ThemeManager.Changed -= OnThemeChanged;
         Texts.Changed -= RefreshNames;
         _shell.Status.PropertyChanged -= OnStatusChanged;
     }

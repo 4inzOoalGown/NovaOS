@@ -11,7 +11,7 @@
       <TextBlock x:Name="Result" Style="{StaticResource Nova.Caption}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="16,0" />
     </DockPanel>
     <ProgressBar x:Name="Progress" Maximum="1" Margin="0,12,0,0" Visibility="Collapsed" />
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T clean.large}" Margin="2,26,0,4" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T clean.large}" Margin="2,26,0,4" />
     <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T clean.large.info}" TextWrapping="Wrap" TextTrimming="None" Margin="2,0,0,10" />
     <Button x:Name="LargeButton" Content="{ui:T clean.large.scan}" HorizontalAlignment="Left" Click="OnLarge" />
     <TextBlock x:Name="NoLarge" Style="{StaticResource Nova.Caption}" FontSize="13" Text="{ui:T clean.large.none}" Margin="2,10,0,0" Visibility="Collapsed" />
@@ -30,7 +30,7 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowsown}" Margin="2,24,0,10" />
+    <TextBlock Style="{StaticResource Nova.Heading}" Text="{ui:T set.group.windowsown}" Margin="2,24,0,10" />
     <ui:SettingRow Icon="external" Title="{ui:T windows.storage}" Description="{ui:T clean.windows.info}">
       <Button Content="{ui:T common.openwindows}" Click="OnWindows" />
     </ui:SettingRow>

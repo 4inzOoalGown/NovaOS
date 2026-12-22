@@ -226,6 +226,8 @@ public sealed class WindowTests
         Assert.Null(KeyChord.Of(LauncherKey.None));
         Assert.Equal(new KeyChord(true, true, false, 0x57), KeyChord.Of(OverviewKey.CtrlAltW));
         Assert.Null(KeyChord.Of(OverviewKey.None));
+        Assert.Equal(new KeyChord(true, true, false, 0x44), KeyChord.Of(DockKey.CtrlAltD));
+        Assert.Null(KeyChord.Of(DockKey.None));
         Assert.All(Enum.GetValues<OverviewKey>(), key => Assert.NotEqual(KeyChord.Of(LauncherKey.CtrlAltSpace), KeyChord.Of(key)));
     }
 
