@@ -1,0 +1,267 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Threading;
+using NovaOS.Core;
+using NovaOS.Core.Apps;
+using NovaOS.Core.Diagnostics;
+using NovaOS.Core.Layout;
+using NovaOS.Core.Localization;
+using NovaOS.Core.Settings;
+using NovaOS.Dock;
+using NovaOS.Launcher;
+using NovaOS.Native.Shell;
+using NovaOS.Native.Windows;
+using NovaOS.Settings;
+using NovaOS.UI.Controls;
+using NovaOS.UI.Services;
+using NovaOS.UI.Theming;
+
+namespace NovaOS.Desktop;
+
+// Verbindet Desktop, Dock, Startmenü und Einstellungen
+public sealed class NovaShell : INovaShell, IDisposable
+{
+    private static readonly CultureInfo SystemLanguage = CultureInfo.CurrentUICulture;
+
+    private readonly Dispatcher _dispatcher;
+    private readonly SystemMessages _messages;
+    private readonly List<DockWindow> _docks = [];
+    private readonly List<DesktopWindow> _desktops = [];
+    private DockViewModel? _dockModel;
+    private DesktopFiles? _files;
+    private LauncherWindow? _launcher;
+    private SettingsWindow? _settingsWindow;
+    private bool _exiting;
+
+    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher)
+    {
+        _dispatcher = dispatcher;
+        IsSafeMode = safeMode;
+        Settings = new SettingsStore(paths.Settings);
+        Log.Info($"Einstellungen: {Settings.Origin}");
+        ApplyLanguage();
+        ThemeManager.Apply(Settings.Current.Appearance);
+        if (safeMode)
+            Motion.IsEnabled = false;
+
+        Apps = new AppService(Settings, new LaunchHistory(paths.History), dispatcher);
+        Windows = new WindowService(dispatcher);
+        Status = new StatusService(Settings, dispatcher);
+        _messages = new SystemMessages();
+        _messages.HotKeyPressed += ToggleLauncher;
+        _messages.ScreenChanged += UpdateScreens;
+        _messages.SystemThemeChanged += () => ThemeManager.Apply(Settings.Current.Appearance);
+        Settings.Changed += OnSettingsChanged;
+    }
+
+    public SettingsStore Settings { get; }
+    public AppService Apps { get; }
+    public WindowService Windows { get; }
+    public StatusService Status { get; }
+    public bool IsSafeMode { get; }
+    public bool HotKeyFailed { get; private set; }
+
+    public async Task StartAsync(string? page)
+    {
+        RegisterHotKey();
+        _dockModel = new DockViewModel(this);
+        _launcher = new LauncherWindow(this);
+        UpdateScreens();
+        Windows.Refresh();
+
+        if (IsSafeMode)
+            OpenSettings("backup");
+        else if (page is not null)
+            OpenSettings(page);
+
+        await Apps.ReloadAsync(force: true);
+        if (Settings.Current.FirstRun)
+        {
+            Apps.PinDefaults();
+            Settings.Current.FirstRun = false;
+            Settings.SaveSoon();
+            if (!IsSafeMode)
+                new WelcomeWindow(this).Show();
+        }
+        Log.Info("NovaOS bereit");
+    }
+
+    public void ToggleLauncher()
+    {
+        if (_launcher is null)
+            return;
+        if (_launcher.IsVisible)
+        {
+            _launcher.Hide();
+            return;
+        }
+        var (x, y) = WindowActions.Cursor();
+        var monitors = Monitors.All();
+        var under = monitors.FirstOrDefault(monitor => monitor.Bounds.Contains(x, y)) ?? monitors[0];
+        var dock = _docks.FirstOrDefault(window => window.Monitor.Id == under.Id) ?? _docks.FirstOrDefault();
+        var edge = Settings.Current.Dock.Edge;
+        if (dock is not null)
+            _launcher.Open(dock.Bounds, dock.Monitor, edge, dock.LauncherAnchor);
+        else
+            _launcher.Open(DockLayout.Strip(under.WorkArea, DockEdge.Bottom, 0, under.Scale), under, DockEdge.Bottom, (under.Bounds.Left + under.Bounds.Right) / 2);
+        _ = Apps.ReloadAsync();
+    }
+
+    public void CloseLauncher() => _launcher?.Hide();
+
+    public void OpenSettings(string? page = null)
+    {
+        if (_settingsWindow is null)
+        {
+            _settingsWindow = new SettingsWindow(this);
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        }
+        _settingsWindow.ShowPage(page);
+        _settingsWindow.Show();
+        if (_settingsWindow.WindowState == WindowState.Minimized)
+            _settingsWindow.WindowState = WindowState.Normal;
+        _settingsWindow.Activate();
+    }
+
+    public void Open(string target)
+    {
+        if (!ShellActions.Open(target))
+            NovaDialog.Inform(Texts.Get("shell.openfailed"), target);
+    }
+
+    public void Power(PowerAction action)
+    {
+        var key = $"power.{action.ToString().ToLowerInvariant()}";
+        if (PowerActions.NeedsConfirmation(action) && !NovaDialog.Confirm(Texts.Get(key), Texts.Get("power.confirm"), Texts.Get(key)))
+            return;
+        Settings.Flush();
+        if (!PowerActions.Run(action))
+            NovaDialog.Inform(Texts.Get(key), Texts.Get("power.failed"));
+    }
+
+    public void Exit()
+    {
+        if (_exiting)
+            return;
+        _exiting = true;
+        _dispatcher.BeginInvoke(() => Application.Current.Shutdown());
+    }
+
+    // Aufräumen und Speichern
+    public void Dispose()
+    {
+        _exiting = true;
+        Settings.Changed -= OnSettingsChanged;
+        foreach (var dock in _docks)
+            Try(dock.Close);
+        foreach (var desktop in _desktops)
+            Try(desktop.Close);
+        Try(() => _launcher?.CloseForever());
+        Try(() => _settingsWindow?.Close());
+        _dockModel?.Dispose();
+        _files?.Dispose();
+        _messages.Dispose();
+        Status.Dispose();
+        Windows.Dispose();
+        Apps.Dispose();
+        Settings.Dispose();
+    }
+
+    // Fenster an die vorhandenen Bildschirme anpassen
+    private void UpdateScreens()
+    {
+        if (_exiting || _dockModel is null)
+            return;
+        var monitors = Monitors.All();
+        var dock = Settings.Current.Dock;
+        var docks = dock.Enabled ? monitors.Where(monitor => dock.AllMonitors || monitor.IsPrimary).ToList() : [];
+        Match(_docks, docks, window => window.Monitor.Id, (window, monitor) => window.MoveToMonitor(monitor), monitor =>
+        {
+            var window = new DockWindow(this, _dockModel, monitor);
+            window.Placed += PlaceDesktops;
+            window.FullscreenChanged += () => Status.Pause(_docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered));
+            return window;
+        });
+
+        var desktops = Settings.Current.Desktop.Enabled && !IsSafeMode ? monitors : [];
+        if (desktops.Count > 0)
+            _files ??= new DesktopFiles(Apps, _dispatcher);
+        Match(_desktops, desktops, window => window.Monitor.Id, (_, _) => { },
+            monitor => new DesktopWindow(this, monitor, monitor.IsPrimary ? _files : null));
+        PlaceDesktops();
+    }
+
+    // Symbole und Widgets weichen Taskleiste und Dock aus
+    private void PlaceDesktops()
+    {
+        if (_desktops.Count == 0)
+            return;
+        var dock = Settings.Current.Dock;
+        foreach (var monitor in Monitors.All())
+        {
+            var area = monitor.WorkArea;
+            if (!dock.AutoHide && _docks.FirstOrDefault(window => window.Monitor.Id == monitor.Id) is { } window)
+                area = DockLayout.Remaining(area, window.Bounds, dock.Edge);
+            _desktops.FirstOrDefault(desktop => desktop.Monitor.Id == monitor.Id)?.MoveToMonitor(monitor, area);
+        }
+    }
+
+    private static void Match<T>(List<T> windows, List<MonitorInfo> monitors, Func<T, string> idOf, Action<T, MonitorInfo> move, Func<MonitorInfo, T> create) where T : Window
+    {
+        foreach (var window in windows.Where(window => monitors.All(monitor => monitor.Id != idOf(window))).ToArray())
+        {
+            windows.Remove(window);
+            window.Close();
+        }
+        foreach (var monitor in monitors)
+        {
+            if (windows.FirstOrDefault(window => idOf(window) == monitor.Id) is { } existing)
+            {
+                move(existing, monitor);
+                continue;
+            }
+            var window = create(monitor);
+            windows.Add(window);
+            window.Show();
+        }
+    }
+
+    private void OnSettingsChanged(object? section, string? property)
+    {
+        if (section is null or AppearanceSettings)
+        {
+            if (property is null or nameof(AppearanceSettings.Language))
+                ApplyLanguage();
+            ThemeManager.Apply(Settings.Current.Appearance);
+        }
+        if (section is null || property is nameof(DockSettings.Enabled) or nameof(DockSettings.AllMonitors))
+            UpdateScreens();
+        if (section is null || property == nameof(LauncherSettings.Key))
+            RegisterHotKey();
+    }
+
+    private void RegisterHotKey()
+    {
+        HotKeyFailed = !_messages.Register(Settings.Current.Launcher.Key);
+        if (HotKeyFailed)
+            Log.Error($"Tastenkombination belegt: {Settings.Current.Launcher.Key}");
+    }
+
+    private void ApplyLanguage()
+    {
+        Texts.Use(Settings.Current.Appearance.Language, SystemLanguage);
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = Texts.Culture;
+    }
+
+    private static void Try(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception error)
+        {
+            Log.Error("Fehler beim Beenden", error);
+        }
+    }
+}

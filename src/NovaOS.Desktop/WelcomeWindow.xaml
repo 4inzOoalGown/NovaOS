@@ -1,0 +1,18 @@
+<ui:NovaWindow x:Class="NovaOS.Desktop.WelcomeWindow"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="https://novaos/ui"
+               Title="NovaOS" Width="620" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="44,12,44,36">
+    <ui:NovaLogo Size="84" HorizontalAlignment="Left" />
+    <TextBlock Style="{StaticResource Nova.Title}" FontSize="30" Text="{ui:T welcome.title}" Margin="0,18,0,6" />
+    <TextBlock Style="{StaticResource Nova.Body}" Foreground="{DynamicResource Nova.TextMuted}" Text="{ui:T welcome.text}" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,22" />
+    <ui:SettingRow Icon="shield" Title="{ui:T welcome.safe}" Description="{ui:T welcome.safe.info}" />
+    <ui:SettingRow Icon="apps" Title="{ui:T welcome.start}" Description="{ui:T welcome.start.info}" />
+    <ui:SettingRow Icon="signout" Title="{ui:T welcome.exit}" Description="{ui:T welcome.exit.info}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+      <Button Content="{ui:T desktop.personalize}" Click="OnPersonalize" />
+      <Button Style="{StaticResource Nova.AccentButton}" Content="{ui:T welcome.go}" IsDefault="True" IsCancel="True" MinWidth="130" Margin="10,0,0,0" Click="OnGo" />
+    </StackPanel>
+  </StackPanel>
+</ui:NovaWindow>
