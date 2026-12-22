@@ -48,7 +48,7 @@ public sealed class GamingTests : IDisposable
     public void Steam_games_are_found_in_all_libraries()
     {
         var second = At("zweite");
-        Write($$""" "libraryfolders" { "0" { "path" "{{At("steam")}}" } "1" { "path" "{{second}}" } "2" { "path" "relativ" } } """, "steam", "steamapps", "libraryfolders.vdf");
+        Write($$""" "libraryfolders" { "0" { "path" "{{At("steam").Replace(@"\", @"\\")}}" } "1" { "path" "{{second.Replace(@"\", @"\\")}}" } "2" { "path" "relativ" } } """, "steam", "steamapps", "libraryfolders.vdf");
         Write(Manifest("10", "Spiel Eins", "eins"), "steam", "steamapps", "appmanifest_10.acf");
         Write(Manifest("20", "Spiel Zwei", "zwei", 6), "zweite", "steamapps", "appmanifest_20.acf");
         Write(Manifest("30", "Nicht fertig", "drei", 1026), "zweite", "steamapps", "appmanifest_30.acf");
