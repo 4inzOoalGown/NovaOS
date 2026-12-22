@@ -29,7 +29,7 @@ public sealed class DesignTile(Design design, string title, bool isOwn) : Observ
 
 public partial class AppearancePage
 {
-    private static readonly string[] Accents = ["#8B5CF6", "#6366F1", "#3B82F6", "#22D3EE", "#10B981", "#F59E0B", "#F43F5E"];
+    public static readonly string[] Accents = ["#8B5CF6", "#6366F1", "#3B82F6", "#22D3EE", "#10B981", "#F59E0B", "#F43F5E"];
     private List<DesignTile> _tiles = [];
 
     public AppearancePage()

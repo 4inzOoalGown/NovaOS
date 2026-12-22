@@ -13,6 +13,9 @@
         </StackPanel>
       </StackPanel>
     </Border>
+    <ui:SettingRow Icon="star" Title="{ui:T welcome.again}" Description="{ui:T welcome.again.info}">
+      <Button Content="{ui:T welcome.again.button}" Click="OnWelcome" />
+    </ui:SettingRow>
     <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T about.preview}" Margin="2,14,0,10" />
     <Border Style="{StaticResource Nova.CardFrame}">
       <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" LineHeight="22" Text="{ui:T about.preview.info}" />

@@ -13,6 +13,7 @@ using NovaOS.Core.Localization;
 using NovaOS.Core.Notifications;
 using NovaOS.Core.Restore;
 using NovaOS.Core.Settings;
+using NovaOS.Core.Setup;
 using NovaOS.Core.Store;
 using NovaOS.Core.Updates;
 using NovaOS.Core.Windowing;
@@ -122,15 +123,35 @@ public sealed class NovaShell : INovaShell, IDisposable
             Settings.Current.FirstRun = false;
             Settings.SaveSoon();
             if (!IsSafeMode)
-                new WelcomeWindow(this).Show();
+                OpenWelcome();
         }
         Log.Info("NovaOS bereit");
+    }
+
+    public void OpenWelcome()
+    {
+        if (Application.Current.Windows.OfType<WelcomeWindow>().FirstOrDefault() is { } open)
+            Present(open);
+        else
+            Present(new WelcomeWindow(this));
+    }
+
+    // Setup beendet NovaOS selbst, sobald es nötig ist
+    public void OpenSetup(bool uninstall)
+    {
+        if (System.Setup is { } setup && !ShellActions.Open(setup, arguments: uninstall ? SetupOptions.UninstallName : null))
+            NovaDialog.Inform(Texts.Get("shell.openfailed"), setup);
     }
 
     public void ToggleLauncher()
     {
         if (_launcher is null)
             return;
+        if (!IsOn(NovaModule.Launcher))
+        {
+            OpenSettings();
+            return;
+        }
         _overview.Close();
         if (_launcher.IsVisible)
         {
@@ -168,8 +189,15 @@ public sealed class NovaShell : INovaShell, IDisposable
         Present(_settingsWindow);
     }
 
+    private bool IsOn(NovaModule module) => NovaModules.IsOn(Settings.Current, module);
+
     public void OpenTool(NovaTool tool, string? argument = null)
     {
+        if (!IsOn(ModuleOf(tool)))
+        {
+            OpenSettings("modules");
+            return;
+        }
         switch (tool)
         {
             case NovaTool.Explorer:
@@ -193,6 +221,8 @@ public sealed class NovaShell : INovaShell, IDisposable
         Present(_tools[tool]);
     }
 
+    private static NovaModule ModuleOf(NovaTool tool) => Enum.Parse<NovaModule>(tool.ToString());
+
     private T Tool<T>(NovaTool tool, Func<T> create) where T : Window
     {
         if (_tools.TryGetValue(tool, out var open))
@@ -213,7 +243,7 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void Open(string target)
     {
-        if (Settings.Current.Explorer.OpenFolders && Path.IsPathFullyQualified(target) && Directory.Exists(target))
+        if (Settings.Current.Explorer.OpenFolders && IsOn(NovaModule.Explorer) && Path.IsPathFullyQualified(target) && Directory.Exists(target))
         {
             OpenTool(NovaTool.Explorer, target);
             return;
@@ -373,15 +403,25 @@ public sealed class NovaShell : INovaShell, IDisposable
                 ApplyLanguage();
             ThemeManager.Apply(Settings.Current.Appearance);
         }
+        if (section is null or ModuleSettings)
+            CloseUnused();
         if (section is null || property is nameof(DockSettings.Enabled) or nameof(DockSettings.AllMonitors))
             UpdateScreens();
-        if (section is null || property is nameof(LauncherSettings.Key) or nameof(WindowSettings.OverviewKey))
+        if (section is null or ModuleSettings || property is nameof(LauncherSettings.Key) or nameof(WindowSettings.OverviewKey))
             RegisterHotKeys();
+    }
+
+    private void CloseUnused()
+    {
+        if (!IsOn(NovaModule.Launcher))
+            CloseLauncher();
+        foreach (var tool in _tools.Where(tool => !IsOn(ModuleOf(tool.Key))).Select(tool => tool.Value).ToArray())
+            tool.Close();
     }
 
     private void RegisterHotKeys()
     {
-        HotKeyFailed = !_messages.Register(LauncherKeyId, KeyChord.Of(Settings.Current.Launcher.Key));
+        HotKeyFailed = !_messages.Register(LauncherKeyId, KeyChord.Of(IsOn(NovaModule.Launcher) ? Settings.Current.Launcher.Key : LauncherKey.None));
         if (HotKeyFailed)
             Log.Error($"Tastenkombination belegt: {Settings.Current.Launcher.Key}");
         OverviewKeyFailed = !_messages.Register(OverviewKeyId, KeyChord.Of(Settings.Current.Windows.OverviewKey));

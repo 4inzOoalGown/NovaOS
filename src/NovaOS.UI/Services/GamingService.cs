@@ -71,7 +71,7 @@ public sealed class GamingService : IDisposable
     {
         if (_disposed)
             return;
-        _timer.IsEnabled = _settings.Current.Gaming.Detect && Games.Count > 0;
+        _timer.IsEnabled = _settings.Current.Gaming.Detect && NovaModules.IsOn(_settings.Current, NovaModule.Gaming) && Games.Count > 0;
         if (!_timer.IsEnabled)
             _tracker.End();
         Changed?.Invoke();
@@ -204,7 +204,7 @@ public sealed class GamingService : IDisposable
 
     private void OnSettingsChanged(object? section, string? property)
     {
-        if (section is not (null or GamingSettings))
+        if (section is not (null or GamingSettings or ModuleSettings))
             return;
         Refresh();
         if (IsModeOn || Running is not null)

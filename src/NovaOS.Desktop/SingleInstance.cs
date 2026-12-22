@@ -1,16 +1,18 @@
+using NovaOS.Native.Windows;
+
 namespace NovaOS.Desktop;
 
 // Nur eine Instanz je Anmeldung
 public sealed class SingleInstance : IDisposable
 {
-    private readonly EventWaitHandle _show = new(false, EventResetMode.AutoReset, @"Local\NovaOS.Show");
-    private readonly EventWaitHandle _exit = new(false, EventResetMode.AutoReset, @"Local\NovaOS.Exit");
+    private readonly EventWaitHandle _show = new(false, EventResetMode.AutoReset, RunningNova.ShowName);
+    private readonly EventWaitHandle _exit = new(false, EventResetMode.AutoReset, RunningNova.ExitName);
     private readonly Mutex _mutex;
     private readonly List<RegisteredWaitHandle> _waits = [];
 
     private readonly bool _isFirst;
 
-    public SingleInstance() => _mutex = new Mutex(true, @"Local\NovaOS.Instance", out _isFirst);
+    public SingleInstance() => _mutex = new Mutex(true, RunningNova.MutexName, out _isFirst);
 
     public bool IsFirst => _isFirst;
 

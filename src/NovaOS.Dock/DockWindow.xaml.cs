@@ -184,6 +184,7 @@ public partial class DockWindow
         ((FrameworkElement)ClockButton.Content).Margin = vertical ? new Thickness(0) : new Thickness(10, 0, 10, 0);
         DateText.Visibility = vertical && options.Size < 64 ? Visibility.Collapsed : Visibility.Visible;
         var windows = _shell.Settings.Current.Windows;
+        StartButton.Visibility = NovaModules.IsOn(_shell.Settings.Current, NovaModule.Launcher) ? Visibility.Visible : Visibility.Collapsed;
         OverviewButton.Visibility = windows.OverviewButton ? Visibility.Visible : Visibility.Collapsed;
         DesktopButton.Visibility = windows.DesktopButton ? Visibility.Visible : Visibility.Collapsed;
         (DesktopButton.Width, DesktopButton.Height) = vertical ? (CellSize, 14.0) : (14.0, CellSize);
@@ -201,7 +202,7 @@ public partial class DockWindow
 
     private void OnSettingsChanged(object? section, string? property)
     {
-        if (section is WindowSettings)
+        if (section is WindowSettings or ModuleSettings)
             Arrange();
         if (section is not (null or DockSettings) || property == nameof(DockSettings.Pinned))
             return;
@@ -466,10 +467,9 @@ public partial class DockWindow
         menu.Add("tile", Texts.Get("dock.tile"), () => _shell.Windows.Tile(_monitor));
         menu.AddSeparator();
         menu.Add("settings", Texts.Get("dock.settings"), () => _shell.OpenSettings("dock"));
-        menu.Add("gamepad", "Nova Gaming Hub", () => _shell.OpenTool(NovaTool.Gaming));
-        menu.Add("store", "Nova Store", () => _shell.OpenTool(NovaTool.Store));
-        menu.Add("restart", "Nova Update", () => _shell.OpenTool(NovaTool.Update));
-        menu.Add("cpu", "Nova Monitor", () => _shell.OpenTool(NovaTool.Monitor));
+        foreach (var (module, tool) in new[] { (NovaModule.Gaming, NovaTool.Gaming), (NovaModule.Store, NovaTool.Store), (NovaModule.Update, NovaTool.Update), (NovaModule.Monitor, NovaTool.Monitor) })
+            if (NovaModules.IsOn(_shell.Settings.Current, module))
+                menu.Add(ModuleInfo.Icon(module), ModuleInfo.Title(module), () => _shell.OpenTool(tool));
         menu.Add("external", Texts.Get("dock.taskmanager"), () => _shell.Open("taskmgr.exe"));
         menu.AddSeparator();
         menu.Add("signout", Texts.Get("shell.exit"), _shell.Exit);

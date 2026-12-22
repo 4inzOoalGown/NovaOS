@@ -11,4 +11,6 @@ public partial class AboutPage
         var version = typeof(AboutPage).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
         Loaded += (_, _) => Version.Text = Texts.Format("about.version", version);
     }
+
+    private void OnWelcome(object sender, System.Windows.RoutedEventArgs e) => ((SettingsViewModel)DataContext).Shell.OpenWelcome();
 }

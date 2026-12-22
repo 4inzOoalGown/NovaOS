@@ -656,6 +656,7 @@ public partial class DesktopWindow
             FillWallpaperMenu(menu.AddSubmenu("image", Texts.Get("desktop.wallpaper.monitor")));
         menu.Add("palette", Texts.Get("desktop.personalize"), () => _shell.OpenSettings("appearance"));
         menu.Add("display", Texts.Get("windows.display"), () => _shell.Open("ms-settings:display"));
+        menu.Add("settings", Texts.Get("settings.title"), () => _shell.OpenSettings());
         menu.AddSeparator();
         menu.Add("signout", Texts.Get("shell.exit"), _shell.Exit);
     }

@@ -334,9 +334,12 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="CheckBox">
-          <Border x:Name="Box" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource Nova.TextMuted}" Background="Transparent">
-            <ui:NovaIcon x:Name="Mark" Kind="check" Size="14" Foreground="{DynamicResource Nova.OnAccent}" Visibility="Hidden" />
-          </Border>
+          <DockPanel Background="Transparent">
+            <Border x:Name="Box" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource Nova.TextMuted}" Background="Transparent">
+              <ui:NovaIcon x:Name="Mark" Kind="check" Size="14" Foreground="{DynamicResource Nova.OnAccent}" Visibility="Hidden" />
+            </Border>
+            <ContentPresenter x:Name="Label" Margin="12,0,0,0" VerticalAlignment="Center" />
+          </DockPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Nova.Accent}" />
@@ -346,8 +349,11 @@
               <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Nova.Accent}" />
               <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
             </Trigger>
+            <Trigger Property="HasContent" Value="False">
+              <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.25" />
+              <Setter TargetName="Box" Property="Opacity" Value="0.25" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

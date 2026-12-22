@@ -353,7 +353,7 @@ public sealed class LauncherViewModel : ObservableObject
     private void Search()
     {
         Results.Clear();
-        foreach (var result in SearchEngine.Search(Query, _shell.Apps.Catalog, _shell.Apps.History.CountOf, culture: Texts.Culture, windows: _shell.Windows.Windows))
+        foreach (var result in SearchEngine.Search(Query, _shell.Apps.Catalog, _shell.Apps.History.CountOf, culture: Texts.Culture, windows: _shell.Windows.Windows, shows: target => NovaModules.Shows(_shell.Settings.Current, target)))
             Results.Add(new ResultItem(result, result.App is null ? null : ItemOf(result.App.Id), _shell.Apps));
         Selected = Results.Count > 0 ? 0 : -1;
         SearchFiles(Query);

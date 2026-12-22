@@ -156,6 +156,11 @@ public partial class BackupPage
     // Vollständig entfernen
     private void OnRemove(object sender, RoutedEventArgs e)
     {
+        if (Model.Shell.System.Setup is not null)
+        {
+            Model.Shell.OpenSetup(uninstall: true);
+            return;
+        }
         var folder = Path.GetDirectoryName(Model.Shell.System.Program);
         if (!NovaDialog.Confirm(Texts.Get("restore.remove"), Texts.Format("restore.remove.confirm", folder), Texts.Get("restore.remove.button")))
             return;

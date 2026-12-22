@@ -3,6 +3,8 @@ using NovaOS.Core;
 using NovaOS.Core.Changes;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Localization;
+using NovaOS.Core.Setup;
+using NovaOS.Native.Setup;
 using NovaOS.UI.Controls;
 
 namespace NovaOS.UI.Services;
@@ -21,6 +23,10 @@ public sealed class SystemService
     public WindowsChanges Changes { get; }
     public StartupSwitch Startup { get; }
     public string Program { get; } = Environment.ProcessPath ?? "";
+
+    // Setup dieser Installation, null = NovaOS läuft aus einem entpackten Ordner
+    public string? Setup => Path.GetDirectoryName(Program) is { } folder && InstalledNova.IsAt(new InstalledNova().Read(), folder)
+        && Path.Combine(folder, Package.Setup) is var setup && File.Exists(setup) ? setup : null;
 
     // Alles, was NovaOS an Windows geändert hat. Kept = von anderer Seite geändert
     public (bool Complete, int Kept) UndoAll()

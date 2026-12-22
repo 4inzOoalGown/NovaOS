@@ -26,6 +26,8 @@ public interface INovaShell
     void ToggleLauncher();
     void ToggleOverview();
     void CloseLauncher();
+    void OpenWelcome();
+    void OpenSetup(bool uninstall);
     void OpenSettings(string? page = null);
     void OpenTool(NovaTool tool, string? argument = null);
     void Open(string target);

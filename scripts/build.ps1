@@ -41,9 +41,19 @@ try {
         $name = "NovaOS-$version-win-x64"
         $folder = Join-Path $artifacts $name
         if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+        Invoke-Step 'Setup veröffentlichen' { dotnet publish src/NovaOS.Installer -c Release -r win-x64 --self-contained -p:DebugType=none -o $folder --nologo }
         Invoke-Step 'Veröffentlichen' { dotnet publish src/NovaOS.Desktop -c Release -r win-x64 --self-contained -p:DebugType=none -o $folder --nologo }
         Copy-Item (Join-Path $root 'docs/INSTALLATION.md') (Join-Path $folder 'LIESMICH.md')
         Copy-Item (Join-Path $root 'docs/DRITTANBIETER.md') (Join-Path $folder 'DRITTANBIETER.md')
+        $files = Get-ChildItem $folder -Recurse -File | ForEach-Object {
+            [ordered] @{
+                path = $_.FullName.Substring($folder.Length + 1).Replace('\', '/')
+                size = $_.Length
+                hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            }
+        }
+        $list = [ordered] @{ version = $version; files = @($files) } | ConvertTo-Json -Depth 4
+        [IO.File]::WriteAllText((Join-Path $folder 'NovaOS.files.json'), $list)
         $zip = "$folder.zip"
         if (Test-Path $zip) { Remove-Item $zip }
         Compress-Archive -Path $folder -DestinationPath $zip

@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.4" />
     <ProjectReference Include="..\..\src\NovaOS.Desktop\NovaOS.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\NovaOS.Installer\NovaOS.Installer.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

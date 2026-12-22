@@ -14,7 +14,7 @@ public static class SearchEngine
 {
     private static readonly string[] Uninstallers = ["uninstall", "deinstall"];
 
-    public static List<SearchResult> Search(string query, AppCatalog catalog, Func<string, int>? launches = null, int limit = 12, CultureInfo? culture = null, IReadOnlyList<WindowInfo>? windows = null)
+    public static List<SearchResult> Search(string query, AppCatalog catalog, Func<string, int>? launches = null, int limit = 12, CultureInfo? culture = null, IReadOnlyList<WindowInfo>? windows = null, Func<string, bool>? shows = null)
     {
         var results = new List<SearchResult>();
         if (string.IsNullOrWhiteSpace(query))
@@ -43,7 +43,7 @@ public static class SearchEngine
                 results.Add(new SearchResult(SearchKind.Window, window.Title, score - 60, Window: window.Handle));
         }
 
-        foreach (var link in SettingsIndex.Links)
+        foreach (var link in SettingsIndex.Links.Where(link => shows?.Invoke(link.Target) ?? true))
         {
             var score = Math.Max(TextMatch.Score(link.Title, query),
                 Texts.Get(link.KeywordsKey).Split(',', StringSplitOptions.TrimEntries).Max(word => TextMatch.Score(word, query) - 60));

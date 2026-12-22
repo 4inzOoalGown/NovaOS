@@ -5,7 +5,7 @@ using NovaOS.Core.Settings;
 
 namespace NovaOS.Core.Restore;
 
-public enum SnapshotReason { Daily, Import, Reset, Restore, Manual }
+public enum SnapshotReason { Daily, Import, Reset, Restore, Manual, Setup }
 
 public sealed record Snapshot(string Path, DateTime Time, SnapshotReason Reason);
 

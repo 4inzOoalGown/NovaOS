@@ -87,7 +87,7 @@
     </Border.ContextMenu>
     <local:DockBar x:Name="Bar" Margin="5">
       <StackPanel x:Name="Apps">
-        <Button x:Name="StartButton" Style="{StaticResource DockButton}" Click="OnStart"
+        <Button x:Name="StartButton" x:FieldModifier="public" Style="{StaticResource DockButton}" Click="OnStart"
                 ToolTip="{ui:T launcher.title}" AutomationProperties.Name="{ui:T launcher.title}">
           <ui:NovaLogo Size="{Binding IconSize, ElementName=Self}" />
         </Button>

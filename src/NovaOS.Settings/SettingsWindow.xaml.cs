@@ -1,5 +1,7 @@
 using System.Windows.Controls;
 using System.Windows.Data;
+using NovaOS.Core.Search;
+using NovaOS.Core.Settings;
 using NovaOS.Settings.Pages;
 using NovaOS.UI.Controls;
 using NovaOS.UI.Services;
@@ -16,7 +18,12 @@ public partial class SettingsWindow
         _model = new SettingsViewModel(shell);
         InitializeComponent();
         DataContext = _model;
-        Closed += (_, _) => _model.Detach();
+        shell.Settings.Changed += OnSettingsChanged;
+        Closed += (_, _) =>
+        {
+            shell.Settings.Changed -= OnSettingsChanged;
+            _model.Detach();
+        };
         foreach (var page in SettingsViewModel.Pages)
         {
             var title = new TextBlock { VerticalAlignment = System.Windows.VerticalAlignment.Center };
@@ -28,11 +35,31 @@ public partial class SettingsWindow
             item.SetBinding(System.Windows.Automation.AutomationProperties.NameProperty, TitleOf(page));
             Navigation.Items.Add(item);
         }
+        ShowModules();
         ShowPage(null);
     }
 
+    private void OnSettingsChanged(object? section, string? property)
+    {
+        if (section is null or ModuleSettings)
+            ShowModules();
+    }
+
+    // Seiten ausgeschalteter Bestandteile ausblenden
+    private void ShowModules()
+    {
+        foreach (ListBoxItem item in Navigation.Items)
+            item.Visibility = Shows(((PageLink)item.Tag).Id) ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        if (Navigation.SelectedItem is ListBoxItem { Visibility: not System.Windows.Visibility.Visible })
+            ShowPage("modules");
+    }
+
+    private bool Shows(string page) => NovaModules.Shows(_model.Shell.Settings.Current, SettingsIndex.NovaPrefix + page);
+
     public void ShowPage(string? id)
     {
+        if (id is not null && !Shows(id))
+            id = "modules";
         var index = Navigation.Items.Cast<ListBoxItem>().ToList().FindIndex(item => ((PageLink)item.Tag).Id == id);
         if (index >= 0 || Navigation.SelectedIndex < 0)
             Navigation.SelectedIndex = Math.Max(0, index);
@@ -57,6 +84,7 @@ public partial class SettingsWindow
             "privacy" => new PrivacyPage(),
             "energy" => new EnergyPage(),
             "clean" => new CleanPage(),
+            "modules" => new ModulesPage(),
             "backup" => new BackupPage(),
             _ => new AboutPage(),
         };

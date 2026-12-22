@@ -35,9 +35,10 @@ public sealed class NovaSettings
     public NotificationSettings Notifications { get; set; } = new();
     public ExplorerSettings Explorer { get; set; } = new();
     public GamingSettings Gaming { get; set; } = new();
+    public ModuleSettings Modules { get; set; } = new();
 
     [JsonIgnore]
-    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer, Gaming];
+    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer, Gaming, Modules];
 
     // Ungültige Werte korrigieren
     public void Normalize()
@@ -51,6 +52,8 @@ public sealed class NovaSettings
         Notifications ??= new();
         Explorer ??= new();
         Gaming ??= new();
+        Modules ??= new();
+        Modules.Off = (Modules.Off ?? []).Where(module => !NovaModules.IsRequired(module) && module is not (NovaModule.Desktop or NovaModule.Dock)).Distinct().ToList();
         Gaming.Plan = Guid.TryParse(Gaming.Plan, out var plan) ? plan.ToString() : "";
         Explorer.Favorites = (Explorer.Favorites ?? []).Where(path => !string.IsNullOrWhiteSpace(path)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
@@ -68,6 +71,8 @@ public sealed class NovaSettings
         Desktop.WidgetPlaces ??= [];
         Desktop.Notes = (Desktop.Notes ?? "") is { Length: > DesktopSettings.MaxNotes } notes ? notes[..DesktopSettings.MaxNotes] : Desktop.Notes ?? "";
         Windows.Gap = Math.Clamp(Windows.Gap, 0, WindowSettings.MaxGap);
+        if (!NovaModules.IsUsable(NovaModules.Active(this)))
+            Dock.Enabled = true;
     }
 }
 
