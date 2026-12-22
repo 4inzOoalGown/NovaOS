@@ -11,7 +11,7 @@ Diese Seite erklärt, wie NovaOS startet und wie die Teile zusammenspielen. Im Q
    - fragt die Speicherkarte ab (INT 15h, E820),
    - liest den Kernel in 32-KiB-Blöcken unter 1 MiB und kopiert sie im Unreal Mode nach `0x100000`,
    - wechselt in den Protected Mode, prüft die Prüfsumme und springt in den Kernel.
-4. **Kernel** (`kernel/arch/x86/entry.asm`) löscht den BSS-Bereich, setzt den Stack und ruft `kernel_main` auf.
+4. **Kernel** (`kernel/arch/x86/entry.asm`) löscht den BSS-Bereich, schaltet Paging ein, springt an seine virtuelle Adresse, setzt den Stack und ruft `kernel_main` auf.
 5. **`kernel_main`** (`kernel/core/main.c`) richtet die Komponenten ein und startet das Terminal.
 
 ## Abbild
@@ -34,9 +34,9 @@ Die ersten 16 Bytes des Kernels:
 | 0 | Kennung `NOVK` |
 | 4 | Prüfsumme, damit die Summe aller 32-Bit-Wörter 0 ergibt |
 | 8 | Größe in Bytes |
-| 12 | Einsprungadresse |
+| 12 | Einsprungadresse (physisch) |
 
-## Speicher
+## Physischer Speicher
 
 | Adresse | Inhalt |
 | --- | --- |
@@ -45,9 +45,36 @@ Die ersten 16 Bytes des Kernels:
 | `0x00008000` | Stufe 2 |
 | `0x00010000` | Lesepuffer, 32 KiB |
 | `0x000B8000` | VGA-Textspeicher |
-| `0x00100000` | Kernel, danach BSS mit 32 KiB Stack |
+| `0x00100000` | Kernel, danach BSS mit 32 KiB Stack und die Bitmap der Seitenrahmen |
 
-Es gibt noch kein Paging: Alle Adressen sind physische Adressen, und Segmente decken die vollen 4 GiB ab.
+Alles darüber vergibt `kernel/memory/frames.c` in Seitenrahmen zu 4 KiB. Eine Bitmap hält fest, welche belegt sind. Welche Bereiche es gibt, steht in der Speicherkarte des BIOS; das erste MiB und der Kernel bleiben gesperrt.
+
+`frame_alloc` kennt zwei Zonen: `FRAME_LOW` liefert Speicher unter 512 MiB, den der Kernel direkt erreicht (nötig für Seitentabellen). `FRAME_ANY` nimmt zuerst höheren Speicher, damit der untere frei bleibt.
+
+## Virtueller Speicher
+
+| Adresse | Inhalt |
+| --- | --- |
+| `0x00000000` | nicht eingeblendet, vorgesehen für Programme (ab 0.4) |
+| `0xC0000000` | die ersten 512 MiB des Arbeitsspeichers, darin ab `0xC0100000` der Kernel |
+| `0xE0000000` | Heap, höchstens 256 MiB |
+| `0xF0000000` | ACPI-Tabellen und Geräte (`device_map`) |
+
+Umrechnen im direkten Bereich geht mit `physical_to_virtual`. Einzelne Seiten verwalten `page_map` und `page_unmap` in `kernel/arch/x86/paging.c`.
+
+Schutz:
+
+- Kernelcode und Konstanten sind nur lesbar.
+- Zugriffe auf Adresse 0 lösen einen Seitenfehler aus.
+- Unter dem Kernelstack liegt eine nicht eingeblendete Seite. Läuft er über, entsteht ein Doppelfehler, der als eigener Task mit eigenem Stack läuft und so noch eine Panic anzeigen kann.
+
+## Heap
+
+`libc/src/malloc.c` verwaltet den Heap und ist vom Kernel unabhängig, damit spätere Programme denselben Code nutzen können. Der Kernel liefert nur drei Funktionen: `heap_extend`, `heap_release` und `heap_error` (`kernel/memory/heap.c`).
+
+Jeder Block hat einen Kopf von 16 Bytes mit Größe, Größe des Vorgängers und Kennung. Freie Blöcke hängen in Listen nach Größenklassen, benachbarte freie Blöcke werden zusammengelegt. Ist am Ende genug frei, geht der Speicher an den Kernel zurück.
+
+`malloc` und `free` dürfen nicht in Interrupts aufgerufen werden.
 
 ## Interrupts
 
@@ -77,7 +104,7 @@ In `kernel/terminal/commands.c` eine Funktion `run_name(int argc, char **argv)` 
 Die Adressen der Aufrufkette einer Kernel-Panic lassen sich in Quellzeilen übersetzen:
 
 ```bash
-addr2line -fe build/kernel.elf 0x00102d4c
+addr2line -fe build/kernel.elf 0xc0104005
 ```
 
 Schritt für Schritt mit GDB: `make debug` starten, dann in einem zweiten Terminal:
@@ -88,5 +115,5 @@ gdb build/kernel.elf -ex "target remote :1234" -ex "break kernel_main" -ex conti
 
 ## Tests
 
-- `tests/test_libc.c` prüft die Standardbibliothek direkt auf dem Entwicklungsrechner.
+- `tests/test_libc.c` prüft die Standardbibliothek direkt auf dem Entwicklungsrechner, den Heap mit zufälliger Last.
 - `tests/test_boot.py` startet das Abbild in QEMU, drückt Tasten und vergleicht den Inhalt des VGA-Speichers. QEMU läuft dabei mit `-snapshot`, das Abbild bleibt unverändert.

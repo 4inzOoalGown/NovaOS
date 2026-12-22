@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 0.1.0
+Stand: Version 0.2.0
 
 - ✅ fertig und automatisch in QEMU getestet
 - 🟡 teilweise vorhanden
@@ -18,7 +18,7 @@ Stand: Version 0.1.0
 | VGA-Textausgabe | ✅ | 80x25, eigene Farbpalette |
 | Tastaturtreiber | ✅ | PS/2; de, ch, us; Akzenttasten setzen keine Akzente auf Buchstaben |
 | Systemtimer | ✅ | PIT mit 1000 Hz |
-| Kernel-Panic | ✅ | Register und Aufrufkette |
+| Kernel-Panic | ✅ | Register und Aufrufkette, auch bei Stacküberlauf |
 | Bootscreen mit Logo | ✅ | |
 
 ## Phase 2: Terminal
@@ -29,18 +29,18 @@ Stand: Version 0.1.0
 | time, date | ✅ | zeigt die Zeit der Echtzeituhr, keine Zeitzonen |
 | reboot, shutdown | ✅ | Ausschalten über ACPI |
 | cpu | ✅ | |
-| memory | 🟡 | zeigt Speicherkarte und Kernelgröße; echte Auslastung erst mit Speicherverwaltung |
+| memory | ✅ | echte Auslastung, Speicherkarte und Speichertest |
 | Historie, Autovervollständigung, Farben | ✅ | Historie geht beim Neustart verloren |
 | ls, cd, mkdir, touch, cat, rm | ⬜ | brauchen NovaFS |
 | nano | ⬜ | braucht NovaFS |
 
 ## Phase 3: Systemfunktionen
 
-| Funktion | Stand | Geplant für |
+| Funktion | Stand | Hinweis |
 | --- | --- | --- |
-| Physische Speicherverwaltung | ⬜ | 0.2 |
-| Virtuelle Speicherverwaltung, Paging | ⬜ | 0.2 |
-| Heap mit malloc und free | ⬜ | 0.2 |
+| Physische Speicherverwaltung | ✅ | bis 4 GiB |
+| Virtuelle Speicherverwaltung, Paging | 🟡 | Kernelbereich fertig; eigene Adressräume pro Prozess mit 0.4 |
+| Heap mit malloc und free | ✅ | bis 256 MiB; noch ohne Sperren für Multitasking |
 | Festplattentreiber (ATA) | ⬜ | 0.3 |
 | NovaFS, persistente Daten | ⬜ | 0.3 |
 | Dateibefehle und Editor | ⬜ | 0.3 |
@@ -64,7 +64,7 @@ Stand: Version 0.1.0
 
 | Thema | Stand |
 | --- | --- |
-| GitHub Actions | 🟡 eingerichtet, erster Lauf nach dem ersten Push |
+| GitHub Actions | 🟡 eingerichtet, noch kein erfolgreicher Lauf |
 | Bootfähige ISO-Datei | ⬜ |
 | x86_64 | ⬜ |
 | Start über UEFI | ⬜ |

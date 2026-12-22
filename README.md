@@ -2,7 +2,7 @@
 
 NovaOS ist ein eigenes Betriebssystem für x86-Computer, von Grund auf in C und Assembly geschrieben. Bootloader, Kernel, Treiber und Standardbibliothek sind selbst entwickelt; es steckt kein Linux, Windows oder GRUB darin.
 
-**Aktuelle Version: 0.1.0**, ein bootfähiger Prototyp mit interaktivem Terminal.
+**Aktuelle Version: 0.2.0** mit interaktivem Terminal und eigener Speicherverwaltung.
 
 ![Startbildschirm](docs/bilder/startbildschirm.png)
 
@@ -12,12 +12,13 @@ NovaOS ist ein eigenes Betriebssystem für x86-Computer, von Grund auf in C und 
 
 - Zweistufiger Bootloader mit Prüfsumme für den Kernel
 - 32-Bit-Kernel mit Interrupts, Systemtimer und Kernel-Panic
+- Speicherverwaltung mit Paging, Schreibschutz für Kernelcode und `malloc`/`free`
 - Startbildschirm mit Logo und dem echten Ergebnis jedes Startschritts
 - Farbige Textausgabe mit Umlauten
 - Tastatur mit deutscher, schweizerischer und US-Belegung
 - Terminal mit Befehlshistorie und Autovervollständigung
 
-Dateisystem, Speicherverwaltung, Multitasking und grafische Oberfläche gibt es noch nicht. Den genauen Stand zeigt die [ROADMAP](ROADMAP.md).
+Dateisystem, Multitasking und grafische Oberfläche gibt es noch nicht. Den genauen Stand zeigt die [ROADMAP](ROADMAP.md).
 
 ## Starten
 
@@ -72,12 +73,12 @@ Mehr Arbeitsspeicher: `make run QEMU_MEMORY=512`
 | `version` | Version und Build |
 | `time`, `date` | Uhrzeit und Datum aus der Echtzeituhr |
 | `uptime` | Laufzeit seit dem Start |
-| `memory [karte]` | Arbeitsspeicher, mit `karte` die Speicherkarte des BIOS |
+| `memory [karte\|test]` | Speicherauslastung; `karte` zeigt die Speicherkarte des BIOS, `test` prüft die Speicherverwaltung |
 | `cpu` | Prozessorinformationen |
 | `keymap [de\|ch\|us]` | Tastaturbelegung |
 | `history [clear]` | Befehlshistorie |
 | `reboot`, `shutdown` | neu starten, herunterfahren |
-| `panic [div\|gpf]` | Kernel-Panic zum Testen |
+| `panic [Art]` | Kernel-Panic zum Testen; Arten: `div`, `gpf`, `null`, `code`, `stack`, `heap` |
 
 Tasten: Tab vervollständigt, Pfeil hoch/runter blättert in der Historie, Strg+C verwirft die Zeile, Strg+L leert den Bildschirm, Strg+U löscht die Eingabe.
 
@@ -85,7 +86,7 @@ Tasten: Tab vervollständigt, Pfeil hoch/runter blättert in der Historie, Strg+
 
 ```
 boot/       Bootloader, Stufe 1 und 2
-kernel/     arch/x86, core, drivers, terminal
+kernel/     arch/x86, core, drivers, memory, terminal
 libc/       eigene Standardbibliothek
 tools/      Werkzeug zum Bauen des Abbilds
 tests/      Unit- und Systemtests
@@ -96,4 +97,4 @@ Wie die Teile zusammenspielen, steht in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.m
 
 ## Echte Hardware
 
-NovaOS wurde bisher nur in QEMU getestet. Es startet nur über BIOS (oder CSM), nicht über UEFI. Der Kernel hat noch keinen Festplattentreiber und kann deshalb nichts auf Laufwerke schreiben. Bitte das Abbild nicht auf eine echte Festplatte schreiben: Das würde deren Inhalt überschreiben.
+NovaOS wurde bisher nur in QEMU getestet, mit 2 MiB bis 6 GiB Arbeitsspeicher. Nutzbar sind höchstens die ersten 4 GiB. Es startet nur über BIOS (oder CSM), nicht über UEFI. Der Kernel hat noch keinen Festplattentreiber und kann deshalb nichts auf Laufwerke schreiben. Bitte das Abbild nicht auf eine echte Festplatte schreiben: Das würde deren Inhalt überschreiben.
