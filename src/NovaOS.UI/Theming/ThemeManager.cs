@@ -30,7 +30,9 @@ public static class ThemeManager
         Set("Background", palette.Background);
         Set("Surface", palette.Surface);
         Set("SurfaceAlt", palette.SurfaceAlt);
-        Set("Glass", highContrast || !Backdrop.IsAllowed ? palette.Surface : palette.Glass(settings.Transparency));
+        // Ohne Weichzeichner kaum durchscheinend
+        var transparency = Backdrop.IsSupported ? settings.Transparency : Math.Min(settings.Transparency, 10);
+        Set("Glass", highContrast || !Backdrop.IsAllowed ? palette.Surface : palette.Glass(transparency));
         Set("Scrim", highContrast || !Backdrop.IsAllowed ? palette.Background : palette.Background.WithAlpha(0.55));
         Set("Card", highContrast ? palette.SurfaceAlt : NovaColor.White.WithAlpha(dark ? 0.05 : 0.8));
         Set("Field", highContrast ? palette.SurfaceAlt : palette.Overlay.WithAlpha(dark ? 0.05 : 0.04));

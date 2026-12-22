@@ -58,7 +58,7 @@ public sealed class SystemStatus
         }
     }
 
-    // Empfangene und gesendete Bytes aller aktiven Netzwerkkarten seit dem Start
+    // Empfangene und gesendete Bytes seit dem Start
     public static (long Received, long Sent)? Traffic()
     {
         try

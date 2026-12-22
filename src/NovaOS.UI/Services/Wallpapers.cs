@@ -14,7 +14,7 @@ public static class Wallpapers
 {
     private static readonly Dictionary<(string, bool), Brush> Previews = [];
 
-    // null = einfarbiger Hintergrund. dark entscheidet nur beim automatischen Bild.
+    // null = einfarbiger Hintergrund
     public static ImageSource? Load(string wallpaper, int pixelWidth, bool? dark = null)
     {
         var name = wallpaper switch
@@ -39,7 +39,7 @@ public static class Wallpapers
             image.Freeze();
             return image;
         }
-        catch (Exception error) when (error is IOException or UriFormatException or NotSupportedException or UnauthorizedAccessException or FileFormatException or ArgumentException)
+        catch (Exception error)
         {
             Log.Error($"Hintergrundbild nicht geladen: {wallpaper}", error);
             return null;

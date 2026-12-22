@@ -146,13 +146,13 @@ public partial class DesktopWindow
         LayoutWidgets();
     }
 
-    // Widgets gibt es nur auf dem Hauptbildschirm
+    // Nur auf dem Hauptbildschirm
     private void Show(FrameworkElement widget, bool wanted) =>
         widget.Visibility = wanted && _monitor.IsPrimary ? Visibility.Visible : Visibility.Collapsed;
 
     private IEnumerable<FrameworkElement> ShownWidgets => WidgetLayer.Children.OfType<FrameworkElement>().Where(widget => widget.Visibility == Visibility.Visible);
 
-    // Verschobene Widgets behalten ihren Platz, Symbole weichen aus
+    // Widgets anordnen
     private void LayoutWidgets()
     {
         if (_handle == 0 || double.IsNaN(Area.Width))
@@ -196,7 +196,7 @@ public partial class DesktopWindow
 
     private void OnWidgetDown(object sender, MouseButtonEventArgs e)
     {
-        // Im Textfeld wird geschrieben, nicht gezogen
+        // Textfeld nicht ziehen
         for (var source = e.OriginalSource as DependencyObject; source is not null && source != sender; source = VisualTreeHelper.GetParent(source))
             if (source is TextBox)
                 return;

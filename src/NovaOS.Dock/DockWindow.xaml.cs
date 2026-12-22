@@ -30,6 +30,7 @@ public partial class DockWindow
     private readonly DockViewModel _model;
     private readonly DispatcherTimer _hideTimer, _previewTimer, _leaveTimer;
     private Button? _hovered;
+    private nint? _pinnedAt;
     private MonitorInfo _monitor;
     private AppBar? _appBar;
     private PixelRect _shown, _hidden;
@@ -58,6 +59,7 @@ public partial class DockWindow
 
         shell.Settings.Changed += OnSettingsChanged;
         shell.Windows.ActiveChanged += CheckFullscreen;
+        shell.Windows.ActiveChanged += LeavePinned;
         MouseEnter += (_, _) => Reveal();
         MouseLeave += (_, _) => _hideTimer.Start();
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
@@ -288,10 +290,22 @@ public partial class DockWindow
         _shell.CloseLauncher();
         var many = _model.Activate(item);
         if (many && _flyout is PreviewFlyout preview && preview.Key == item.Key)
+        {
+            _pinnedAt = _shell.Windows.Active;
             return;
+        }
         CloseFlyout();
-        if (many)
-            ShowFlyout(new PreviewFlyout(item, _shell, _monitor, IsVertical), button);
+        if (!many)
+            return;
+        ShowFlyout(new PreviewFlyout(item, _shell, _monitor, IsVertical), button);
+        _pinnedAt = _shell.Windows.Active;
+    }
+
+    // Angeheftete Vorschau
+    private void LeavePinned()
+    {
+        if (_flyout is PreviewFlyout && _pinnedAt is { } window && window != _shell.Windows.Active)
+            CloseFlyout();
     }
 
     private void OnOverview(object sender, RoutedEventArgs e)
@@ -359,7 +373,6 @@ public partial class DockWindow
             _leaveTimer.Start();
     }
 
-    // Die Vorschau ersetzt den Namenshinweis
     private void OnItemTip(object sender, ToolTipEventArgs e) =>
         e.Handled = _flyout is PreviewFlyout || WantsPreview((DockItem)((Button)sender).DataContext);
 
@@ -380,14 +393,16 @@ public partial class DockWindow
         ShowFlyout(preview, button);
     }
 
-    // Schließt, sobald die Maus Symbol und Vorschau verlassen hat
+    // Vorschau schließen
     private void LeavePreview()
     {
         _leaveTimer.Stop();
         if (_flyout is not PreviewFlyout preview)
             return;
         var onButton = _hovered is { IsMouseOver: true, DataContext: DockItem item } && item.Key == preview.Key;
-        if (preview.IsMouseOver || preview.IsMenuOpen || onButton || _previewTimer.IsEnabled)
+        if (preview.IsMouseOver)
+            _pinnedAt = null;
+        if (_pinnedAt is not null || preview.IsMouseOver || preview.IsMenuOpen || onButton || _previewTimer.IsEnabled)
             _leaveTimer.Start();
         else
             CloseFlyout();
@@ -447,7 +462,7 @@ public partial class DockWindow
         var menu = NewMenu(Frame);
         menu.Placement = PlacementMode.MousePoint;
         menu.Add("overview", Texts.Get("dock.overview"), _shell.ToggleOverview);
-        menu.Add("display", Texts.Get("dock.showdesktop"), _shell.Windows.ToggleDesktop);
+        menu.Add("display", Texts.Get("dock.showdesktop"), () => _shell.Windows.ToggleDesktop());
         menu.Add("tile", Texts.Get("dock.tile"), () => _shell.Windows.Tile(_monitor));
         menu.AddSeparator();
         menu.Add("settings", Texts.Get("dock.settings"), () => _shell.OpenSettings("dock"));
@@ -500,6 +515,7 @@ public partial class DockWindow
 
     private void ShowFlyout(FlyoutWindow flyout, FrameworkElement anchor)
     {
+        _pinnedAt = null;
         _flyout = flyout;
         flyout.Closed += (_, _) =>
         {
@@ -523,6 +539,7 @@ public partial class DockWindow
         _model.Dispose();
         _shell.Settings.Changed -= OnSettingsChanged;
         _shell.Windows.ActiveChanged -= CheckFullscreen;
+        _shell.Windows.ActiveChanged -= LeavePinned;
     }
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)

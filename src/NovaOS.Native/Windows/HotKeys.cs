@@ -10,7 +10,7 @@ public sealed class HotKeys(nint window) : IDisposable
     private const uint Alt = 1, Control = 2, Shift = 4, NoRepeat = 0x4000;
     private readonly HashSet<int> _registered = [];
 
-    // false = Kombination belegt, null entfernt sie
+    // false = Kombination belegt
     public bool Set(int id, KeyChord? chord)
     {
         if (_registered.Remove(id))

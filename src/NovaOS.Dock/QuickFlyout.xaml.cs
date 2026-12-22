@@ -62,7 +62,6 @@ public partial class QuickFlyout
         ReadDevice();
     }
 
-    // Namen und Zustände frisch von Windows
     private async void Refresh()
     {
         if (_busy)
@@ -159,12 +158,12 @@ public partial class QuickFlyout
                 Leave(_shell.ToggleOverview);
                 break;
             default:
-                Leave(_shell.Windows.ToggleDesktop);
+                Leave(() => _shell.Windows.ToggleDesktop());
                 break;
         }
     }
 
-    // Rechtsklick führt zur passenden Seite der Windows-Einstellungen
+    // Rechtsklick: Windows-Einstellungen
     private void OnTileSettings(object sender, MouseButtonEventArgs e)
     {
         var target = ((QuickTile)((FrameworkElement)sender).DataContext).Id switch
@@ -191,7 +190,6 @@ public partial class QuickFlyout
 
     private void OnSettings(object sender, RoutedEventArgs e) => Leave(() => _shell.OpenSettings());
 
-    // Erst schließen, dann handeln, damit der Fokus frei ist
     private void Leave(Action action)
     {
         CloseOnce();

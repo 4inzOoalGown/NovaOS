@@ -12,8 +12,7 @@ public sealed record RadioInfo(RadioType Type, string Name, bool IsOn, bool IsLo
 
 public sealed record ConnectionInfo(string Name, bool IsWireless, int? Bars);
 
-// Funkmodule und Verbindungen über die WinRT-Schnittstellen von Windows.
-// Fehlt eine Schnittstelle, ist das Ergebnis leer statt geraten.
+// Funkmodule und Verbindungen
 public static class Radios
 {
     public static async Task<IReadOnlyList<RadioInfo>> ReadAsync()
@@ -32,7 +31,7 @@ public static class Radios
         }
     }
 
-    // false = Windows hat das Umschalten abgelehnt
+    // false = von Windows abgelehnt
     public static async Task<bool> SetAsync(RadioType type, bool on)
     {
         try
@@ -74,7 +73,7 @@ public static class Radios
         }
     }
 
-    // Verbindung, über die das Internet erreicht wird, null = keine oder unbekannt
+    // Internetverbindung, null = keine
     public static ConnectionInfo? Connection()
     {
         try

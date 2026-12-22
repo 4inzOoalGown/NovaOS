@@ -6,7 +6,7 @@ using NovaOS.Native.Windows;
 
 namespace NovaOS.UI.Controls;
 
-// Live-Bild eines fremden Fensters. Windows zeichnet es über den Inhalt des eigenen Fensters.
+// Live-Bild eines fremden Fensters
 public sealed class WindowPreview : FrameworkElement
 {
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(

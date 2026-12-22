@@ -172,7 +172,6 @@ public partial class LauncherWindow
         DragDrop.DoDragDrop(button, new DataObject(typeof(PinTile).FullName!, _dragged.Id), DragDropEffects.Move);
         _dragged = null;
         ClearHints();
-        // Während des Ziehens bleibt das Startmenü offen, auch wenn es kurz den Fokus verliert
         if (!IsActive)
         {
             WindowActions.Activate(Handle);
@@ -310,7 +309,7 @@ public partial class LauncherWindow
         menu.IsOpen = true;
     }
 
-    // Das Startmenü bleibt hinter der Rückfrage offen
+    // Namensabfrage
     private string? Ask(string title, string message, string accept, string initial = "")
     {
         _dialogOpen = true;

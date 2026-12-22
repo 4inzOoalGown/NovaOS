@@ -5,8 +5,7 @@ using Windows.UI.Notifications.Management;
 
 namespace NovaOS.Native.Shell;
 
-// Benachrichtigungen anderer Programme über die offizielle Abhörschnittstelle von Windows.
-// Windows gibt sie nur mit Zustimmung des Benutzers heraus und manchen Programmen gar nicht.
+// Benachrichtigungen über UserNotificationListener
 public sealed class WindowsNotifications : INotificationSource
 {
     private bool _logged;
@@ -60,7 +59,7 @@ public sealed class WindowsNotifications : INotificationSource
 
     public bool Clear() => Try(() => UserNotificationListener.Current.ClearNotifications());
 
-    // Eine fehlerhafte Benachrichtigung verdirbt nicht die ganze Liste
+    // null = nicht lesbar
     private static AppNotification? Read(UserNotification notification)
     {
         try

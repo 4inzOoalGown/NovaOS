@@ -3,7 +3,7 @@ using NovaOS.Native.Interop;
 
 namespace NovaOS.Native.Windows;
 
-// Lebendes Abbild eines Fensters, das Windows selbst in ein eigenes Fenster zeichnet
+// Live-Bild eines Fensters über DWM
 public sealed class Thumbnail : IDisposable
 {
     private const uint RectDestination = 0x1, UseOpacity = 0x4, UseVisible = 0x8, UseClientAreaOnly = 0x10;
@@ -28,7 +28,7 @@ public sealed class Thumbnail : IDisposable
         _handle != 0 && User32.DwmQueryThumbnailSourceSize(_handle, out var size) == 0 && size is { Width: > 0, Height: > 0 }
             ? (size.Width, size.Height) : null;
 
-    // Zielfläche in Pixeln des eigenen Fensters
+    // Zielfläche in Pixeln
     public bool Show(PixelRect destination, double opacity = 1)
     {
         var properties = new ThumbnailProperties

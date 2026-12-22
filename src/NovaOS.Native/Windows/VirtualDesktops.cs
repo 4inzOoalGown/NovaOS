@@ -5,13 +5,12 @@ namespace NovaOS.Native.Windows;
 
 public enum DesktopAction { ShowAll, Previous, Next, Create, CloseCurrent }
 
-// Windows bietet zum Wechseln virtueller Desktops keine Programmierschnittstelle.
-// NovaOS löst deshalb auf Wunsch die offiziellen Tastenkombinationen aus.
+// Tastenkombinationen von Windows für virtuelle Desktops
 public static class VirtualDesktops
 {
     private const ushort Win = 0x5B, Control = 0x11, Tab = 0x09, Left = 0x25, Right = 0x27, D = 0x44, F4 = 0x73;
 
-    // false = Windows hat die Eingabe nicht angenommen
+    // false = nicht angenommen
     public static bool Send(DesktopAction action)
     {
         ushort[] keys = action switch

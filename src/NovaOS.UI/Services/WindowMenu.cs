@@ -26,7 +26,7 @@ public static class WindowMenu
         foreach (var group in Zones)
         {
             snapMenu.AddSeparator();
-            foreach (var zone in group)
+            foreach (var zone in group.Where(zone => zone != SnapZone.Maximize || window.CanResize))
                 snapMenu.Add(IconOf(zone), TextOf(zone), () => Run(() => windows.Snap(window.Handle, zone)));
         }
         var monitors = Monitors.All();

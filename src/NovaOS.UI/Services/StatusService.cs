@@ -83,7 +83,7 @@ public sealed class StatusService : ObservableObject, IDisposable
     public bool BluetoothOn => _radios.Any(radio => radio is { Type: RadioType.Bluetooth, IsOn: true });
     public string BluetoothText => Texts.Get(BluetoothOn ? "bluetooth.on" : "bluetooth.off");
 
-    // Datenmenge je Sekunde, nur gemessen, solange das Netzwerk-Widget sichtbar ist
+    // Datenmenge je Sekunde
     public string DownText { get => _downText; private set => Set(ref _downText, value); }
     public string UpText { get => _upText; private set => Set(ref _upText, value); }
 

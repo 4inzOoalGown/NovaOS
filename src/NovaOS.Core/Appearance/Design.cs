@@ -6,12 +6,12 @@ using NovaOS.Core.Settings;
 
 namespace NovaOS.Core.Appearance;
 
-// Zusammenstellung aus Modus, Akzentfarbe, Transparenz und Hintergrund
+// Modus, Akzentfarbe, Transparenz und Hintergrund
 public sealed record Design(string Name, NovaTheme Theme, string Accent, int Transparency, string Wallpaper)
 {
     public const int MaxName = 40;
 
-    // Der Name ist hier der Schlüssel des Anzeigetexts
+    // Name = Textschlüssel
     public static readonly IReadOnlyList<Design> BuiltIn =
     [
         new("night", NovaTheme.Dark, "#8B5CF6", 30, DesktopSettings.WallpaperNight),
@@ -57,7 +57,7 @@ public sealed record Design(string Name, NovaTheme Theme, string Accent, int Tra
     }
 }
 
-// Design als Paket zum Weitergeben: design.json und bei Bedarf das eigene Bild
+// Design als Paket zum Weitergeben
 public static class DesignFile
 {
     public const string Extension = ".novadesign";
@@ -89,8 +89,8 @@ public static class DesignFile
         File.Move(temporary, path, overwrite: true);
     }
 
-    // Liest ein Paket. Ein eigenes Bild landet unter seinem Prüfwert im Bildordner.
-    // Wirft InvalidDataException, wenn das Paket nicht den Erwartungen entspricht.
+    // Paket lesen
+    // Wirft InvalidDataException bei ungültigen Paketen
     public static Design Load(string path, string pictureFolder, long maxPicture = MaxPicture)
     {
         try
@@ -102,7 +102,7 @@ public static class DesignFile
             if (!design.HasOwnPicture)
                 return design;
 
-            // Nur der feste Name, nie ein Pfad aus dem Paket
+            // Nur der feste Bildname
             var extension = Path.GetExtension(design.Wallpaper).ToLowerInvariant();
             if (design.Wallpaper != Picture + extension || !PictureTypes.Contains(extension))
                 throw new InvalidDataException("Unerwarteter Bildname");
@@ -117,7 +117,7 @@ public static class DesignFile
         }
     }
 
-    // Bild unter seinem Prüfwert ablegen, gleiche Bilder nur einmal
+    // Bild unter seinem Prüfwert ablegen
     public static string Store(byte[] bytes, string extension, string pictureFolder)
     {
         Directory.CreateDirectory(pictureFolder);
@@ -131,7 +131,7 @@ public static class DesignFile
         bytes.StartsWith<byte>([0xFF, 0xD8, 0xFF]) || bytes.StartsWith<byte>([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
         || bytes.StartsWith("BM"u8) || bytes.StartsWith("GIF8"u8) || bytes.StartsWith<byte>([0x49, 0x49, 0x2A, 0x00]) || bytes.StartsWith<byte>([0x4D, 0x4D, 0x00, 0x2A]);
 
-    // Die Größenangabe im Paket kann falsch sein, deshalb zählt nur, was wirklich entpackt wird
+    // Begrenztes Entpacken
     private static byte[] Read(ZipArchiveEntry entry, long limit)
     {
         if (entry.Length > limit)
@@ -167,7 +167,7 @@ public sealed class DesignStore(string folder)
             .ToList();
     }
 
-    // Gleichnamige Designs werden ersetzt, das eigene Bild wird mitkopiert
+    // Ersetzt gleichnamige Designs
     public Design Save(Design design)
     {
         design = design.Normalized();
@@ -189,7 +189,7 @@ public sealed class DesignStore(string folder)
 
     public void Export(Design design, string path) => DesignFile.Save(path, design);
 
-    // inUse = Bilder, die gerade noch als Hintergrund dienen
+    // inUse = noch benutzte Bilder
     public void Delete(string name, IEnumerable<string> inUse)
     {
         File.Delete(FileOf(name));

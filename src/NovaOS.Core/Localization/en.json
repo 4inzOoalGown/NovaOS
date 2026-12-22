@@ -264,7 +264,7 @@
   "window.moveto": "Move to display {0}",
   "window.minimized": "Minimized",
   "window.refused": "Windows refused this",
-  "window.refused.info": "NovaOS cannot move windows of programs running as administrator while it runs without those rights itself.",
+  "window.refused.info": "NovaOS cannot move windows of programs running as administrator while it runs without those rights itself. Programs that are not responding also stay where they are.",
   "snap.left": "Left half",
   "snap.right": "Right half",
   "snap.top": "Top half",

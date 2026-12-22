@@ -4,7 +4,7 @@ using NovaOS.Native.Interop;
 
 namespace NovaOS.Native.Shell;
 
-// Dateien finden: über den Suchindex von Windows, sonst in den eigenen Ordnern des Benutzers
+// Dateisuche über den Windows-Index oder in den eigenen Ordnern
 public static class FileFinder
 {
     private const string Provider = "Provider=Search.CollatorDSO;Extended Properties='Application=Windows';";
@@ -33,7 +33,10 @@ public static class FileFinder
     // null = Index nicht verfügbar
     public static List<(string Path, bool IsFolder)>? QueryIndex(string query, CancellationToken cancel)
     {
-        if (IndexQuery.Build(query, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) is not { } sql)
+        // Ordner auf anderen Laufwerken
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var moved = UserFolders().Where(folder => !folder.StartsWith(profile + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+        if (IndexQuery.Build(query, [profile, .. moved]) is not { } sql)
             return [];
         if (Type.GetTypeFromProgID("ADODB.Connection") is not { } type)
             return null;
@@ -58,7 +61,6 @@ public static class FileFinder
             connection.Close();
             return result;
         }
-        // Der Anbieter gehört zu Windows und kann auf viele Arten fehlen
         catch (Exception error) when (error is not OperationCanceledException)
         {
             return null;

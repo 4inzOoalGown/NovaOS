@@ -264,7 +264,7 @@
   "window.moveto": "Auf Bildschirm {0} verschieben",
   "window.minimized": "Minimiert",
   "window.refused": "Windows hat das abgelehnt",
-  "window.refused.info": "Fenster von Programmen mit Administratorrechten kann NovaOS nicht verschieben, solange es selbst ohne diese Rechte läuft.",
+  "window.refused.info": "Fenster von Programmen mit Administratorrechten kann NovaOS nicht verschieben, solange es selbst ohne diese Rechte läuft. Auch Programme, die gerade nicht reagieren, bleiben an ihrem Platz.",
   "snap.left": "Linke Hälfte",
   "snap.right": "Rechte Hälfte",
   "snap.top": "Obere Hälfte",

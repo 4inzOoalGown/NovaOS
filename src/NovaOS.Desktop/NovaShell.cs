@@ -284,7 +284,6 @@ public sealed class NovaShell : INovaShell, IDisposable
             ToggleOverview();
     }
 
-    // Etwa bei Fenstern von Programmen mit Administratorrechten
     private void OnRefused()
     {
         if (_refusalShown)

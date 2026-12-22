@@ -11,7 +11,7 @@ public sealed class DesktopGrid(double width, double height, double cellWidth, d
 
     public (double X, double Y) Position(GridCell cell) => (cell.Column * cellWidth, cell.Row * cellHeight);
 
-    // Zellen, die eine Fläche berühren, etwa unter einem Widget
+    // Belegte Zellen unter Widgets
     public HashSet<GridCell> Covered(IEnumerable<(double X, double Y, double Width, double Height)> areas)
     {
         var cells = new HashSet<GridCell>();
@@ -29,7 +29,7 @@ public sealed class DesktopGrid(double width, double height, double cellWidth, d
         return cells;
     }
 
-    // Gespeicherte Plätze zuerst, gesperrte Zellen bleiben frei
+    // Gespeicherte Plätze zuerst
     public Dictionary<string, GridCell> Arrange(IEnumerable<string> keys, IReadOnlyDictionary<string, GridCell>? saved = null, IReadOnlySet<GridCell>? blocked = null)
     {
         var result = new Dictionary<string, GridCell>(StringComparer.OrdinalIgnoreCase);

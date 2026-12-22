@@ -65,6 +65,32 @@ public sealed partial class InterfaceTests
     });
 
     [Fact]
+    public void Damaged_wallpapers_fall_back_to_a_plain_background() => WpfHost.Run(() =>
+    {
+        Assert.All(DesktopSettings.BuiltInWallpapers.Where(name => name != DesktopSettings.WallpaperPlain), name => Assert.NotNull(Wallpapers.Load(name, 320)));
+        Assert.Null(Wallpapers.Load(DesktopSettings.WallpaperPlain, 320));
+        Assert.All(DesktopSettings.BuiltInWallpapers, name => Assert.False(string.IsNullOrWhiteSpace(Wallpapers.NameOf(name))));
+
+        var folder = Directory.CreateTempSubdirectory("nova-test").FullName;
+        try
+        {
+            byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3], jpg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 1, 2];
+            foreach (var (name, bytes) in new[] { ("kaputt.png", png), ("kaputt.jpg", jpg), ("leer.bmp", []), ("text.gif", "kein Bild"u8.ToArray()) })
+            {
+                var path = Path.Combine(folder, name);
+                File.WriteAllBytes(path, bytes);
+                Assert.Null(Wallpapers.Load(path, 320));
+                Assert.NotNull(Wallpapers.Preview(path, dark: true));
+            }
+            Assert.Null(Wallpapers.Load(Path.Combine(folder, "fehlt.png"), 320));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    });
+
+    [Fact]
     public async Task Whole_shell_runs_without_errors()
     {
         var folder = Directory.CreateTempSubdirectory("nova-test").FullName;
@@ -321,6 +347,55 @@ public sealed partial class InterfaceTests
             WpfHost.Run(() =>
             {
                 foreach (var window in Application.Current.Windows.Cast<Window>().ToArray())
+                    window.Close();
+            });
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Show_desktop_brings_windows_back_on_the_second_call()
+    {
+        var folder = Directory.CreateTempSubdirectory("nova-test").FullName;
+        Window[] windows = [];
+        nint[] handles = [];
+        WindowService? service = null;
+        SettingsStore? settings = null;
+        try
+        {
+            WpfHost.Run(() =>
+            {
+                windows = [new Window { Title = "Nova Eins", Width = 420, Height = 300 }, new Window { Title = "Nova Zwei", Width = 420, Height = 300 }];
+                foreach (var window in windows)
+                    window.Show();
+                handles = windows.Select(window => new WindowInteropHelper(window).Handle).ToArray();
+                settings = new SettingsStore(Path.Combine(folder, "settings.json"));
+                service = new WindowService(settings, Dispatcher.CurrentDispatcher);
+                service.Refresh();
+            });
+            Assert.True(await WpfHost.Until(() => handles.All(handle => service!.Windows.Any(window => window.Handle == handle))));
+
+            // Nur eigene Prüffenster
+            bool Own(WindowInfo window) => handles.Contains(window.Handle);
+            WpfHost.Run(() => service!.ToggleDesktop(Own));
+            Assert.True(await WpfHost.Until(() => handles.All(WindowActions.IsMinimized)));
+            WpfHost.Run(() => service!.ToggleDesktop(Own));
+            Assert.True(await WpfHost.Until(() => !handles.Any(WindowActions.IsMinimized)));
+
+            WpfHost.Run(() => service!.ToggleDesktop(Own));
+            Assert.True(await WpfHost.Until(() => handles.All(WindowActions.IsMinimized)));
+            WindowActions.RestoreWindow(handles[0]);
+            Assert.True(await WpfHost.Until(() => !WindowActions.IsMinimized(handles[0])));
+            WpfHost.Run(() => service!.ToggleDesktop(Own));
+            Assert.True(await WpfHost.Until(() => handles.All(WindowActions.IsMinimized)));
+        }
+        finally
+        {
+            WpfHost.Run(() =>
+            {
+                service?.Dispose();
+                settings?.Dispose();
+                foreach (var window in windows)
                     window.Close();
             });
             Directory.Delete(folder, recursive: true);

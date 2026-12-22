@@ -23,7 +23,7 @@ public static class SnapLayout
             Edge(area.Left, area.Width, right, gap, low: false), Edge(area.Top, area.Height, bottom, gap, low: false));
     }
 
-    // Raster für mehrere Fenster, die letzte Reihe füllt die ganze Länge
+    // Raster für mehrere Fenster
     public static List<PixelRect> Tile(PixelRect area, int count, int gap)
     {
         var result = new List<PixelRect>(Math.Max(0, count));
@@ -102,7 +102,7 @@ public static class SnapLayout
         _ => (0, 0, 1, 1),
     };
 
-    // Zwischen zwei Fenstern liegt genau ein Abstand
+    // Kante mit Abstand
     private static int Edge(int start, int length, double share, int gap, bool low)
     {
         var position = start + (int)Math.Round(length * share);

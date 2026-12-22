@@ -11,7 +11,7 @@ public static class FileSearch
     private static readonly HashSet<string> Skipped = new(StringComparer.OrdinalIgnoreCase) { "node_modules", "AppData", "$RECYCLE.BIN" };
     private static readonly HashSet<string> Links = new(StringComparer.OrdinalIgnoreCase) { ".lnk", ".url" };
 
-    // Durchsucht die Ordner in der Breite, begrenzt nach Menge und Tiefe
+    // Breitensuche in Ordnern
     public static List<FileHit> Scan(string query, IEnumerable<string> roots, CancellationToken cancel, int limit = 6, int maxEntries = 50000, int maxDepth = 5)
     {
         var hits = new List<FileHit>();
@@ -49,7 +49,7 @@ public static class FileSearch
         return Best(hits, limit);
     }
 
-    // Bewertet Treffer, die der Suchindex von Windows geliefert hat
+    // Treffer aus dem Windows-Suchindex bewerten
     public static List<FileHit> Rank(string query, IEnumerable<(string Path, bool IsFolder)> candidates, int limit = 6) => Best(candidates
         .Where(candidate => !Links.Contains(Path.GetExtension(candidate.Path)) && !candidate.Path.Contains(@"\AppData\", StringComparison.OrdinalIgnoreCase))
         .Select(candidate => new FileHit(candidate.Path, candidate.IsFolder, Score(NameOf(candidate.Path), candidate.IsFolder, query)))
@@ -58,7 +58,7 @@ public static class FileSearch
     public static int Score(string name, bool isFolder, string query) =>
         isFolder ? TextMatch.Score(name, query) : Math.Max(TextMatch.Score(name, query), TextMatch.Score(Path.GetFileNameWithoutExtension(name), query));
 
-    // Auch für Windows-Pfade auf anderen Systemen
+    // Auch für Windows-Pfade unter Linux
     public static string NameOf(string path) => path[(path.LastIndexOfAny(['\\', '/']) + 1)..];
 
     public static string FolderOf(string path) => path.LastIndexOfAny(['\\', '/']) is > 0 and var end ? path[..end] : "";
@@ -78,18 +78,18 @@ public static class IndexQuery
     private const int MaxWords = 6, MaxLength = 40;
 
     // null = nichts Suchbares
-    public static string? Build(string query, string? folder, int top = 40)
+    public static string? Build(string query, IReadOnlyList<string> folders, int top = 40)
     {
         var words = Words(query);
         if (words.Count == 0 || words.Sum(word => word.Length) < 2)
             return null;
         var condition = string.Join(" AND ", words.Select(word => $"\"{word}*\""));
-        var scope = "file:" + (folder ?? "").Replace('\\', '/').Replace("'", "''");
+        var scopes = string.Join(" OR ", folders.DefaultIfEmpty("").Select(folder => $"SCOPE='file:{folder.Replace('\\', '/').Replace("'", "''")}'"));
         return $"SELECT TOP {top} System.ItemPathDisplay, System.ItemType FROM SystemIndex " +
-            $"WHERE SCOPE='{scope}' AND CONTAINS(System.FileName, '{condition}') ORDER BY System.Search.Rank DESC";
+            $"WHERE ({scopes}) AND CONTAINS(System.FileName, '{condition}') ORDER BY System.Search.Rank DESC";
     }
 
-    // Nur Buchstaben und Ziffern erreichen die Abfrage
+    // Nur Buchstaben und Ziffern
     public static List<string> Words(string query)
     {
         var words = new List<string>();

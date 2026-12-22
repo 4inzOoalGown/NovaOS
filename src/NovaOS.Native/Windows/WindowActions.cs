@@ -19,7 +19,8 @@ public static class WindowActions
         User32.SetForegroundWindow(window);
     }
 
-    public static void MinimizeWindow(nint window) => User32.ShowWindowAsync(window, Minimize);
+    // false = von Windows abgelehnt
+    public static bool MinimizeWindow(nint window) => User32.ShowWindowAsync(window, Minimize);
 
     public static void Close(nint window) => User32.PostMessage(window, SysCommand, CloseCommand, 0);
 
@@ -27,16 +28,18 @@ public static class WindowActions
 
     public static bool IsMinimized(nint window) => User32.IsIconic(window);
 
+    public static bool Exists(nint window) => User32.IsWindow(window);
+
     public static bool IsMaximized(nint window) => User32.IsZoomed(window);
 
     public static bool CanResize(nint window) => (User32.GetWindowLongPtr(window, User32.Style).ToInt64() & User32.ThickFrame) != 0;
 
-    // Sichtbarer Rahmen ohne die unsichtbaren Ränder zum Ziehen
+    // Sichtbarer Rahmen
     public static PixelRect? FrameOf(nint window) =>
         User32.DwmGetWindowRect(window, FrameBounds, out var rect, 16) == 0 && !rect.ToPixelRect().IsEmpty ? rect.ToPixelRect() : null;
 
-    // Wartet auf das fremde Programm, deshalb nicht im Oberflächen-Thread aufrufen.
-    // false = Windows hat es abgelehnt, etwa bei Programmen mit Administratorrechten
+    // Blockiert, nicht im Oberflächen-Thread aufrufen
+    // false = von Windows abgelehnt
     public static bool Snap(nint window, SnapZone zone, MonitorInfo monitor, int gap)
     {
         if (!CanMove(window))
@@ -87,7 +90,6 @@ public static class WindowActions
 
     private static bool CanMove(nint window) => User32.IsWindow(window) && !User32.IsHungAppWindow(window);
 
-    // Zweimal, weil ein Wechsel der Skalierung die Größe verändert
     private static bool Place(nint window, PixelRect target, PixelRect area)
     {
         const uint flags = User32.NoZOrder | User32.NoActivatePos | User32.NoOwnerZOrder;
@@ -104,7 +106,6 @@ public static class WindowActions
             if (!User32.SetWindowPos(window, 0, wanted.Left, wanted.Top, wanted.Width, wanted.Height, resizable ? flags : flags | User32.NoSize))
                 return false;
         }
-        // Eine Mindestgröße kann über den Rand ragen
         if (FrameOf(window) is { } shown && SnapLayout.KeepInside(shown, area) is var inside && inside != shown && User32.GetWindowRect(window, out var now))
             User32.SetWindowPos(window, 0, now.Left + inside.Left - shown.Left, now.Top + inside.Top - shown.Top, 0, 0, flags | User32.NoSize);
         return true;

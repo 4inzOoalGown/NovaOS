@@ -43,7 +43,7 @@ public static class Menus
             menu.Items.Add(new Separator());
     }
 
-    // Menüs brauchen ein aktives Fenster, danach bekommt das vorige den Fokus zurück
+    // Menü öffnen, danach Fokus zurückgeben
     public static void Open(ContextMenu menu, nint owner, Action<bool>? opened = null)
     {
         var previous = WindowActions.Foreground;

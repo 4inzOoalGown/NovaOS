@@ -12,7 +12,7 @@ public sealed class WindowService : IDisposable
     private readonly WindowWatcher _watcher = new();
     private readonly SettingsStore _settings;
     private readonly DispatcherTimer _debounce, _moves, _fallback;
-    private List<nint> _hidden = [];
+    private List<nint> _hidden = [], _stubborn = [];
     private bool _busy, _again;
 
     public WindowService(SettingsStore settings, Dispatcher dispatcher)
@@ -39,7 +39,7 @@ public sealed class WindowService : IDisposable
     public event Action? Changed;
     public event Action? ActiveChanged;
 
-    // Windows hat eine Änderung an einem fremden Fenster abgelehnt
+    // Änderung von Windows abgelehnt
     public event Action? Refused;
 
     public async void Refresh()
@@ -82,7 +82,7 @@ public sealed class WindowService : IDisposable
 
     public void MoveTo(nint window, MonitorInfo monitor) => Run(() => WindowActions.MoveTo(window, monitor));
 
-    // Ohne Liste alle sichtbaren Fenster des Bildschirms
+    // Standard: sichtbare Fenster des Bildschirms
     public void Tile(MonitorInfo monitor, IEnumerable<WindowInfo>? windows = null)
     {
         var gap = _settings.Current.Windows.Gap;
@@ -91,19 +91,25 @@ public sealed class WindowService : IDisposable
             Run(() => WindowActions.Tile(handles, monitor, gap));
     }
 
-    // Alle Fenster minimieren, beim zweiten Aufruf zurückholen
-    public void ToggleDesktop()
+    // Alle Fenster minimieren oder zurückholen
+    public void ToggleDesktop(Predicate<WindowInfo>? only = null)
     {
-        if (ShowDesktop.ShouldRestore(Windows, _hidden))
+        var windows = Windows.Where(window => WindowActions.Exists(window.Handle) && only?.Invoke(window) != false)
+            .Select(window => window with { IsMinimized = WindowActions.IsMinimized(window.Handle) })
+            .ToList();
+        if (ShowDesktop.ShouldRestore(windows, _hidden, _stubborn))
         {
-            foreach (var window in ShowDesktop.ToRestore(Windows, _hidden))
+            foreach (var window in ShowDesktop.ToRestore(windows, _hidden))
                 WindowActions.RestoreWindow(window);
             _hidden = [];
-            return;
         }
-        _hidden = ShowDesktop.ToMinimize(Windows);
-        foreach (var window in _hidden)
-            WindowActions.MinimizeWindow(window);
+        else
+        {
+            var results = ShowDesktop.ToMinimize(windows).Select(window => (Window: window, Done: WindowActions.MinimizeWindow(window))).ToList();
+            _hidden = results.Where(result => result.Done).Select(result => result.Window).ToList();
+            _stubborn = results.Where(result => !result.Done).Select(result => result.Window).ToList();
+        }
+        _debounce.Start();
     }
 
     public void Dispose()
@@ -142,7 +148,6 @@ public sealed class WindowService : IDisposable
         Refresh();
     }
 
-    // Nur nötig, wenn jedes Dock die Fenster seines Bildschirms zeigt
     private void OnSettingsChanged(object? section, string? property)
     {
         if (section is null or DockSettings)

@@ -8,13 +8,13 @@ public sealed record AppNotification(uint Id, string App, string? AppId, string 
 
 public sealed record NotificationGroup(string App, string? AppId, IReadOnlyList<AppNotification> Items);
 
-// Quelle der Benachrichtigungen, in Windows die offizielle Abhörschnittstelle
+// Quelle der Benachrichtigungen
 public interface INotificationSource
 {
-    // Stand, ohne den Benutzer zu fragen
+    // Stand ohne Rückfrage
     NotificationAccess Access { get; }
 
-    // Kann eine Rückfrage von Windows auslösen
+    // Mit Rückfrage von Windows
     Task<NotificationAccess> RequestAsync();
 
     // null = Windows liefert nichts
@@ -24,7 +24,7 @@ public interface INotificationSource
     bool Clear();
 }
 
-// Liste der Benachrichtigungen samt Zustand, ohne eigene Speicherung
+// Liste der Benachrichtigungen samt Zustand
 public sealed class NotificationCenter(INotificationSource source)
 {
     private readonly HashSet<uint> _seen = [];
@@ -43,7 +43,7 @@ public sealed class NotificationCenter(INotificationSource source)
 
     public event Action? Changed;
 
-    // ask = Windows darf den Benutzer um Erlaubnis bitten
+    // ask = Erlaubnis anfragen
     public async Task EnableAsync(bool ask)
     {
         var access = source.Access;

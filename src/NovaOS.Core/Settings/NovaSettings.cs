@@ -90,7 +90,7 @@ public sealed class DesktopSettings : ObservableObject
     public const string WallpaperPlain = "plain";
     public const int MaxNotes = 4000;
 
-    // Mitgelieferte Hintergründe, alles andere ist der Pfad eines eigenen Bilds
+    // Mitgelieferte Hintergründe
     public static readonly IReadOnlyList<string> BuiltInWallpapers =
         [WallpaperAuto, WallpaperNight, WallpaperDay, "aurora", "dusk", "graphite", WallpaperPlain];
 
@@ -124,7 +124,7 @@ public sealed class DesktopSettings : ObservableObject
     // Vom Benutzer verschobene Widgets
     public Dictionary<string, WidgetPlace> WidgetPlaces { get => _widgetPlaces; set => Set(ref _widgetPlaces, value); }
 
-    // null = zurück an den vorgegebenen Platz
+    // null = Standardplatz
     public void SetWidgetPlace(string widget, WidgetPlace? place)
     {
         var all = new Dictionary<string, WidgetPlace>(WidgetPlaces);

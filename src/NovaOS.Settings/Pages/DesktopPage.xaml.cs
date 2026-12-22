@@ -37,7 +37,7 @@ public partial class DesktopPage
             ShowPictures();
     }
 
-    // Mitgelieferte Bilder, dazu das eigene, falls eines gewählt ist
+    // Mitgelieferte Bilder und das eigene
     private void ShowPictures()
     {
         if (Model is not { } model)

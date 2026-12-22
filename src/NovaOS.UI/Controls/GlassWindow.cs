@@ -21,7 +21,6 @@ public class GlassWindow : Window
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.Manual;
-        // Ohne Glaseffekt bleibt ein Fenster mit Fensterbildern undurchsichtig und eckig
         var solid = !_backdrop && ShowsOtherWindows;
         AllowsTransparency = !_backdrop && !solid;
         if (solid)
@@ -41,7 +40,7 @@ public class GlassWindow : Window
 
     protected virtual bool CanActivate => true;
 
-    // Windows zeichnet Fensterbilder nicht zuverlässig in durchscheinende Fenster
+    // Fenster mit Live-Bildern
     protected virtual bool ShowsOtherWindows => false;
 
     public void MoveTo(PixelRect rect)

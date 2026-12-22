@@ -209,6 +209,16 @@ public sealed class WindowTests
     }
 
     [Fact]
+    public void Windows_that_refuse_do_not_block_the_way_back()
+    {
+        WindowInfo[] windows = [Window(1, minimized: true), Window(2)];
+        Assert.False(ShowDesktop.ShouldRestore(windows, [1]));
+        Assert.True(ShowDesktop.ShouldRestore(windows, [1], refused: [2]));
+        Assert.False(ShowDesktop.ShouldRestore([.. windows, Window(3)], [1], refused: [2]));
+        Assert.False(ShowDesktop.ShouldRestore([Window(1), Window(2)], [1], refused: [2]));
+    }
+
+    [Fact]
     public void Key_combinations_match_the_settings()
     {
         Assert.Equal(new KeyChord(true, true, false, 0x20), KeyChord.Of(LauncherKey.CtrlAltSpace));

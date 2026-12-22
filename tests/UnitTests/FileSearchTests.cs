@@ -91,10 +91,10 @@ public sealed class FileSearchTests : IDisposable
     [InlineData("\"*\") OR CONTAINS(*,'x", "\"OR*\" AND \"CONTAINS*\" AND \"x*\"")]
     public void Index_query_contains_only_letters_and_digits(string query, string condition)
     {
-        var sql = IndexQuery.Build(query, @"C:\Users\O'Neil")!;
+        var sql = IndexQuery.Build(query, [@"C:\Users\O'Neil"])!;
         Assert.Contains($"CONTAINS(System.FileName, '{condition}')", sql);
         Assert.Contains("SCOPE='file:C:/Users/O''Neil'", sql);
-        Assert.StartsWith("SELECT TOP 40 System.ItemPathDisplay, System.ItemType FROM SystemIndex WHERE", sql);
+        Assert.StartsWith("SELECT TOP 40 System.ItemPathDisplay, System.ItemType FROM SystemIndex WHERE (SCOPE=", sql);
         Assert.Equal(4, sql.Count(c => c == '\'') - 2);
     }
 
@@ -103,7 +103,12 @@ public sealed class FileSearchTests : IDisposable
     [InlineData(" ")]
     [InlineData("a")]
     [InlineData("'\"*%()[]")]
-    public void Nothing_searchable_gives_no_query(string query) => Assert.Null(IndexQuery.Build(query, null));
+    public void Nothing_searchable_gives_no_query(string query) => Assert.Null(IndexQuery.Build(query, []));
+
+    [Fact]
+    public void Moved_folders_are_searched_too() => Assert.Contains(
+        @"WHERE (SCOPE='file:C:/Users/ich' OR SCOPE='file:D:/Dokumente') AND CONTAINS",
+        IndexQuery.Build("rechnung", [@"C:\Users\ich", @"D:\Dokumente"]));
 
     [Fact]
     public void Long_input_is_cut()

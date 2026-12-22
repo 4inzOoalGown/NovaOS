@@ -71,7 +71,6 @@ public partial class OverviewWindow
             Close();
     }
 
-    // Reihenfolge bleibt, solange die Übersicht offen ist
     private void Refresh()
     {
         var windows = _shell.Windows.On(Monitor).ToDictionary(window => window.Handle);

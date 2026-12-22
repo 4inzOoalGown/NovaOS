@@ -38,7 +38,6 @@ public sealed class OverviewService(INovaShell shell, Dispatcher dispatcher)
             _windows.Add(window);
             window.Open();
         }
-        // Größen und Titel können seit der letzten Meldung veraltet sein
         shell.Windows.Refresh();
         var (x, y) = WindowActions.Cursor();
         (_windows.FirstOrDefault(window => window.Monitor.Bounds.Contains(x, y)) ?? _windows.FirstOrDefault())?.TakeFocus();
@@ -50,7 +49,6 @@ public sealed class OverviewService(INovaShell shell, Dispatcher dispatcher)
         WindowActions.Activate(window);
     }
 
-    // Der Wechsel zwischen den eigenen Fenstern schließt nichts
     private void OnFocusLost() => dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
     {
         if (IsOpen && !_windows.Any(window => window.IsActive))

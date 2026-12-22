@@ -2,7 +2,7 @@ using NovaOS.Core.Settings;
 
 namespace NovaOS.Core.Apps;
 
-// Angeheftete Anwendungen und Ordner im Startmenü. Jede Änderung liefert eine neue Liste.
+// Angeheftete Anwendungen und Ordner im Startmenü
 public static class PinBoard
 {
     public const string FolderPrefix = "folder:";
@@ -19,7 +19,7 @@ public static class PinBoard
     public static List<PinnedApp> Add(IReadOnlyList<PinnedApp> pins, string id, string name) =>
         Contains(pins, id) ? pins.ToList() : [.. pins, new PinnedApp(id, name)];
 
-    // Anwendung überall entfernen; ein Ordner wird aufgelöst und gibt seine Anwendungen zurück
+    // Anwendung entfernen oder Ordner auflösen
     public static List<PinnedApp> Remove(IReadOnlyList<PinnedApp> pins, string id)
     {
         var result = new List<PinnedApp>();
@@ -54,7 +54,7 @@ public static class PinBoard
     public static List<PinnedApp> MoveInFolder(IReadOnlyList<PinnedApp> pins, string folderId, string appId, int index) =>
         pins.Select(pin => Same(pin.Id, folderId) && pin.Apps is not null ? pin with { Apps = Move(pin.Apps, appId, index) } : pin).ToList();
 
-    // Anwendung auf eine andere ziehen bildet einen Ordner, auf einen Ordner legt sie hinein
+    // Ordner bilden oder ergänzen
     public static List<PinnedApp> Group(IReadOnlyList<PinnedApp> pins, string sourceId, string targetId, string folderName, Func<string>? newId = null)
     {
         var source = Flatten(pins).FirstOrDefault(pin => Same(pin.Id, sourceId));
@@ -71,7 +71,7 @@ public static class PinBoard
         return result;
     }
 
-    // Anwendung aus ihrem Ordner zurück auf die oberste Ebene, direkt dahinter
+    // Anwendung aus dem Ordner lösen
     public static List<PinnedApp> Ungroup(IReadOnlyList<PinnedApp> pins, string appId)
     {
         var result = new List<PinnedApp>();
@@ -93,7 +93,7 @@ public static class PinBoard
             ? pins.Select(pin => Same(pin.Id, folderId) && pin.Apps is not null ? pin with { Name = clean } : pin).ToList()
             : pins.ToList();
 
-    // Ungültiges und Doppeltes entfernen, Ordner nie verschachtelt
+    // Ungültiges und Doppeltes entfernen
     public static List<PinnedApp> Clean(IEnumerable<PinnedApp?>? pins, bool folders)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -124,7 +124,7 @@ public static class PinBoard
         return clean.Length == 0 ? null : clean.Length > MaxName ? clean[..MaxName].TrimEnd() : clean;
     }
 
-    // Ein Ordner braucht mindestens zwei Anwendungen
+    // Mindestens zwei Anwendungen je Ordner
     private static IEnumerable<PinnedApp> Shrunk(PinnedApp folder, List<PinnedApp> apps) =>
         apps.Count >= 2 ? [folder with { Apps = apps }] : apps;
 

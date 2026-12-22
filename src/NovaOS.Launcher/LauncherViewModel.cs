@@ -43,7 +43,7 @@ public sealed class ResultItem(SearchResult result, AppItem? app, AppService app
         _ => Result.Target!.StartsWith(SettingsIndex.NovaPrefix, StringComparison.Ordinal) ? "search.nova" : "search.windows",
     });
 
-    // Symbol der Datei oder des Fensters, sobald es geladen ist
+    // Symbol der Datei oder des Fensters
     public ImageSource? Picture
     {
         get
@@ -277,7 +277,7 @@ public sealed class LauncherViewModel : ObservableObject
 
     public void RemoveCategory(string category) => AllCategories = Categories.Remove(AllCategories, category);
 
-    // Zielstelle, nachdem die Quelle entnommen wurde
+    // Zielstelle
     private static int Slot(List<string> ids, string source, string target, DropHint hint)
     {
         var from = ids.IndexOf(source);
@@ -358,7 +358,7 @@ public sealed class LauncherViewModel : ObservableObject
         RaiseView();
     }
 
-    // Dateien folgen kurz nach dem Tippen und stehen unter den übrigen Treffern
+    // Dateisuche im Hintergrund
     private async void SearchFiles(string query)
     {
         _fileSearch?.Cancel();

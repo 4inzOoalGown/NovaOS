@@ -6,7 +6,7 @@ using NovaOS.Core.Settings;
 
 namespace NovaOS.UI.Services;
 
-// Benachrichtigungen für Dock und Einstellungen, nur solange eingeschaltet
+// Benachrichtigungen für Dock und Einstellungen
 public sealed class NotificationService : ObservableObject, IDisposable
 {
     private readonly SettingsStore _settings;
@@ -45,7 +45,7 @@ public sealed class NotificationService : ObservableObject, IDisposable
         _ => "notify.state.off",
     });
 
-    // ask = Windows darf um Erlaubnis fragen
+    // ask = Erlaubnis anfragen
     public async void Apply(bool ask)
     {
         if (IsEnabled)

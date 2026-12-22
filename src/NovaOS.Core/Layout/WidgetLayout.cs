@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace NovaOS.Core.Layout;
 
-// Abstand eines Widgets vom rechten und oberen Rand der freien Fläche
+// Abstand vom rechten und oberen Rand
 public readonly record struct WidgetPlace(double Right, double Top);
 
 // Lage der Widgets auf dem Desktop
@@ -10,7 +10,7 @@ public static class WidgetLayout
 {
     public const double Edge = 44, First = 36, Gap = 20;
 
-    // Linke obere Ecke je Widget. Verschobene behalten ihren Platz, die übrigen stehen rechts untereinander.
+    // Linke obere Ecke je Widget
     public static Dictionary<string, (double X, double Y)> Arrange(double width, double height,
         IReadOnlyList<(string Name, double Width, double Height)> widgets, IReadOnlyDictionary<string, WidgetPlace> saved)
     {

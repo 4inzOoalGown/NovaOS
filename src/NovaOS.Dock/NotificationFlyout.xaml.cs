@@ -80,7 +80,7 @@ public partial class NotificationFlyout
         }
     }
 
-    // Öffnet das Programm, von dem die Benachrichtigung stammt
+    // Programm der Benachrichtigung öffnen
     private void OnOpen(object sender, MouseButtonEventArgs e)
     {
         var note = (NoteView)((FrameworkElement)sender).DataContext;

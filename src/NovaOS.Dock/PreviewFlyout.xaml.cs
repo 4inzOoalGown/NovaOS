@@ -29,7 +29,7 @@ public sealed class PreviewItem(WindowInfo window, double width, double pictureH
     }
 }
 
-// Offene Fenster einer Anwendung als Live-Bilder, bei sehr vielen als Liste
+// Offene Fenster einer Anwendung
 public partial class PreviewFlyout
 {
     private const double PictureHeight = 124, MinPicture = 150, MaxPicture = 236, ListWidth = 300, Chrome = 14;

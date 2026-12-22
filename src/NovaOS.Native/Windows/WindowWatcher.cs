@@ -23,7 +23,7 @@ public sealed class WindowWatcher : IDisposable
 
     public bool IsActive => _hooks.Count > 0;
 
-    // Auch Lageänderungen ohne Ziehen melden, etwa Win+Umschalt+Pfeil
+    // Auch Lageänderungen ohne Ziehen
     public bool TracksMoves
     {
         get => _moves != 0;
