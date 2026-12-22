@@ -29,11 +29,11 @@ public sealed class GamingService : IDisposable
     private bool _busy, _disposed;
     private int _ticks;
 
-    public GamingService(SettingsStore settings, AppService apps, IValueStore store, NovaPaths paths, Dispatcher dispatcher, TimeSpan? interval = null)
+    public GamingService(SettingsStore settings, AppService apps, IValueStore store, NovaPaths paths, Dispatcher dispatcher, TimeSpan? interval = null, ChangeJournal? journal = null)
     {
         (_settings, _apps) = (settings, apps);
         Store = new GameStore(paths.Games);
-        _mode = OpenMode(store, paths.GamingChanges);
+        _mode = OpenMode(store, paths.GamingChanges, journal);
         var every = interval ?? TimeSpan.FromSeconds(10);
         _tracker = new GameTracker(every);
         _tracker.Started += _ => Apply();
@@ -115,16 +115,16 @@ public sealed class GamingService : IDisposable
             _performance?.Dispose();
     }
 
-    private static GamingMode OpenMode(IValueStore store, string path)
+    private static GamingMode OpenMode(IValueStore store, string path, ChangeJournal? journal)
     {
         try
         {
-            return new GamingMode(store, path);
+            return new GamingMode(store, path, journal);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
             Log.Error("Energiesparplan nicht zurückgestellt", error);
-            return new GamingMode(store, path + ".neu");
+            return new GamingMode(store, path + ".neu", journal);
         }
     }
 

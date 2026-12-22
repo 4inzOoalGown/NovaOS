@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 using NovaOS.Core.Diagnostics;
+using NovaOS.Core.Restore;
 
 namespace NovaOS.Core.Settings;
 
@@ -14,9 +15,10 @@ public sealed class SettingsStore : IDisposable
     private readonly TimeSpan _delay;
     private bool _pending;
 
-    public SettingsStore(string path, TimeSpan? delay = null)
+    public SettingsStore(string path, TimeSpan? delay = null, SnapshotStore? snapshots = null)
     {
         FilePath = path;
+        Snapshots = snapshots;
         _delay = delay ?? TimeSpan.FromMilliseconds(400);
         _timer = new Timer(_ => Flush());
         (Current, Origin) = Load(path);
@@ -24,6 +26,7 @@ public sealed class SettingsStore : IDisposable
     }
 
     public string FilePath { get; }
+    public SnapshotStore? Snapshots { get; }
     public NovaSettings Current { get; private set; }
     public SettingsOrigin Origin { get; }
 
@@ -59,9 +62,12 @@ public sealed class SettingsStore : IDisposable
 
     // Wirft bei ungültigen Dateien
     public void Import(string path) =>
-        Replace(JsonFile.Read<NovaSettings>(path) ?? throw new JsonException());
+        Replace(JsonFile.Read<NovaSettings>(path) ?? throw new JsonException(), SnapshotReason.Import);
 
-    public void Reset() => Replace(new NovaSettings { FirstRun = false });
+    // Wirft bei beschädigten Sicherungen
+    public void Restore(Snapshot snapshot) => Replace(SnapshotStore.Read(snapshot), SnapshotReason.Restore);
+
+    public void Reset() => Replace(new NovaSettings { FirstRun = false }, SnapshotReason.Reset);
 
     public void Dispose()
     {
@@ -69,8 +75,9 @@ public sealed class SettingsStore : IDisposable
         _timer.Dispose();
     }
 
-    private void Replace(NovaSettings settings)
+    private void Replace(NovaSettings settings, SnapshotReason reason)
     {
+        Snapshots?.Save(Current, reason, DateTime.Now);
         settings.Normalize();
         Watch(Current, attach: false);
         Current = settings;

@@ -27,6 +27,12 @@ public static class Log
         }
     }
 
+    public static void Close()
+    {
+        lock (Gate)
+            _path = null;
+    }
+
     public static void Info(string text) => Write("INFO  ", text);
 
     public static void Error(string text, Exception? error = null) =>

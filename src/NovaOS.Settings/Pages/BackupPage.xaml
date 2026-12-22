@@ -7,6 +7,13 @@
             Visibility="{Binding IsSafeMode, Converter={x:Static ui:VisibleConverter.Instance}}">
       <TextBlock Style="{StaticResource Nova.Body}" TextWrapping="Wrap" Text="{ui:T safe.info}" />
     </Border>
+
+    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T restore.group.settings}" Margin="2,0,0,10" />
+    <ui:SettingRow Icon="backup" Title="{ui:T restore.snapshots}" Description="{ui:T restore.snapshots.info}">
+      <Button x:Name="SnapshotButton" Content="{ui:T restore.snapshots.now}" Click="OnSnapshot" />
+    </ui:SettingRow>
+    <StackPanel x:Name="Snapshots" Margin="16,0,0,0" />
+    <Button x:Name="AllSnapshots" Style="{StaticResource Nova.GhostButton}" HorizontalAlignment="Left" Margin="12,0,0,8" Click="OnAllSnapshots" />
     <ui:SettingRow Icon="external" Title="{ui:T backup.export}" Description="{ui:T backup.export.info}">
       <Button Content="{ui:T backup.export.button}" Click="OnExport" />
     </ui:SettingRow>
@@ -16,17 +23,55 @@
     <ui:SettingRow Icon="restart" Title="{ui:T backup.reset}" Description="{ui:T backup.reset.info}">
       <Button Content="{ui:T backup.reset.button}" Click="OnReset" />
     </ui:SettingRow>
-    <ui:SettingRow Icon="backup" Title="{ui:T changes.title}" Description="{ui:T changes.info}">
-      <Button x:Name="ChangesButton" Content="{ui:T changes.undo}" Click="OnChanges" />
-    </ui:SettingRow>
-    <ui:SettingRow Icon="power" Title="{ui:T autostart.title}" Description="{ui:T autostart.info}">
-      <ui:NovaSwitch x:Name="Autostart" Checked="OnAutostart" Unchecked="OnAutostart" AutomationProperties.Name="{ui:T autostart.title}" />
-    </ui:SettingRow>
     <ui:SettingRow Icon="folder" Title="{ui:T backup.folder}" Description="{ui:T backup.folder.info}">
       <Button Content="{ui:T common.open}" Click="OnFolder" />
     </ui:SettingRow>
+
+    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T restore.group.windows}" Margin="2,20,0,10" />
+    <ui:SettingRow Icon="backup" Title="{ui:T changes.title}" Description="{ui:T changes.info}">
+      <Button x:Name="ChangesButton" Content="{ui:T changes.undo}" Click="OnChanges" />
+    </ui:SettingRow>
+    <StackPanel x:Name="Open" x:FieldModifier="public" Margin="16,0,0,0" />
+    <ui:SettingRow Icon="clock" Title="{ui:T journal.title}" Description="{ui:T journal.info}">
+      <Button x:Name="JournalButton" Click="OnJournal" />
+    </ui:SettingRow>
+    <Border x:Name="JournalFrame" x:FieldModifier="public" Style="{StaticResource Nova.CardFrame}" Margin="0,0,0,8" Visibility="Collapsed">
+      <ItemsControl x:Name="Journal" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <DockPanel Margin="0,5">
+              <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Caption}" Text="{Binding Time}" Margin="16,0,0,0" />
+              <StackPanel>
+                <TextBlock Style="{StaticResource Nova.Body}" FontSize="13" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Nova.Caption}" FontSize="11.5" Text="{Binding Values}" ToolTip="{Binding Place}" />
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+    <ui:SettingRow x:Name="PointRow" x:FieldModifier="public" Icon="shield" Title="{ui:T restore.point}" Description="{ui:T restore.point.info}">
+      <Button x:Name="PointButton" Content="{ui:T restore.point.create}" Click="OnPoint" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="external" Title="{ui:T restore.system}" Description="{ui:T restore.system.info}">
+      <StackPanel Orientation="Horizontal">
+        <Button Content="{ui:T restore.system.protection}" Click="OnProtection" Margin="0,0,8,0" />
+        <Button Content="{ui:T restore.system.open}" Click="OnSystemRestore" />
+      </StackPanel>
+    </ui:SettingRow>
+
+    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T restore.group.exit}" Margin="2,20,0,10" />
+    <ui:SettingRow Icon="power" Title="{ui:T autostart.title}" Description="{ui:T autostart.info}">
+      <ui:NovaSwitch x:Name="Autostart" Checked="OnAutostart" Unchecked="OnAutostart" AutomationProperties.Name="{ui:T autostart.title}" />
+    </ui:SettingRow>
     <ui:SettingRow Icon="signout" Title="{ui:T backup.exit}" Description="{ui:T backup.exit.info}">
       <Button Content="{ui:T shell.exit}" Click="OnExit" />
+    </ui:SettingRow>
+    <ui:SettingRow x:Name="SafeRow" Icon="shield" Title="{ui:T restore.safe}" Description="{ui:T restore.safe.info}">
+      <Button Content="{ui:T restore.safe.button}" Click="OnSafe" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="trash" Title="{ui:T restore.remove}" Description="{ui:T restore.remove.info}">
+      <Button Content="{ui:T restore.remove.button}" Click="OnRemove" />
     </ui:SettingRow>
   </StackPanel>
 </UserControl>

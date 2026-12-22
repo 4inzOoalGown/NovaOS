@@ -19,6 +19,9 @@ public sealed class SessionGuard(string path)
     public int Crashes { get; private set; }
     public bool SafeModeAdvised => Crashes >= CrashLimit;
 
+    // Höchstens bis in den Notfallmodus neu starten
+    public bool MayRestart => Crashes < CrashLimit;
+
     // Verwaister Randplatz nach Absturz
     public IReadOnlyList<long> Leftover { get; private set; } = [];
 

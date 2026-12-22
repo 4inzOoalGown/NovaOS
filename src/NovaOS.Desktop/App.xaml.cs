@@ -3,8 +3,15 @@ using System.Windows;
 using System.Windows.Threading;
 using NovaOS.Core;
 using NovaOS.Core.Diagnostics;
+using NovaOS.Core.Localization;
+using NovaOS.Core.Restore;
 using NovaOS.Core.Settings;
+using NovaOS.Native.Changes;
+using NovaOS.Native.Updates;
 using NovaOS.Native.Windows;
+using NovaOS.UI.Controls;
+using NovaOS.UI.Services;
+using NovaOS.UI.Theming;
 
 namespace NovaOS.Desktop;
 
@@ -14,15 +21,29 @@ public partial class App
     private SingleInstance? _instance;
     private SessionGuard? _guard;
     private NovaShell? _shell;
+    private NovaPaths? _paths;
     private int _errors;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         var options = StartOptions.Parse(e.Args);
-        var paths = NovaPaths.Default();
+        if (options.Command is StartCommand.Policies or StartCommand.RestorePoint)
+        {
+            Shutdown((int)AdminTasks.Run(options));
+            return;
+        }
+        if (options.After is { } previous)
+            AppRestart.WaitFor(previous);
+        var paths = _paths = NovaPaths.Default();
         _instance = new SingleInstance();
 
+        if (options.Command == StartCommand.Undo)
+        {
+            Log.Open(paths.Log);
+            Shutdown(_instance.IsFirst && Undo(paths) ? 0 : 1);
+            return;
+        }
         if (options.Command == StartCommand.Exit || !_instance.IsFirst)
         {
             if (options.Command == StartCommand.Exit)
@@ -41,7 +62,12 @@ public partial class App
             ResetSettings(paths);
 
         DispatcherUnhandledException += OnError;
-        AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Schwerer Fehler", args.ExceptionObject as Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            Log.Error("Schwerer Fehler", args.ExceptionObject as Exception);
+            if (args.IsTerminating && _guard?.MayRestart == true)
+                AppRestart.Now();
+        };
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             Log.Error("Fehler im Hintergrund", args.Exception);
@@ -62,7 +88,10 @@ public partial class App
         {
             _shell = new NovaShell(paths, safe, Dispatcher);
             _instance.Listen(() => Dispatcher.BeginInvoke(_shell.ToggleLauncher), () => Dispatcher.BeginInvoke(_shell.Exit));
+            AppRestart.Register();
             await _shell.StartAsync(options.Page);
+            if (options.After is not null && !safe && _guard.Crashes > 0)
+                NovaDialog.Inform(Texts.Get("crash.title"), Texts.Get("crash.info"));
         }
         catch (Exception error)
         {
@@ -78,7 +107,31 @@ public partial class App
             _guard?.End();
         _instance?.Dispose();
         Log.Info($"Beendet, Code {e.ApplicationExitCode}");
+        if (_guard is not null && e.ApplicationExitCode != 0)
+        {
+            if (!_guard.MayRestart || !AppRestart.Now())
+                MessageBox.Show(Texts.Format("crash.final", Log.FilePath), "NovaOS", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        else if (_shell?.RestartArguments is { } arguments)
+            AppRestart.Now(arguments);
+        if (_shell?.DeleteData == true)
+        {
+            Log.Close();
+            OwnFiles.Delete(_paths!);
+        }
         base.OnExit(e);
+    }
+
+    // Nimmt alle Änderungen an Windows zurück, ohne NovaOS zu öffnen
+    private static bool Undo(NovaPaths paths)
+    {
+        Texts.Use(LanguageMode.System, System.Globalization.CultureInfo.CurrentUICulture);
+        ThemeManager.Apply(new AppearanceSettings());
+        var system = new SystemService(new WindowsValues(), paths);
+        var (complete, kept) = system.UndoAll();
+        complete &= system.Try(() => system.Startup.SetNova(system.Program, false));
+        Log.Info($"Änderungen zurückgenommen: {complete}, beibehalten: {kept}");
+        return complete;
     }
 
     // Nach mehreren Fehlern beenden

@@ -29,6 +29,8 @@ internal static class Kernel32
     public const uint QueryLimitedInformation = 0x1000;
 
     [DllImport(Dll)] public static extern nint OpenProcess(uint access, bool inherit, uint process);
+    [DllImport(Dll, CharSet = CharSet.Unicode)] public static extern int RegisterApplicationRestart(string commandLine, uint flags);
+    [DllImport(Dll)] public static extern int UnregisterApplicationRestart();
     [DllImport(Dll)] public static extern bool CloseHandle(nint handle);
     [DllImport(Dll)] public static extern bool GetProcessTimes(nint process, out long created, out long ended, out long kernel, out long user);
     [DllImport(Dll)] public static extern bool GetProcessIoCounters(nint process, out IoCounters counters);

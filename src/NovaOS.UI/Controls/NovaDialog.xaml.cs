@@ -7,12 +7,14 @@ public partial class NovaDialog
 {
     private NovaDialog() => InitializeComponent();
 
-    public static bool Confirm(string title, string message, string accept)
+    public static bool Confirm(string title, string message, string accept, string? refuse = null)
     {
         var dialog = new NovaDialog();
         dialog.Heading.Text = title;
         dialog.Message.Text = message;
         dialog.AcceptButton.Content = accept;
+        if (refuse is not null)
+            dialog.CancelButton.Content = refuse;
         return dialog.ShowDialog() == true;
     }
 
@@ -23,6 +25,29 @@ public partial class NovaDialog
         dialog.Message.Text = message;
         dialog.AcceptButton.Content = Texts.Get("common.ok");
         dialog.ShowDialog();
+    }
+
+    // Stimmt nach Ablauf der Zeit von selbst zu, der Text erhält die Restzeit
+    public static bool ConfirmAfter(string title, string textKey, string accept, TimeSpan time)
+    {
+        var dialog = new NovaDialog();
+        dialog.Heading.Text = title;
+        dialog.AcceptButton.Content = accept;
+        dialog.AcceptButton.IsDefault = false;
+        var end = DateTime.UtcNow + time;
+        void Show() => dialog.Message.Text = Texts.Format(textKey, (end - DateTime.UtcNow).ToString(@"m\:ss", Texts.Culture));
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) =>
+        {
+            if (DateTime.UtcNow >= end)
+                dialog.DialogResult = true;
+            else
+                Show();
+        };
+        dialog.Closed += (_, _) => timer.Stop();
+        dialog.ContentRendered += (_, _) => timer.Start();
+        Show();
+        return dialog.ShowDialog() == true;
     }
 
     // null = abgebrochen

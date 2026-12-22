@@ -20,6 +20,7 @@
     <ProjectReference Include="..\NovaOS.Monitor\NovaOS.Monitor.csproj" />
     <ProjectReference Include="..\NovaOS.Gaming\NovaOS.Gaming.csproj" />
     <ProjectReference Include="..\NovaOS.Store\NovaOS.Store.csproj" />
+    <ProjectReference Include="..\NovaOS.Update\NovaOS.Update.csproj" />
     <ProjectReference Include="..\NovaOS.Overview\NovaOS.Overview.csproj" />
     <ProjectReference Include="..\NovaOS.Settings\NovaOS.Settings.csproj" />
   </ItemGroup>

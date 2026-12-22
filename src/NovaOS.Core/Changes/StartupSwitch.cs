@@ -12,12 +12,13 @@ public sealed class StartupSwitch
 
     private readonly IValueStore _store;
     private readonly string _path, _folder, _parking;
+    private readonly ChangeJournal? _journal;
     private readonly List<ParkedStartup> _parked;
 
     // folder = Autostart-Ordner des Benutzers
-    public StartupSwitch(IValueStore store, string path, string folder, string parking)
+    public StartupSwitch(IValueStore store, string path, string folder, string parking, ChangeJournal? journal = null)
     {
-        (_store, _path, _folder, _parking) = (store, path, folder, parking);
+        (_store, _path, _folder, _parking, _journal) = (store, path, folder, parking, journal);
         if (!JsonFile.TryRead<List<ParkedStartup>>(path, out var saved))
             JsonFile.TryRead(JsonFile.BackupPath(path), out saved);
         _parked = (saved ?? []).Where(entry => !string.IsNullOrEmpty(entry?.Name)).ToList();
@@ -38,6 +39,7 @@ public sealed class StartupSwitch
                 return false;
             Add(new ParkedStartup(entry.Name, entry.Source, value, null));
             _store.Delete(RunKey, entry.Name);
+            _journal?.Add(RunKey, entry.Name, value, null);
             return true;
         }
         var file = Path.GetFileName(entry.Program ?? "");
@@ -47,6 +49,7 @@ public sealed class StartupSwitch
         Directory.CreateDirectory(_parking);
         Add(new ParkedStartup(entry.Name, entry.Source, null, file));
         File.Move(from, to);
+        _journal?.Add(RunKey, entry.Name, FileValue(file), null);
         return true;
     }
 
@@ -58,6 +61,7 @@ public sealed class StartupSwitch
             if (parked.Value is null || _store.Read(RunKey, parked.Name) is not null)
                 return false;
             _store.Write(RunKey, parked.Name, parked.Value);
+            _journal?.Add(RunKey, parked.Name, null, parked.Value);
         }
         else
         {
@@ -66,6 +70,7 @@ public sealed class StartupSwitch
             if (file.Length == 0 || !File.Exists(from) || File.Exists(to))
                 return false;
             File.Move(from, to);
+            _journal?.Add(RunKey, parked.Name, null, FileValue(file));
         }
         _parked.Remove(parked);
         Save();
@@ -84,10 +89,15 @@ public sealed class StartupSwitch
 
     public void SetNova(string program, bool on)
     {
-        if (on)
-            _store.Write(RunKey, OwnName, new StoredValue("String", $"\"{program}\""));
-        else if (_store.Read(RunKey, OwnName) is not null)
+        var before = _store.Read(RunKey, OwnName);
+        var after = on ? new StoredValue("String", $"\"{program}\"") : null;
+        if (before == after)
+            return;
+        if (after is not null)
+            _store.Write(RunKey, OwnName, after);
+        else
             _store.Delete(RunKey, OwnName);
+        _journal?.Add(RunKey, OwnName, before, after);
     }
 
     private void Add(ParkedStartup parked)
@@ -95,6 +105,8 @@ public sealed class StartupSwitch
         _parked.Add(parked);
         Save();
     }
+
+    private static StoredValue FileValue(string file) => new("File", file);
 
     private void Save() => JsonFile.Write(_path, _parked, keepBackup: true);
 

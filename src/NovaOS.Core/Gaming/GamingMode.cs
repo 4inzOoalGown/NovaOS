@@ -8,9 +8,9 @@ public sealed class GamingMode
     private readonly WindowsChanges _changes;
 
     // Rest eines Absturzes sofort zurücknehmen
-    public GamingMode(IValueStore store, string path)
+    public GamingMode(IValueStore store, string path, ChangeJournal? journal = null)
     {
-        _changes = new WindowsChanges(store, path);
+        _changes = new WindowsChanges(store, path, journal);
         if (_changes.Entries.Count > 0)
             _changes.RestoreAll();
     }

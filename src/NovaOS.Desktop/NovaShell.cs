@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Threading;
 using NovaOS.Core;
@@ -10,8 +11,10 @@ using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Notifications;
+using NovaOS.Core.Restore;
 using NovaOS.Core.Settings;
 using NovaOS.Core.Store;
+using NovaOS.Core.Updates;
 using NovaOS.Core.Windowing;
 using NovaOS.Dock;
 using NovaOS.Explorer;
@@ -27,6 +30,7 @@ using NovaOS.Store;
 using NovaOS.UI.Controls;
 using NovaOS.UI.Services;
 using NovaOS.UI.Theming;
+using NovaOS.Update;
 
 namespace NovaOS.Desktop;
 
@@ -41,20 +45,18 @@ public sealed class NovaShell : INovaShell, IDisposable
     private readonly List<DockWindow> _docks = [];
     private readonly List<DesktopWindow> _desktops = [];
     private readonly OverviewService _overview;
+    private readonly Dictionary<NovaTool, Window> _tools = [];
     private DesktopFiles? _files;
     private LauncherWindow? _launcher;
     private SettingsWindow? _settingsWindow;
-    private MonitorWindow? _monitorWindow;
-    private ExplorerWindow? _explorerWindow;
-    private GamingWindow? _gamingWindow;
-    private StoreWindow? _storeWindow;
     private bool _started, _exiting, _refusalShown;
 
-    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null, TimeSpan? gameInterval = null, IPackageSource? packages = null)
+    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null, TimeSpan? gameInterval = null, IPackageSource? packages = null, IUpdateSource? updates = null, HttpMessageHandler? web = null)
     {
         _dispatcher = dispatcher;
         IsSafeMode = safeMode;
-        Settings = new SettingsStore(paths.Settings);
+        Settings = new SettingsStore(paths.Settings, snapshots: new SnapshotStore(paths.Snapshots));
+        Settings.Snapshots?.Save(Settings.Current, SnapshotReason.Daily, DateTime.Now);
         Designs = new DesignStore(paths.Designs);
         values ??= new WindowsValues();
         System = new SystemService(values, paths);
@@ -69,9 +71,10 @@ public sealed class NovaShell : INovaShell, IDisposable
         Windows.Refused += OnRefused;
         Status = new StatusService(Settings, dispatcher);
         Notifications = new NotificationService(Settings, notifications ?? new WindowsNotifications(), dispatcher);
-        Gaming = new GamingService(Settings, Apps, values, paths, dispatcher, gameInterval);
+        Gaming = new GamingService(Settings, Apps, values, paths, dispatcher, gameInterval, System.Journal);
         Gaming.Changed += PauseServices;
         Store = new StoreService(Apps, paths, packages);
+        Updates = new UpdateService(System, dispatcher, IsBusy, RestartWindows, updates, web);
         _overview = new OverviewService(this, dispatcher);
         _messages = new SystemMessages();
         _messages.HotKeyPressed += OnHotKey;
@@ -89,7 +92,12 @@ public sealed class NovaShell : INovaShell, IDisposable
     public SystemService System { get; }
     public GamingService Gaming { get; }
     public StoreService Store { get; }
+    public UpdateService Updates { get; }
     public bool IsSafeMode { get; }
+
+    // Aufgaben nach dem Beenden
+    public string? RestartArguments { get; private set; }
+    public bool DeleteData { get; private set; }
     public bool HotKeyFailed { get; private set; }
     public bool OverviewKeyFailed { get; private set; }
 
@@ -162,47 +170,37 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void OpenTool(NovaTool tool, string? argument = null)
     {
-        if (tool == NovaTool.Explorer)
+        switch (tool)
         {
-            if (_explorerWindow is null)
-            {
-                _explorerWindow = new ExplorerWindow(this);
-                _explorerWindow.Closed += (_, _) => _explorerWindow = null;
-            }
-            if (argument is not null || _explorerWindow.Tabs.Count == 0)
-                _explorerWindow.OpenTab(argument);
-            Present(_explorerWindow);
-            return;
+            case NovaTool.Explorer:
+                var explorer = Tool(tool, () => new ExplorerWindow(this));
+                if (argument is not null || explorer.Tabs.Count == 0)
+                    explorer.OpenTab(argument);
+                break;
+            case NovaTool.Gaming:
+                Tool(tool, () => new GamingWindow(this)).ShowPage(argument);
+                break;
+            case NovaTool.Store:
+                Tool(tool, () => new StoreWindow(this)).ShowPage(argument);
+                break;
+            case NovaTool.Update:
+                Tool(tool, () => new UpdateWindow(this)).ShowPage(argument);
+                break;
+            default:
+                Tool(tool, () => new MonitorWindow(this)).ShowPage(argument);
+                break;
         }
-        if (tool == NovaTool.Gaming)
-        {
-            if (_gamingWindow is null)
-            {
-                _gamingWindow = new GamingWindow(this);
-                _gamingWindow.Closed += (_, _) => _gamingWindow = null;
-            }
-            _gamingWindow.ShowPage(argument);
-            Present(_gamingWindow);
-            return;
-        }
-        if (tool == NovaTool.Store)
-        {
-            if (_storeWindow is null)
-            {
-                _storeWindow = new StoreWindow(this);
-                _storeWindow.Closed += (_, _) => _storeWindow = null;
-            }
-            _storeWindow.ShowPage(argument);
-            Present(_storeWindow);
-            return;
-        }
-        if (_monitorWindow is null)
-        {
-            _monitorWindow = new MonitorWindow(this);
-            _monitorWindow.Closed += (_, _) => _monitorWindow = null;
-        }
-        _monitorWindow.ShowPage(argument);
-        Present(_monitorWindow);
+        Present(_tools[tool]);
+    }
+
+    private T Tool<T>(NovaTool tool, Func<T> create) where T : Window
+    {
+        if (_tools.TryGetValue(tool, out var open))
+            return (T)open;
+        var window = create();
+        window.Closed += (_, _) => _tools.Remove(tool);
+        _tools[tool] = window;
+        return window;
     }
 
     private static void Present(Window window)
@@ -242,6 +240,39 @@ public sealed class NovaShell : INovaShell, IDisposable
         _dispatcher.BeginInvoke(() => Application.Current.Shutdown());
     }
 
+    public void RestartNova(bool safe)
+    {
+        RestartArguments = safe ? StartOptions.SafeName : "";
+        Exit();
+        if (!_exiting)
+            RestartArguments = null;
+    }
+
+    // Windows zurückstellen, dann beenden
+    public void Remove(bool deleteData)
+    {
+        var (complete, kept) = System.UndoAll();
+        if (!complete || !System.Try(() => System.Startup.SetNova(System.Program, false)))
+            return;
+        if (kept > 0)
+            NovaDialog.Inform(Texts.Get("changes.title"), Texts.Format("changes.kept", kept));
+        DeleteData = deleteData;
+        Exit();
+        if (!_exiting)
+            DeleteData = false;
+    }
+
+    private bool IsBusy() => Gaming.IsModeOn || Store.Queue.IsBusy || IsCovered();
+
+    private bool IsCovered() => _docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered);
+
+    private void RestartWindows()
+    {
+        Settings.Flush();
+        if (!PowerActions.Run(PowerAction.Restart))
+            NovaDialog.Inform(Texts.Get("power.restart"), Texts.Get("power.failed"));
+    }
+
     // Aufräumen und Speichern
     public void Dispose()
     {
@@ -254,10 +285,9 @@ public sealed class NovaShell : INovaShell, IDisposable
             Try(desktop.Close);
         Try(() => _launcher?.CloseForever());
         Try(() => _settingsWindow?.Close());
-        Try(() => _monitorWindow?.Close());
-        Try(() => _explorerWindow?.Close());
-        Try(() => _gamingWindow?.Close());
-        Try(() => _storeWindow?.Close());
+        foreach (var tool in _tools.Values.ToArray())
+            Try(tool.Close);
+        Updates.Dispose();
         Try(Gaming.Dispose);
         _files?.Dispose();
         _messages.Dispose();
@@ -295,7 +325,7 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     private void PauseServices()
     {
-        var covered = _docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered);
+        var covered = IsCovered();
         Status.Pause(covered);
         Notifications.Pause(covered || (Gaming.IsModeOn && Settings.Current.Gaming.Quiet));
     }

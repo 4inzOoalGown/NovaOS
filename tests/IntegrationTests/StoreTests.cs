@@ -158,7 +158,7 @@ public sealed class StoreTests
         }
     }
 
-    private static void Click(ButtonBase button, bool change = false)
+    internal static void Click(ButtonBase button, bool change = false)
     {
         if (change && button is ToggleButton toggle)
             toggle.IsChecked = toggle.IsChecked != true;
@@ -166,7 +166,7 @@ public sealed class StoreTests
     }
 
     // Beantwortet die nächste Rückfrage
-    private static void Answer(bool accept)
+    internal static void Answer(bool accept)
     {
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         timer.Tick += (_, _) =>

@@ -1,10 +1,12 @@
 namespace NovaOS.Core;
 
-public enum StartCommand { Run, Exit, Reset }
+public enum StartCommand { Run, Exit, Reset, Undo, Policies, RestorePoint }
 
 // Startparameter von NovaOS.exe
-public sealed record StartOptions(StartCommand Command, bool SafeMode, bool NoGlass, string? Page, string? Unknown)
+public sealed record StartOptions(StartCommand Command, bool SafeMode, bool NoGlass, string? Page, string? Unknown, string? Values = null, int? After = null)
 {
+    public const string PoliciesName = "--policies", RestorePointName = "--restore-point", AfterName = "--after", SafeName = "--safe";
+
     public static StartOptions Parse(IEnumerable<string> arguments)
     {
         var options = new StartOptions(StartCommand.Run, false, false, null, null);
@@ -15,7 +17,11 @@ public sealed record StartOptions(StartCommand Command, bool SafeMode, bool NoGl
             {
                 "--exit" => options with { Command = StartCommand.Exit },
                 "--reset" => options with { Command = StartCommand.Reset },
-                "--safe" => options with { SafeMode = true },
+                "--undo" => options with { Command = StartCommand.Undo },
+                PoliciesName => options with { Command = StartCommand.Policies, Values = value },
+                RestorePointName => options with { Command = StartCommand.RestorePoint },
+                AfterName => options with { After = int.TryParse(value, out var process) ? process : 0 },
+                SafeName => options with { SafeMode = true },
                 "--no-glass" => options with { NoGlass = true },
                 "--settings" => options with { Page = value ?? "appearance" },
                 _ => options with { Unknown = options.Unknown ?? argument },
