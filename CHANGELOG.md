@@ -1,0 +1,63 @@
+# Änderungen
+
+NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
+
+## 0.1.0-alpha (2026-12-22)
+
+Erste Version der Desktopumgebung, läuft im Vorschau-Modus neben der Windows-Oberfläche.
+
+- Nova Desktop mit echten Dateien, Mehrfachauswahl, Ziehen und Ablegen, Umbenennen, Papierkorb, Kontextmenüs, Uhr und Auslastung
+- Nova Dock mit angehefteten und laufenden Programmen, Fensterliste, Sortieren, vier Bildschirmrändern, automatischem Ausblenden, Netzwerk, Lautstärke, Akku und Kalender
+- Nova Launcher mit installierten Programmen, Suche, Rechner, Angeheftetem, zuletzt Verwendetem und Ein/Aus-Menü
+- Nova Settings für Darstellung, Desktop, Dock, Startmenü, Systeminformationen und Sicherung
+- NovaUI-Designsystem mit hellem und dunklem Modus, freier Akzentfarbe, Transparenz und eigenen Symbolen
+- Deutsch und Englisch, umschaltbar im Betrieb
+- Notfallmodus nach wiederholten Abstürzen, Sicherungskopie der Einstellungen, lokales Protokoll
+- Unit-Tests, Integrationstests, Bauskript und Workflow für Windows
+- Der eigene Kernel liegt jetzt im Branch `legacy/novaos-core`
+
+Noch nicht unter Windows 11 getestet, siehe [Teststand](docs/TESTSTAND.md).
+
+## Früheres NovaOS mit eigenem Kernel
+
+Dieser Stand liegt im Branch `legacy/novaos-core`.
+
+### 0.3.0 (2026-12-22)
+
+Dateisystem und Dateibefehle.
+
+- Treiber für IDE-Festplatten (ATA, LBA28 und LBA48)
+- Dateisystem NovaFS: Dateien und Ordner bleiben nach einem Neustart erhalten und überstehen einen Stromausfall
+- Neue Befehle `ls`, `cd`, `mkdir`, `touch`, `cat`, `rm` und `nano`
+- Texteditor mit Ausschneiden, Einfügen und Suchen
+- Autovervollständigung für Dateinamen, auch mit Leerzeichen und Umlauten
+- Die Eingabezeile zeigt den aktuellen Ordner, `info` zeigt Festplatte und freien Platz
+- `make` behält die Dateien in einem vorhandenen Abbild
+- `help` ist zweispaltig
+- Behoben: Strg mit Buchstaben wirkte bei aktiver Feststelltaste nicht
+
+### 0.2.0 (2026-12-22)
+
+Speicherverwaltung.
+
+- Physische Speicherverwaltung mit 4-KiB-Seitenrahmen bis 4 GiB
+- Paging: Der Kernel liegt jetzt ab 3 GiB, Code und Konstanten sind schreibgeschützt, Adresse 0 ist ungültig
+- Heap mit `malloc`, `calloc`, `realloc` und `free`; erkennt doppelte Freigabe und überschriebene Blöcke
+- Stacküberlauf und Doppelfehler führen zu einer lesbaren Kernel-Panic statt zum Neustart
+- `memory` zeigt die echte Auslastung, `memory test` prüft die Speicherverwaltung
+- `panic` kennt die neuen Arten `null`, `code`, `stack` und `heap`
+- Befehlshistorie liegt auf dem Heap
+- Behoben: Ungültige Selektoren konnten über eine nie gesetzte LDT gelesen werden
+
+### 0.1.0 (2026-12-22)
+
+Erster bootfähiger Prototyp.
+
+- Zweistufiger Bootloader: A20, Speicherkarte, Kernel laden und prüfen, Protected Mode
+- Kernel mit GDT, IDT, PIC, Systemtimer und Kernel-Panic
+- Treiber für VGA-Text, PS/2-Tastatur, Echtzeituhr, serielle Schnittstelle und ACPI
+- Startbildschirm mit NovaOS-Logo
+- Terminal mit 15 Befehlen, Historie und Autovervollständigung
+- Tastaturbelegungen Deutsch, Schweizerdeutsch und US-Englisch
+- Eigene Standardbibliothek mit UTF-8
+- Unit-Tests, Systemtests in QEMU und GitHub Actions
