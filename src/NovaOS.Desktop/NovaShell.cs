@@ -1,9 +1,11 @@
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using NovaOS.Core;
 using NovaOS.Core.Appearance;
 using NovaOS.Core.Apps;
+using NovaOS.Core.Changes;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
@@ -14,6 +16,7 @@ using NovaOS.Dock;
 using NovaOS.Explorer;
 using NovaOS.Launcher;
 using NovaOS.Monitor;
+using NovaOS.Native.Changes;
 using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.Overview;
@@ -42,12 +45,13 @@ public sealed class NovaShell : INovaShell, IDisposable
     private ExplorerWindow? _explorerWindow;
     private bool _started, _exiting, _refusalShown;
 
-    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null)
+    public NovaShell(NovaPaths paths, bool safeMode, Dispatcher dispatcher, INotificationSource? notifications = null, IValueStore? values = null)
     {
         _dispatcher = dispatcher;
         IsSafeMode = safeMode;
         Settings = new SettingsStore(paths.Settings);
         Designs = new DesignStore(paths.Designs);
+        System = new SystemService(values ?? new WindowsValues(), paths);
         Log.Info($"Einstellungen: {Settings.Origin}");
         ApplyLanguage();
         ThemeManager.Apply(Settings.Current.Appearance);
@@ -73,6 +77,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     public StatusService Status { get; }
     public NotificationService Notifications { get; }
     public DesignStore Designs { get; }
+    public SystemService System { get; }
     public bool IsSafeMode { get; }
     public bool HotKeyFailed { get; private set; }
     public bool OverviewKeyFailed { get; private set; }
@@ -176,7 +181,7 @@ public sealed class NovaShell : INovaShell, IDisposable
 
     public void Open(string target)
     {
-        if (Settings.Current.Explorer.OpenFolders && System.IO.Path.IsPathFullyQualified(target) && System.IO.Directory.Exists(target))
+        if (Settings.Current.Explorer.OpenFolders && Path.IsPathFullyQualified(target) && Directory.Exists(target))
         {
             OpenTool(NovaTool.Explorer, target);
             return;

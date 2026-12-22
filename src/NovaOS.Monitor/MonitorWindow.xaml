@@ -91,6 +91,7 @@
           <ListBox.ItemTemplate>
             <DataTemplate DataType="{x:Type local:StartupRow}">
               <DockPanel Margin="0,3">
+                <ui:NovaSwitch DockPanel.Dock="Right" IsChecked="{Binding IsOn, Mode=OneWay}" IsEnabled="{Binding CanSwitch}" Click="OnSwitchStartup" AutomationProperties.Name="{Binding Name}" Margin="16,0,4,0" />
                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Caption}" Text="{Binding Source}" VerticalAlignment="Center" Margin="16,0,4,0" />
                 <StackPanel>
                   <TextBlock Style="{StaticResource Nova.Body}" Text="{Binding Name}" />

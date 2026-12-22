@@ -16,6 +16,12 @@
     <ui:SettingRow Icon="restart" Title="{ui:T backup.reset}" Description="{ui:T backup.reset.info}">
       <Button Content="{ui:T backup.reset.button}" Click="OnReset" />
     </ui:SettingRow>
+    <ui:SettingRow Icon="backup" Title="{ui:T changes.title}" Description="{ui:T changes.info}">
+      <Button x:Name="ChangesButton" Content="{ui:T changes.undo}" Click="OnChanges" />
+    </ui:SettingRow>
+    <ui:SettingRow Icon="power" Title="{ui:T autostart.title}" Description="{ui:T autostart.info}">
+      <ui:NovaSwitch x:Name="Autostart" Checked="OnAutostart" Unchecked="OnAutostart" AutomationProperties.Name="{ui:T autostart.title}" />
+    </ui:SettingRow>
     <ui:SettingRow Icon="folder" Title="{ui:T backup.folder}" Description="{ui:T backup.folder.info}">
       <Button Content="{ui:T common.open}" Click="OnFolder" />
     </ui:SettingRow>

@@ -15,6 +15,7 @@ public interface INovaShell
     StatusService Status { get; }
     NotificationService Notifications { get; }
     DesignStore Designs { get; }
+    SystemService System { get; }
     bool IsSafeMode { get; }
     bool HotKeyFailed { get; }
     bool OverviewKeyFailed { get; }

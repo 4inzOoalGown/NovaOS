@@ -214,8 +214,19 @@ public partial class MonitorWindow
     private async void ReadStartup()
     {
         var entries = await Task.Run(StartupReader.Read);
-        Startup.ItemsSource = entries.OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).Select(entry => new StartupRow(entry)).ToList();
-        NoStartup.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var parked = _shell.System.Startup.Parked.Select(item => new StartupRow(new StartupEntry(item.Name, item.Value?.Data ?? item.File ?? "", item.Source), item));
+        var rows = entries.Select(entry => new StartupRow(entry)).Concat(parked).OrderBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        Startup.ItemsSource = rows;
+        NoStartup.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnSwitchStartup(object sender, RoutedEventArgs e)
+    {
+        var row = (StartupRow)((FrameworkElement)sender).DataContext;
+        var done = false;
+        if (_shell.System.Try(() => done = row.Parked is { } parked ? _shell.System.Startup.Enable(parked) : _shell.System.Startup.Disable(row.Entry)) && !done)
+            NovaDialog.Inform(Texts.Get("backup.failed"), Texts.Get("startup.failed"));
+        ReadStartup();
     }
 
     private void OnStartupSettings(object sender, RoutedEventArgs e) => _shell.Open("ms-settings:startupapps");

@@ -1,0 +1,19 @@
+<UserControl x:Class="NovaOS.Settings.Pages.EnergyPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="https://novaos/ui">
+  <StackPanel>
+    <TextBlock x:Name="Missing" Style="{StaticResource Nova.Body}" Text="{ui:T energy.missing}" TextWrapping="Wrap" Margin="2,0,0,12" Visibility="Collapsed" />
+    <StackPanel x:Name="Controls">
+      <ui:SettingRow Icon="power" Title="{ui:T energy.plan}" Description="{ui:T energy.plan.info}">
+        <Border Style="{StaticResource Nova.Segments}"><StackPanel x:Name="Plans" Orientation="Vertical" /></Border>
+      </ui:SettingRow>
+      <StackPanel x:Name="Times" />
+      <Button Content="{ui:T changes.undo}" HorizontalAlignment="Left" Click="OnUndo" Margin="0,8,0,0" />
+    </StackPanel>
+    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowsown}" Margin="2,24,0,10" />
+    <ui:SettingRow Icon="external" Title="{ui:T windows.power}" Description="{ui:T energy.windows.info}">
+      <Button Content="{ui:T common.openwindows}" Click="OnWindows" />
+    </ui:SettingRow>
+  </StackPanel>
+</UserControl>

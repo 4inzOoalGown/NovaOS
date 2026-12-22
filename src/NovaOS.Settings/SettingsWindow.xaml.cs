@@ -54,6 +54,9 @@ public partial class SettingsWindow
             "notifications" => new NotificationsPage(),
             "system" => new SystemPage(),
             "control" => new ControlPage(),
+            "privacy" => new PrivacyPage(),
+            "energy" => new EnergyPage(),
+            "clean" => new CleanPage(),
             "backup" => new BackupPage(),
             _ => new AboutPage(),
         };

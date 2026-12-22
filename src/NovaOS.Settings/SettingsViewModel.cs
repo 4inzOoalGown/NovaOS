@@ -12,7 +12,7 @@ public sealed class SettingsViewModel : ObservableObject
     public static readonly IReadOnlyList<PageLink> Pages =
     [
         new("appearance", "palette"), new("desktop", "image"), new("dock", "dock"), new("windows", "overview"), new("launcher", "apps"), new("explorer", "folder"), new("notifications", "bell"),
-        new("system", "cpu"), new("control", "external"), new("backup", "backup"), new("about", "info"),
+        new("system", "cpu"), new("control", "external"), new("privacy", "shield"), new("energy", "charging"), new("clean", "trash"), new("backup", "backup"), new("about", "info"),
     ];
 
     public SettingsViewModel(INovaShell shell)

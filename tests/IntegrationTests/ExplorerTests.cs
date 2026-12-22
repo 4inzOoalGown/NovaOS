@@ -25,7 +25,7 @@ public sealed class ExplorerTests : IDisposable
         File.WriteAllBytes(At("Daten.bin"), [1, 0, 2, 0]);
         await WpfHost.Run(async () =>
         {
-            using var shell = new NovaShell(new NovaPaths(Path.Combine(_root, "nova")), safeMode: true, Dispatcher.CurrentDispatcher);
+            using var shell = new NovaShell(new NovaPaths(Path.Combine(_root, "nova")), safeMode: true, Dispatcher.CurrentDispatcher, values: new MemoryValues());
             shell.OpenTool(NovaTool.Explorer, At());
             var window = Application.Current.Windows.OfType<ExplorerWindow>().Single();
             try

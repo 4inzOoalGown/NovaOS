@@ -9,9 +9,48 @@ namespace NovaOS.Settings.Pages;
 
 public partial class BackupPage
 {
-    public BackupPage() => InitializeComponent();
+    private bool _ready;
+
+    public BackupPage()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => Show();
+    }
 
     private SettingsViewModel Model => (SettingsViewModel)DataContext;
+
+    private void Show()
+    {
+        _ready = false;
+        var system = Model.Shell.System;
+        Autostart.IsChecked = system.Startup.StartsNova(system.Program);
+        var count = system.Changes.Entries.Count + system.Startup.Parked.Count;
+        ChangesButton.Content = count == 0 ? Texts.Get("changes.none") : Texts.Format("changes.undo.count", count);
+        ChangesButton.IsEnabled = count > 0;
+        _ready = true;
+    }
+
+    private void OnAutostart(object sender, RoutedEventArgs e)
+    {
+        if (!_ready)
+            return;
+        var system = Model.Shell.System;
+        system.Try(() => system.Startup.SetNova(system.Program, Autostart.IsChecked == true));
+        Show();
+    }
+
+    private void OnChanges(object sender, RoutedEventArgs e)
+    {
+        if (!NovaDialog.Confirm(Texts.Get("changes.title"), Texts.Get("changes.confirm"), Texts.Get("changes.undo")))
+            return;
+        var system = Model.Shell.System;
+        var kept = 0;
+        system.Try(() => kept = system.Changes.RestoreAll().Kept);
+        system.Try(() => kept += system.Startup.EnableAll().Kept);
+        if (kept > 0)
+            NovaDialog.Inform(Texts.Get("changes.title"), Texts.Format("changes.kept", kept));
+        Show();
+    }
 
     private void OnExport(object sender, RoutedEventArgs e)
     {

@@ -1,0 +1,38 @@
+<UserControl x:Class="NovaOS.Settings.Pages.CleanPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="https://novaos/ui">
+  <StackPanel>
+    <TextBlock Style="{StaticResource Nova.Caption}" FontSize="13" Text="{ui:T clean.info}" TextWrapping="Wrap" TextTrimming="None" LineHeight="19" Margin="2,0,0,14" />
+    <StackPanel x:Name="Rows" />
+    <DockPanel Margin="0,8,0,0">
+      <Button x:Name="DeleteButton" DockPanel.Dock="Right" Style="{StaticResource Nova.AccentButton}" Click="OnDelete" IsEnabled="False" />
+      <Button x:Name="ScanButton" DockPanel.Dock="Left" Content="{ui:T clean.scan}" Click="OnScan" />
+      <TextBlock x:Name="Result" Style="{StaticResource Nova.Caption}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="16,0" />
+    </DockPanel>
+    <ProgressBar x:Name="Progress" Maximum="1" Margin="0,12,0,0" Visibility="Collapsed" />
+    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T clean.large}" Margin="2,26,0,4" />
+    <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T clean.large.info}" TextWrapping="Wrap" TextTrimming="None" Margin="2,0,0,10" />
+    <Button x:Name="LargeButton" Content="{ui:T clean.large.scan}" HorizontalAlignment="Left" Click="OnLarge" />
+    <TextBlock x:Name="NoLarge" Style="{StaticResource Nova.Caption}" FontSize="13" Text="{ui:T clean.large.none}" Margin="2,10,0,0" Visibility="Collapsed" />
+    <ItemsControl x:Name="Large" Focusable="False" Margin="0,10,0,0">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Button Style="{StaticResource Nova.GhostButton}" HorizontalContentAlignment="Stretch" Click="OnReveal" ToolTip="{Binding Path}" AutomationProperties.Name="{Binding Name}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Body}" FontSize="13" Text="{Binding Size}" Margin="16,0,0,0" />
+              <StackPanel>
+                <TextBlock Style="{StaticResource Nova.Body}" FontSize="13" Text="{Binding Name}" />
+                <TextBlock Style="{StaticResource Nova.Caption}" FontSize="11.5" Text="{Binding Folder}" />
+              </StackPanel>
+            </DockPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T set.group.windowsown}" Margin="2,24,0,10" />
+    <ui:SettingRow Icon="external" Title="{ui:T windows.storage}" Description="{ui:T clean.windows.info}">
+      <Button Content="{ui:T common.openwindows}" Click="OnWindows" />
+    </ui:SettingRow>
+  </StackPanel>
+</UserControl>

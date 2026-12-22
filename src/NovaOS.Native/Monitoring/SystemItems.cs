@@ -8,7 +8,7 @@ using NovaOS.Native.Interop;
 
 namespace NovaOS.Native.Monitoring;
 
-// Autostart, nur lesend
+// Autostart lesen
 public static class StartupReader
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";

@@ -104,7 +104,7 @@ public sealed partial class InterfaceTests
                 PresentationTraceSources.Refresh();
                 PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
                 PresentationTraceSources.DataBindingSource.Listeners.Add(listener);
-                using var shell = new NovaShell(new NovaPaths(folder), safeMode: false, Dispatcher.CurrentDispatcher);
+                using var shell = new NovaShell(new NovaPaths(folder), safeMode: false, Dispatcher.CurrentDispatcher, values: new MemoryValues());
                 await shell.StartAsync(null);
                 Assert.False(shell.Settings.Current.FirstRun);
                 Assert.NotEmpty(shell.Apps.Catalog.Apps);
@@ -325,7 +325,7 @@ public sealed partial class InterfaceTests
             await WpfHost.Run(async () =>
             {
                 var source = new SampleNotifications();
-                using var shell = new NovaShell(new NovaPaths(folder), safeMode: true, Dispatcher.CurrentDispatcher, source);
+                using var shell = new NovaShell(new NovaPaths(folder), safeMode: true, Dispatcher.CurrentDispatcher, source, new MemoryValues());
                 var service = shell.Notifications;
                 Assert.Equal(NotificationState.Off, service.State);
                 Assert.False(service.IsEnabled);

@@ -1,4 +1,5 @@
 using System.Windows.Media;
+using NovaOS.Core.Changes;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Monitoring;
@@ -53,8 +54,10 @@ public sealed class ProcessRow(ProcessUsage usage, AppService apps) : Observable
     }
 }
 
-public sealed record StartupRow(StartupEntry Entry)
+public sealed record StartupRow(StartupEntry Entry, ParkedStartup? Parked = null)
 {
+    public bool IsOn => Parked is null;
+    public bool CanSwitch => StartupSwitch.CanSwitch(Entry);
     public string Name => Entry.Name;
     public string Command => Entry.Command;
     public string Source => Texts.Get(Entry.Source switch

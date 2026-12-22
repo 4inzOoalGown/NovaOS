@@ -11,6 +11,9 @@ public sealed class NovaPaths(string root)
     public string Session => Path.Combine(Root, "session.json");
     public string Log => Path.Combine(Root, "logs", "novaos.log");
     public string Designs => Path.Combine(Root, "designs");
+    public string Changes => Path.Combine(Root, "changes.json");
+    public string Startup => Path.Combine(Root, "startup.json");
+    public string ParkedStartup => Path.Combine(Root, "startup");
 
     public static NovaPaths Default() => new(
         Environment.GetEnvironmentVariable(Override) is { Length: > 0 } custom

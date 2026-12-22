@@ -148,8 +148,21 @@ internal interface IShellLink
 [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
 internal class ShellLink;
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct RecycleBinInfo
+{
+    public int Size;
+    public long Bytes, Items;
+}
+
 internal static class Shell32
 {
+    [DllImport("shell32.dll", EntryPoint = "SHQueryRecycleBinW", CharSet = CharSet.Unicode)]
+    public static extern int SHQueryRecycleBin(string? root, ref RecycleBinInfo info);
+
+    [DllImport("shell32.dll", EntryPoint = "SHEmptyRecycleBinW", CharSet = CharSet.Unicode)]
+    public static extern int SHEmptyRecycleBin(nint owner, string? root, uint flags);
+
     [DllImport("shell32.dll")]
     public static extern int SHGetKnownFolderPath(in Guid folder, uint flags, nint token, out nint path);
 
