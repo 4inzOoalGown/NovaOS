@@ -31,10 +31,7 @@ public sealed class UsageTests
     {
         var folder = Directory.CreateTempSubdirectory("nova-test").FullName;
         var paths = new NovaPaths(Path.Combine(folder, "daten"));
-        var program = Path.Combine(folder, "NovaProbe.exe");
-        File.Copy(Path.Combine(Environment.SystemDirectory, "notepad.exe"), program);
-        foreach (var language in Directory.EnumerateDirectories(Environment.SystemDirectory, "??-??").Where(path => File.Exists(Path.Combine(path, "notepad.exe.mui"))))
-            File.Copy(Path.Combine(language, "notepad.exe.mui"), Path.Combine(Directory.CreateDirectory(Path.Combine(folder, Path.GetFileName(language))).FullName, "NovaProbe.exe.mui"));
+        var program = BoostTests.CopyEditor(folder, "NovaProbe");
         Process? probe = null;
         try
         {

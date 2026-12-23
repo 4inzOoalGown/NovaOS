@@ -4,6 +4,7 @@ using NovaOS.Core;
 using NovaOS.Core.Changes;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Gaming;
+using NovaOS.Core.Performance;
 using NovaOS.Core.Settings;
 using NovaOS.Native.Gaming;
 using NovaOS.Native.Hardware;
@@ -47,8 +48,10 @@ public sealed class GamingService : IDisposable
     public GameStore Store { get; }
     public IReadOnlyList<Game> Games => [.. _installed, .. Store.Own];
     public Game? Running => _tracker.Current;
-    public bool IsManual { get; private set; }
-    public bool IsModeOn => _mode.IsOn;
+    public BoostKind Manual { get; private set; }
+    public BoostKind Kind { get; private set; }
+    public bool IsManual => Manual == BoostKind.Gaming;
+    public bool IsModeOn => Kind == BoostKind.Gaming;
 
     public event Action? Changed;
 
@@ -86,9 +89,9 @@ public sealed class GamingService : IDisposable
         return true;
     }
 
-    public void SetManual(bool on)
+    public void SetManual(BoostKind kind)
     {
-        IsManual = on;
+        Manual = kind;
         Apply();
     }
 
@@ -107,7 +110,7 @@ public sealed class GamingService : IDisposable
             return;
         _settings.Changed -= OnSettingsChanged;
         _timer.Stop();
-        IsManual = false;
+        Manual = BoostKind.None;
         _tracker.End();
         Apply();
         _disposed = true;
@@ -186,10 +189,10 @@ public sealed class GamingService : IDisposable
     {
         var settings = _settings.Current.Gaming;
         var profile = Running is { } game ? Store.Of(game.Id).Profile ?? new GameProfile() : null;
-        var wanted = IsManual || (profile is not null && GamingMode.Wanted(settings.AutoMode, profile.Mode));
+        Kind = profile is not null && GamingMode.Wanted(settings.AutoMode, profile.Mode) ? BoostKind.Gaming : Manual;
         try
         {
-            if (wanted)
+            if (Kind != BoostKind.None)
                 _mode.Enter(profile?.Plan ?? settings.Plan);
             else if (_mode.IsOn)
                 _mode.Leave();
@@ -198,7 +201,7 @@ public sealed class GamingService : IDisposable
         {
             Log.Error("Energiesparplan nicht geändert", error);
         }
-        InstalledGames.StayAwake(wanted && settings.StayAwake);
+        InstalledGames.StayAwake(Kind == BoostKind.Ai && settings.StayAwake, Kind == BoostKind.Gaming && settings.StayAwake);
         Changed?.Invoke();
     }
 
@@ -207,7 +210,7 @@ public sealed class GamingService : IDisposable
         if (section is not (null or GamingSettings or ModuleSettings))
             return;
         Refresh();
-        if (IsModeOn || Running is not null)
+        if (Kind != BoostKind.None || Running is not null)
             Apply();
     }
 }

@@ -2,6 +2,14 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 1.1.0-alpha (2026-12-23)
+
+- Leistungsmodus im Nova Monitor: schließt beim Spielen oder für lokale KI die Programme, die du ausgewählt hast, und öffnet sie danach wieder. Zeigt, wie viel Speicher sie belegt hatten
+- Lokale KI: eigener Schalter mit eigener Programmliste und dem Energiesparplan des Gaming-Modus, der PC bleibt dabei wach
+- NovaOS rechnet im Leistungsmodus sparsam und gibt das Startmenü aus dem Speicher frei
+
+Noch nie unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 1.0.0-rc2 (2026-12-23)
 
 - Nova Monitor: neue Seite „Nutzung“. Sie zeigt den Arbeitsspeicher je Programm, was von selbst startet und auf Wunsch, wie lange du ein Programm benutzt hast. Programme lassen sich dort schließen, ihr Autostart lässt sich aus- und wieder einschalten

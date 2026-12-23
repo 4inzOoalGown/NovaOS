@@ -73,6 +73,8 @@ public static class GameList
         return found;
     }
 
+    public static bool IsGame(IReadOnlyList<Game> games, string program) => games.Any(game => Matches(game, program, isHelper: false));
+
     private static bool Matches(Game game, string program, bool isHelper)
     {
         if (game.Folder is not { Length: > 3 } folder)

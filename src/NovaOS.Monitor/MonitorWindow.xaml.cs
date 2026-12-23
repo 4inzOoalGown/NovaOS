@@ -20,7 +20,7 @@ namespace NovaOS.Monitor;
 public partial class MonitorWindow
 {
     private const double SmallestRate = 1 << 20;
-    private static readonly (string Id, string Icon)[] Pages = [("processes", "apps"), ("usage", "clock"), ("performance", "cpu"), ("startup", "power"), ("services", "settings")];
+    private static readonly (string Id, string Icon)[] Pages = [("processes", "apps"), ("usage", "clock"), ("boost", "gamepad"), ("performance", "cpu"), ("startup", "power"), ("services", "settings")];
 
     private readonly INovaShell _shell;
     private readonly ObservableCollection<ProcessRow> _rows = [];
@@ -58,6 +58,7 @@ public partial class MonitorWindow
         Charts.Children.Add(_disk = new ChartCard(Texts.Get("monitor.disk")));
         Charts.Children.Add(_network = new ChartCard(Texts.Get("set.network")));
         Charts.Children.Add(_gpu = new ChartCard(Texts.Get("system.graphics")));
+        shell.Boost.Changed += OnBoostChanged;
         ShowPage(null);
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _timer.Tick += (_, _) => Measure();
@@ -66,6 +67,7 @@ public partial class MonitorWindow
         {
             _closed = true;
             _timer.Stop();
+            _shell.Boost.Changed -= OnBoostChanged;
             if (!_busy)
                 _performance.Dispose();
         };
@@ -82,11 +84,13 @@ public partial class MonitorWindow
     private void OnPage(object sender, SelectionChangedEventArgs e)
     {
         var id = (Navigation.SelectedItem as ListBoxItem)?.Tag as string;
-        FrameworkElement[] pages = [ProcessPage, UsagePage, PerformancePage, StartupPage, ServicePage];
+        FrameworkElement[] pages = [ProcessPage, UsagePage, BoostPage, PerformancePage, StartupPage, ServicePage];
         for (var index = 0; index < pages.Length; index++)
             pages[index].Visibility = Pages[index].Id == id ? Visibility.Visible : Visibility.Collapsed;
         if (id == "usage")
             ReadUsage();
+        else if (id == "boost")
+            ReadBoost();
         else if (id == "startup")
             ReadStartup();
         else if (id == "services")

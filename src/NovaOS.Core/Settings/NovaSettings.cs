@@ -1,3 +1,4 @@
+using NovaOS.Core.Performance;
 using System.Text.Json.Serialization;
 using NovaOS.Core.Appearance;
 using NovaOS.Core.Apps;
@@ -37,10 +38,11 @@ public sealed class NovaSettings
     public ExplorerSettings Explorer { get; set; } = new();
     public GamingSettings Gaming { get; set; } = new();
     public MonitorSettings Monitor { get; set; } = new();
+    public BoostSettings Boost { get; set; } = new();
     public ModuleSettings Modules { get; set; } = new();
 
     [JsonIgnore]
-    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer, Gaming, Monitor, Modules];
+    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer, Gaming, Monitor, Boost, Modules];
 
     // Ungültige Werte korrigieren
     public void Normalize()
@@ -55,6 +57,9 @@ public sealed class NovaSettings
         Explorer ??= new();
         Gaming ??= new();
         Monitor ??= new();
+        Boost ??= new();
+        Boost.Gaming = BoostPrograms.Clean(Boost.Gaming);
+        Boost.Ai = BoostPrograms.Clean(Boost.Ai);
         Modules ??= new();
         Modules.Off = (Modules.Off ?? []).Where(module => !NovaModules.IsRequired(module) && module is not (NovaModule.Desktop or NovaModule.Dock)).Distinct().ToList();
         Gaming.Plan = Guid.TryParse(Gaming.Plan, out var plan) ? plan.ToString() : "";
@@ -261,6 +266,18 @@ public sealed class MonitorSettings : ObservableObject
     private bool _countUsage;
 
     public bool CountUsage { get => _countUsage; set => Set(ref _countUsage, value); }
+}
+
+public sealed class BoostSettings : ObservableObject
+{
+    private List<string> _gaming = [], _ai = [];
+    private bool _reopen = true, _economy = true, _endHidden;
+
+    public List<string> Gaming { get => _gaming; set => Set(ref _gaming, value); }
+    public List<string> Ai { get => _ai; set => Set(ref _ai, value); }
+    public bool Reopen { get => _reopen; set => Set(ref _reopen, value); }
+    public bool Economy { get => _economy; set => Set(ref _economy, value); }
+    public bool EndHidden { get => _endHidden; set => Set(ref _endHidden, value); }
 }
 
 public sealed class ExplorerSettings : ObservableObject

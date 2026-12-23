@@ -137,6 +137,10 @@ Prozesse werden nur mit `PROCESS_QUERY_LIMITED_INFORMATION` geöffnet und nur, s
 
 Die Seite „Nutzung“ zählt alle fünf Sekunden das Programm des vorderen Fensters (`GetForegroundWindow`, Pausen über `GetLastInputInfo`), aber nur, wenn der Benutzer es einschaltet. `usage.json` enthält Programmname, Tag und Sekunden. Die Startliste von Windows (`UserAssist`) wäre sofort gefüllt, ist aber nicht dokumentiert, deshalb liest NovaOS sie nicht. Der Speicher ist der nicht geteilte Teil (`PrivateWorkingSetSize`), auf älteren Windows-Versionen der gesamte Arbeitssatz. „Schließen“ schickt zuerst den Fenstern den Befehl dazu und fragt nach, bevor es einen Prozess beendet. Windows-Teile, Dienste und geschützte Prozesse sind ausgenommen. Bei Store-Apps gehört das vordere Fenster einem Windows-Prozess, ihre Zeit wird daher nicht einzeln gezählt.
 
+Der Leistungsmodus (`BoostService`) folgt dem `GamingService`, der auch den Energiesparplan wechselt. Welche Art gilt, entscheidet nur `GamingService.Kind`: Ein laufendes Spiel geht vor lokaler KI, danach gilt wieder der Schalter. Programme merkt er sich über den Pfad, Versionsnummern darin zählen nicht, weil Programme wie Discord mit jedem Update den Ordner wechseln. Ein Programm mit offenem Fenster wird nie hart beendet, denn dort wartet vielleicht die Frage nach dem Speichern. Die Liste der geschlossenen Programme steht nur im Arbeitsspeicher, damit nach einem Absturz oder Neustart nichts ungefragt startet. Als frei geworden zählt der Speicher der geschlossenen Programme. Der Vergleich des ganzen PCs steht daneben, ist aber ungenau, weil ein startendes Spiel gleichzeitig Speicher belegt.
+
+NovaOS schaltet sich dabei selbst auf sparsames Rechnen (`SetProcessInformation`, `ProcessPowerThrottling`). Den eigenen Arbeitssatz auszulagern sähe nur in der Anzeige besser aus, deshalb macht es das nicht.
+
 Dienste startet und beendet `sc.exe` über die Benutzerkontensteuerung. Prozesse und Dienste für Systemkern, Anmeldung, Defender, Firewall, Windows Update und BitLocker sind gesperrt.
 
 ## Änderungen an Windows

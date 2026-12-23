@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 1.0.0-rc2
+Stand: Version 1.1.0-alpha
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -163,3 +163,11 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 | Bestandener Test unter Windows 11 | ⬜ | Voraussetzung für 1.0.0 |
 | Quellcode öffentlich einsehbar | ✅ | alle Rechte vorbehalten, keine Open-Source-Lizenz |
 | Signierte Programmdateien | ⬜ | braucht ein Zertifikat |
+
+## 1.1
+
+| Funktion | Stand | Hinweis |
+| --- | --- | --- |
+| Leistungsmodus: gewählte Programme schließen und wieder öffnen | ✅ | Store-Apps und Programme mit Administratorrechten lassen sich nicht immer schließen oder öffnen |
+| Eigener Schalter für lokale KI | ✅ | nur von Hand, KI-Programme erkennt NovaOS nicht |
+| Gewinn beim Spielen und bei lokaler KI messen | ⬜ | braucht einen PC mit Windows 11 und Grafikkarte |

@@ -10,7 +10,7 @@ Die Sandbox ist ein frisches Windows in einem Fenster. Beim Schließen verschwin
 2. Im Ordner des Projekts ausführen, der Pfad zur ZIP-Datei ist anzupassen:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\sandbox.ps1 -Zip "$HOME\Downloads\NovaOS-1.0.0-rc2-win-x64.zip"
+powershell -ExecutionPolicy Bypass -File scripts\sandbox.ps1 -Zip "$HOME\Downloads\NovaOS-1.1.0-alpha-win-x64.zip"
 ```
 
 NovaOS wird darin geprüft, installiert, gestartet, repariert und entfernt. Ergebnis, Protokolle und zwei Bildschirmfotos liegen danach unter „Dokumente“ im Ordner `NovaOS-Prüfung`. In `ergebnis.txt` sollte am Ende „Alle Schritte bestanden“ stehen. Die Bildschirmfotos zeigen nur die Sandbox.
@@ -45,6 +45,7 @@ Vorher offene Arbeiten speichern. NovaOS installieren, starten und Einstellungen
 | Explorer im Task-Manager neu starten | Dock behält seinen Platz | |
 | Autostart einschalten, neu anmelden | NovaOS startet von selbst | |
 | Narrator (Win+Strg+Eingabe) | liest Dock, Startmenü und Einstellungen vor | |
+| Leistungsmodus mit Browser und Discord | beide schließen sich, danach sind sie samt Tabs wieder da | |
 | Ein Spiel im Vollbild | Dock verschwindet, das Spiel läuft wie sonst | |
 | Entfernen | Programm, Autostart und Änderungen sind weg | |
 

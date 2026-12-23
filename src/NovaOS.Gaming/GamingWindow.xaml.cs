@@ -8,6 +8,7 @@ using Microsoft.Win32;
 using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Gaming;
 using NovaOS.Core.Localization;
+using NovaOS.Core.Performance;
 using NovaOS.Core.Settings;
 using NovaOS.Native.Changes;
 using NovaOS.Native.Gaming;
@@ -363,7 +364,9 @@ public partial class GamingWindow
             Plans.Children.Add(Choice(plan.Name, "GamingPlan", settings.Plan == plan.Id.ToString(), () => settings.Plan = plan.Id.ToString()));
     }
 
-    private void OnMode(object sender, RoutedEventArgs e) => Gaming.SetManual(ModeSwitch.IsChecked == true);
+    private void OnMode(object sender, RoutedEventArgs e) => Gaming.SetManual(ModeSwitch.IsChecked == true ? BoostKind.Gaming : BoostKind.None);
+
+    private void OnPrograms(object sender, RoutedEventArgs e) => _shell.OpenTool(NovaTool.Monitor, "boost");
 
     private void OnWindows(object sender, RoutedEventArgs e) => _shell.Open((string)((FrameworkElement)sender).Tag);
 

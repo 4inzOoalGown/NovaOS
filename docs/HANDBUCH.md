@@ -96,6 +96,15 @@ Ausgeschaltete Autostart-Einträge merkt sich NovaOS und stellt sie auf Wunsch w
 
 Nach drei Tagen erscheint „Prüfen: nicht benutzt“ bei Programmen, die von selbst starten und in den letzten sieben Tagen nie vorn waren. Das ist ein Hinweis, kein Urteil: Treiber, Virenschutz und Programme für Maus oder Tastatur haben oft kein Fenster und werden trotzdem gebraucht. Apps aus dem Microsoft Store erkennt die Zählung nicht einzeln.
 
+**Leistungsmodus:** macht Arbeitsspeicher frei, solange du spielst oder ein KI-Programm auf deinem PC rechnen lässt. Kreuze für „Spielen“ und „KI“ getrennt an, was NovaOS dann schließen soll. Am Anfang ist nichts angekreuzt.
+
+- „Zum Spielen“ ist derselbe Schalter wie der Gaming-Modus und geht auch von selbst an, wenn du ein Spiel startest.
+- „Für lokale KI“ schaltest du von Hand ein. Der PC geht dann nicht in den Standby. KI im Browser wird dadurch nicht schneller.
+- Programme werden geschlossen wie mit dem X. Fragt eines nach dem Speichern, bleibt es offen. Programme ohne Fenster laufen weiter, außer du erlaubst das harte Beenden.
+- Nach dem Ausschalten öffnet NovaOS die Programme wieder. Tabs und Dateien stellt das Programm selbst wieder her, wenn es das kann. Stelle deinen Browser dafür so ein, dass er beim Start die letzte Sitzung öffnet. Bei mehreren Browserfenstern kommt je nach Browser nur das zuletzt geschlossene zurück.
+
+Windows-Teile, Dienste und Spiele aus deiner Bibliothek schließt der Leistungsmodus nie. Mehr Bilder pro Sekunde bringt er vor allem dann, wenn vorher der Speicher knapp war.
+
 ## Nova Store
 
 Der Store benutzt WinGet von Microsoft. Mehrere Programme lassen sich ankreuzen und nacheinander installieren, aktualisieren oder entfernen. Vorher siehst du immer eine Liste mit den Bedingungen der Hersteller. WinGet prüft jede Datei gegen eine Prüfsumme.
@@ -112,7 +121,7 @@ Unter „Regeln“ kannst du Updates pausieren, aufschieben, Treiber ausnehmen u
 
 Findet Spiele von Steam, Epic Games, Xbox und Battle.net. Andere fügst du selbst hinzu, am besten über die EXE-Datei, sonst lässt sich die Spielzeit nicht messen.
 
-Der Gaming-Modus wechselt den Energiesparplan, lässt den Bildschirm an und hält Benachrichtigungen in NovaOS an. Danach stellt er alles zurück. Jedes Spiel kann ein eigenes Profil haben.
+Der Gaming-Modus wechselt den Energiesparplan, lässt den Bildschirm an und hält Benachrichtigungen in NovaOS an. Programme schließt er nur, wenn du sie im [Leistungsmodus](#nova-monitor) ausgewählt hast. Danach stellt er alles zurück. Jedes Spiel kann ein eigenes Profil haben.
 
 NovaOS greift nicht in Spiele ein: kein Overlay, keine Änderung an Prozessen, kein Lesen von Spielspeicher. **Mit Spielen und Anti-Cheat wurde es noch nicht getestet.** Wer sichergehen will, beendet NovaOS vor dem Spielen.
 

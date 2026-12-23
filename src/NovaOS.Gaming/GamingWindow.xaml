@@ -117,6 +117,9 @@
           <ui:SettingRow Icon="power" Title="{ui:T energy.plan}" Description="{ui:T gaming.plan.info}">
             <Border Style="{StaticResource Nova.Segments}"><StackPanel x:Name="Plans" /></Border>
           </ui:SettingRow>
+          <ui:SettingRow Icon="memory" Title="{ui:T boost.programs}" Description="{ui:T boost.programs.hint}">
+            <Button Content="{ui:T boost.choose}" Click="OnPrograms" />
+          </ui:SettingRow>
           <ui:SettingRow Icon="display" Title="{ui:T gaming.awake}" Description="{ui:T gaming.awake.info}">
             <ui:NovaSwitch IsChecked="{Binding Settings.StayAwake}" AutomationProperties.Name="{ui:T gaming.awake}" />
           </ui:SettingRow>

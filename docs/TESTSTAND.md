@@ -1,4 +1,4 @@
-# Teststand 1.0.0-rc2
+# Teststand 1.1.0-alpha
 
 Stand: 23.12.2026
 
@@ -8,14 +8,14 @@ Stand: 23.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 410 Unit-Tests | Linux | alle bestanden |
-| 67 Integrationstests | Wine 9.0, ein Bildschirm | 60 bestanden, 7 übersprungen |
-| 67 Integrationstests | Wine 9.0, zwei Bildschirme | 61 bestanden, 6 übersprungen |
+| 417 Unit-Tests | Linux | alle bestanden |
+| 69 Integrationstests | Wine 9.0, ein Bildschirm | 62 bestanden, 7 übersprungen |
+| 69 Integrationstests | Wine 9.0, zwei Bildschirme | 63 bestanden, 6 übersprungen |
 | Paketprüfung `verify.ps1`, 11 Schritte | Wine 9.0, PowerShell 7 | alle bestanden |
 | Paketprüfung in der Windows-Sandbox | Windows 11 | noch nicht ausgeführt |
-| 410 Unit-Tests | Windows Server 2025 | 409 bestanden, 1 übersprungen |
-| 67 Integrationstests | Windows Server 2025 | 64 bestanden, 3 übersprungen |
-| Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, Windows PowerShell | alle bestanden |
+| 410 Unit-Tests | Windows Server 2025, 1.0.0-rc2 | 409 bestanden, 1 übersprungen |
+| 67 Integrationstests | Windows Server 2025, 1.0.0-rc2 | 64 bestanden, 3 übersprungen |
+| Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, 1.0.0-rc2, Windows PowerShell | alle bestanden |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
 
@@ -37,7 +37,7 @@ Mit dem fertigen Programm wurde die Fensterübersicht 200-mal geöffnet und gesc
 
 ## Leistung
 
-Diese Werte stammen von 0.9.0-beta und wurden für 1.0.0-rc2 nicht neu verglichen.
+Diese Werte stammen von 0.9.0-beta und wurden für 1.1.0-alpha nicht neu verglichen.
 
 Gemessen mit dem fertigen Programm in Wine auf vier Prozessorkernen, jeweils vier Starts, der erste nach dem Kopieren nicht gewertet. Unter Windows werden die Werte andere sein.
 
@@ -68,6 +68,7 @@ Beide Versionen wurden direkt nacheinander gemessen. Frühere Messungen schwankt
 - Widgets: alle fünf anzeigen, eines verschieben, im Notiz-Widget schreiben
 - Nova Explorer: Ordner vom Desktop öffnen, Datei zwischen zwei Ansichten ziehen, Strg+Z, Vorschau, Kontextmenü, neuer Tab
 - Nova Monitor: Prozess auswählen und beenden
+- Leistungsmodus: zwei Editoren angekreuzt, der leere schließt sich und kommt zurück, der mit ungespeichertem Text fragt nach und bleibt offen, auch wenn hartes Beenden erlaubt ist
 - Werbe-ID umschalten, Autostart-Eintrag ausschalten, NovaOS ein- und austragen, alles zurücknehmen, jeweils mit Blick in die Registry von Wine
 - Aufräumen: eine alte Testdatei gefunden und gelöscht, eine neue blieb liegen
 - Nova Gaming Hub: nachgebaute Bibliothek von Steam und Epic Games, ein Testprogramm als laufendes Spiel erkannt, Gaming-Modus an und wieder aus, Spielrunde gemessen
@@ -125,6 +126,8 @@ Diese Funktionen sind programmiert, ließen sich aber in Wine nicht ausprobieren
 | Textgröße in Windows ändern, während NovaOS läuft | Wine meldet die Änderung nicht, beim Start wird sie übernommen |
 | Sitzung sperren und entsperren | geprüft sind nur nachgestellte Meldungen |
 | Echte Installationen von Steam, Epic Games, Xbox und Battle.net, Start über die Plattform | nicht vorhanden, geprüft sind nachgebaute Dateien |
+| Leistungsmodus mit echten Programmen wie Vivaldi oder Discord, Store-Apps und Programmen mit Administratorrechten | nicht vorhanden, geprüft sind zwei Testprogramme |
+| Gewinn durch den Leistungsmodus in Spielen und bei lokaler KI, sparsames Rechnen von NovaOS | keine Grafikkarte, Wine wertet die Einstellung nicht aus |
 | Controller | keiner vorhanden, die Steuerung ist nur automatisch getestet |
 | Bildschirm anlassen und Energiesparplan beim Spielen | Wine schaltet keinen Bildschirm ab und kennt keine Energiesparpläne |
 | Nova Store: Suchen, Installieren, Aktualisieren und Entfernen mit WinGet | WinGet gibt es in Wine nicht, geprüft ist nur der Ablauf mit der Testquelle |

@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using NovaOS.Core;
 using NovaOS.Core.Changes;
 using NovaOS.Core.Gaming;
+using NovaOS.Core.Performance;
 using NovaOS.Desktop;
 using NovaOS.Gaming;
 using NovaOS.Native.Gaming;
@@ -79,7 +80,7 @@ public sealed class GamingTests
                     await Task.Delay(200);
                     InterfaceTests.Save($"Spiele {page}", window);
                 }
-                shell.Gaming.SetManual(true);
+                shell.Gaming.SetManual(BoostKind.Gaming);
                 Assert.Equal(fast, values.Read(PowerKeys.Prefix, PowerKeys.Active)!.Data);
                 shell.Dispose();
                 Assert.Equal(old, values.Read(PowerKeys.Prefix, PowerKeys.Active));

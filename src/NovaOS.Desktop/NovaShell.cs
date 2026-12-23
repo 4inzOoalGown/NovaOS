@@ -12,6 +12,7 @@ using NovaOS.Core.Diagnostics;
 using NovaOS.Core.Layout;
 using NovaOS.Core.Localization;
 using NovaOS.Core.Notifications;
+using NovaOS.Core.Performance;
 using NovaOS.Core.Restore;
 using NovaOS.Core.Settings;
 using NovaOS.Core.Setup;
@@ -24,6 +25,7 @@ using NovaOS.Gaming;
 using NovaOS.Launcher;
 using NovaOS.Monitor;
 using NovaOS.Native.Changes;
+using NovaOS.Native.Monitoring;
 using NovaOS.Native.Shell;
 using NovaOS.Native.Windows;
 using NovaOS.Overview;
@@ -76,6 +78,8 @@ public sealed class NovaShell : INovaShell, IDisposable
         Gaming = new GamingService(Settings, Apps, values, paths, dispatcher, gameInterval, System.Journal);
         Gaming.Changed += PauseServices;
         Usage = new UsageService(Settings, paths, dispatcher);
+        Boost = new BoostService(Settings, Gaming, Usage.Log);
+        Boost.EconomyChanged += Economize;
         Store = new StoreService(Apps, paths, packages);
         Updates = new UpdateService(System, dispatcher, IsBusy, RestartWindows, updates, web);
         _overview = new OverviewService(this, dispatcher);
@@ -101,6 +105,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     public SystemService System { get; }
     public GamingService Gaming { get; }
     public UsageService Usage { get; }
+    public BoostService Boost { get; }
     public StoreService Store { get; }
     public UpdateService Updates { get; }
     public bool IsSafeMode { get; }
@@ -335,7 +340,7 @@ public sealed class NovaShell : INovaShell, IDisposable
             DeleteData = false;
     }
 
-    private bool IsBusy() => Gaming.IsModeOn || Store.Queue.IsBusy || IsCovered();
+    private bool IsBusy() => Gaming.Kind != BoostKind.None || Store.Queue.IsBusy || IsCovered();
 
     private bool IsCovered() => _docks.Count > 0 && _docks.All(other => other.IsFullscreenCovered);
 
@@ -363,6 +368,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         foreach (var tool in _tools.Values.ToArray())
             Try(tool.Close);
         Updates.Dispose();
+        Try(Boost.Dispose);
         Try(Gaming.Dispose);
         Try(Usage.Dispose);
         _files?.Dispose();
@@ -407,6 +413,20 @@ public sealed class NovaShell : INovaShell, IDisposable
         var covered = IsCovered();
         Status.Pause(covered || _locked);
         Notifications.Pause(covered || _locked || (Gaming.IsModeOn && Settings.Current.Gaming.Quiet));
+    }
+
+    // Startmenü abbauen, es entsteht beim nächsten Öffnen neu
+    private void Economize(bool on)
+    {
+        OwnProcess.SetEconomy(on);
+        if (!on)
+            return;
+        if (_launcher is { IsVisible: false })
+        {
+            _launcher.CloseForever();
+            _launcher = null;
+        }
+        _dispatcher.InvokeAsync(OwnProcess.FreeMemory, DispatcherPriority.ApplicationIdle);
     }
 
     // Symbole und Widgets weichen Taskleiste und Dock aus

@@ -31,6 +31,12 @@ internal struct ProcessMemory
     public ulong SharedCommit;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct PowerThrottlingState
+{
+    public uint Version, Control, State;
+}
+
 internal static class Kernel32
 {
     private const string Dll = "kernel32.dll";
@@ -59,7 +65,10 @@ internal static class Kernel32
     [DllImport("wtsapi32.dll", SetLastError = true)]
     public static extern bool WTSDisconnectSession(nint server, int session, bool wait);
 
-    public const uint Continuous = 0x80000000, DisplayRequired = 2;
+    public const uint Continuous = 0x80000000, SystemRequired = 1, DisplayRequired = 2;
+
+    [DllImport(Dll)] public static extern nint GetCurrentProcess();
+    [DllImport(Dll)] public static extern bool SetProcessInformation(nint process, int kind, ref PowerThrottlingState state, uint size);
 
     [DllImport("kernel32.dll")]
     public static extern uint SetThreadExecutionState(uint flags);

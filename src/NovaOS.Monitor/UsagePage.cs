@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -8,7 +7,6 @@ using NovaOS.Core.Localization;
 using NovaOS.Core.Monitoring;
 using NovaOS.Core.Changes;
 using NovaOS.Core.Mvvm;
-using NovaOS.Core.Windowing;
 using NovaOS.Native.Hardware;
 using NovaOS.Native.Monitoring;
 using NovaOS.Native.Windows;
@@ -72,12 +70,6 @@ public sealed class ProgramRow(ProgramUsage usage, AppService apps, bool counted
 // Seite „Nutzung“
 public partial class MonitorWindow
 {
-    private static readonly string[] WindowsFolders =
-    [
-        Environment.GetFolderPath(Environment.SpecialFolder.Windows),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Microsoft", "Windows Defender"),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Windows Defender"),
-    ];
     private int _usageRead;
 
     private async void ReadUsage()
@@ -87,7 +79,7 @@ public partial class MonitorWindow
         var parked = _shell.System.Startup.Parked.ToArray();
         try
         {
-            var (sources, memory) = await Task.Run(() => (Sources(parked), SystemStatus.Memory()));
+            var (sources, memory) = await Task.Run(() => (ProgramReader.Read(parked), SystemStatus.Memory()));
             if (_closed || read != _usageRead)
                 return;
             var log = _shell.Usage.Log;
@@ -107,15 +99,6 @@ public partial class MonitorWindow
             Log.Error("Nutzung nicht gelesen", error);
         }
     }
-
-    private static UsageSources Sources(IReadOnlyList<ParkedStartup> parked) => new(
-        ProcessReader.ReadPrivate(),
-        OpenWindows().Select(window => window.ExePath).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase),
-        StartupReader.Read(), parked,
-        (ServiceReader.Read() ?? []).Where(service => service.ProcessId > 0).Select(service => service.ProcessId).ToHashSet(),
-        WindowsFolders, Environment.ProcessPath ?? "");
-
-    private static IEnumerable<WindowInfo> OpenWindows() => WindowList.Snapshot().Where(WindowRules.BelongsInDock);
 
     private void OnRefreshUsage(object sender, RoutedEventArgs e) => ReadUsage();
 
@@ -154,14 +137,14 @@ public partial class MonitorWindow
         if (Programs.SelectedItem is not ProgramRow { Usage: { CanEnd: true, Path: { } path } usage })
             return;
         CloseButton.IsEnabled = false;
-        var windows = OpenWindows().Where(window => path.Equals(window.ExePath, StringComparison.OrdinalIgnoreCase)).ToList();
+        var windows = ProgramReader.Windows(path);
         foreach (var window in windows)
             WindowActions.Close(window.Handle);
         if (windows.Count > 0)
             await Gone(usage, TimeSpan.FromSeconds(4));
         if (_closed)
             return;
-        var left = Running(usage);
+        var left = ProgramReader.Running(usage);
         if (left.Count > 0 && NovaDialog.Confirm(Texts.Format(windows.Count > 0 ? "usage.force" : "monitor.end.title", usage.Name), Texts.Get("monitor.end.info"), Texts.Get("usage.end")))
         {
             foreach (var process in left)
@@ -173,16 +156,10 @@ public partial class MonitorWindow
             ReadUsage();
     }
 
-    private static List<ProcessSample> Running(ProgramUsage usage)
-    {
-        var known = usage.Processes.Select(process => (process.Id, process.Started)).ToHashSet();
-        return ProcessReader.Read().Where(process => known.Contains((process.Id, process.Started)) && process.Path == usage.Path).ToList();
-    }
-
     private static async Task<bool> Gone(ProgramUsage usage, TimeSpan limit)
     {
         for (var watch = Stopwatch.StartNew(); watch.Elapsed < limit; await Task.Delay(200))
-            if (await Task.Run(() => Running(usage).Count) == 0)
+            if (await Task.Run(() => ProgramReader.Running(usage).Count) == 0)
                 return true;
         return false;
     }

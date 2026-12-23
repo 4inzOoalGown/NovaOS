@@ -131,6 +131,68 @@
         </ListBox>
       </DockPanel>
 
+      <ScrollViewer x:Name="BoostPage" Focusable="False" Visibility="Collapsed">
+        <StackPanel Margin="4,4,8,0">
+          <ui:SettingRow Icon="gamepad" Title="{ui:T boost.gaming}" Description="{ui:T boost.gaming.info}">
+            <ui:NovaSwitch x:Name="GamingSwitch" x:FieldModifier="public" Click="OnBoostGaming" AutomationProperties.Name="{ui:T boost.gaming}" />
+          </ui:SettingRow>
+          <ui:SettingRow Icon="cpu" Title="{ui:T boost.ai}" Description="{ui:T boost.ai.info}">
+            <ui:NovaSwitch x:Name="AiSwitch" x:FieldModifier="public" Click="OnBoostAi" AutomationProperties.Name="{ui:T boost.ai}" />
+          </ui:SettingRow>
+          <TextBlock x:Name="BoostState" x:FieldModifier="public" Style="{StaticResource Nova.Body}" TextWrapping="Wrap" TextTrimming="None" AutomationProperties.LiveSetting="Polite" Margin="2,8,0,0" />
+          <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T boost.programs}" Margin="2,18,0,4" />
+          <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T boost.programs.info}" TextWrapping="Wrap" TextTrimming="None" Margin="2,0,0,10" />
+          <Border Style="{StaticResource Nova.CardFrame}">
+            <StackPanel>
+              <Grid x:Name="BoostHead" Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                      <ColumnDefinition /><ColumnDefinition Width="110" /><ColumnDefinition Width="90" /><ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T monitor.name}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource Nova.Caption}" Text="{ui:T monitor.memory}" TextAlignment="Right" Padding="0,0,8,0" />
+                <TextBlock Grid.Column="2" Style="{StaticResource Nova.Caption}" Text="{ui:T boost.col.gaming}" TextAlignment="Center" />
+                <TextBlock Grid.Column="3" Style="{StaticResource Nova.Caption}" Text="{ui:T boost.col.ai}" TextAlignment="Center" />
+              </Grid>
+              <TextBlock x:Name="BoostNone" Style="{StaticResource Nova.Body}" Text="{ui:T boost.none}" Visibility="Collapsed" />
+              <ItemsControl x:Name="BoostPrograms" x:FieldModifier="public" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type local:BoostRow}">
+                    <Grid Height="34">
+                      <Grid.ColumnDefinitions>
+                      <ColumnDefinition /><ColumnDefinition Width="110" /><ColumnDefinition Width="90" /><ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                      <DockPanel>
+                        <Image Width="18" Height="18" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,12,0" />
+                        <TextBlock Style="{StaticResource Cell}" Text="{Binding Name}" />
+                      </DockPanel>
+                      <TextBlock Grid.Column="1" Style="{StaticResource Number}" Text="{Binding Memory}" />
+                      <CheckBox Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding ForGaming}" AutomationProperties.Name="{Binding GamingName}" />
+                      <CheckBox Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding ForAi}" AutomationProperties.Name="{Binding AiName}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Button HorizontalAlignment="Left" Content="{ui:T usage.refresh}" Click="OnRefreshBoost" Margin="0,10,0,0" />
+          <TextBlock Style="{StaticResource Nova.Subtitle}" Text="{ui:T boost.options}" Margin="2,18,0,10" />
+          <StackPanel x:Name="BoostOptions">
+            <ui:SettingRow Icon="restart" Title="{ui:T boost.reopen}" Description="{ui:T boost.reopen.info}">
+              <ui:NovaSwitch IsChecked="{Binding Reopen}" AutomationProperties.Name="{ui:T boost.reopen}" />
+            </ui:SettingRow>
+            <ui:SettingRow Icon="close" Title="{ui:T boost.hidden}" Description="{ui:T boost.hidden.info}">
+              <ui:NovaSwitch IsChecked="{Binding EndHidden}" AutomationProperties.Name="{ui:T boost.hidden}" />
+            </ui:SettingRow>
+            <ui:SettingRow Icon="memory" Title="{ui:T boost.economy}" Description="{ui:T boost.economy.info}">
+              <ui:NovaSwitch IsChecked="{Binding Economy}" AutomationProperties.Name="{ui:T boost.economy}" />
+            </ui:SettingRow>
+          </StackPanel>
+          <ui:SettingRow Icon="power" Title="{ui:T boost.plan}" Description="{ui:T boost.plan.info}">
+            <Button Content="{ui:T boost.choose}" Click="OnBoostPlan" />
+          </ui:SettingRow>
+        </StackPanel>
+      </ScrollViewer>
+
       <ScrollViewer x:Name="PerformancePage" Focusable="False" Visibility="Collapsed">
         <UniformGrid x:Name="Charts" Columns="2" VerticalAlignment="Top" />
       </ScrollViewer>

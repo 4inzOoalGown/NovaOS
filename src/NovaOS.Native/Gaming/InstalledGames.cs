@@ -23,8 +23,9 @@ public static class InstalledGames
         ];
     }
 
-    // Bildschirm während des Spielens anlassen, gilt bis zum Aufheben oder Programmende
-    public static void StayAwake(bool on) => Kernel32.SetThreadExecutionState(on ? Kernel32.Continuous | Kernel32.DisplayRequired : Kernel32.Continuous);
+    // Gilt bis zum Aufheben oder Programmende
+    public static void StayAwake(bool system, bool display) =>
+        Kernel32.SetThreadExecutionState(Kernel32.Continuous | (system ? Kernel32.SystemRequired : 0) | (display ? Kernel32.DisplayRequired : 0));
 
     private static List<string> FixedDrives()
     {
