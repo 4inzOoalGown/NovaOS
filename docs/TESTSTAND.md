@@ -14,12 +14,12 @@ Stand: 23.12.2026
 | Paketprüfung `verify.ps1`, 11 Schritte | Wine 9.0, PowerShell 7 | alle bestanden |
 | Paketprüfung in der Windows-Sandbox | Windows 11 | noch nicht ausgeführt |
 | 410 Unit-Tests | Windows Server 2025 | 409 bestanden, 1 übersprungen |
-| 67 Integrationstests | Windows Server 2025 | 63 bestanden, 4 übersprungen |
+| 67 Integrationstests | Windows Server 2025 | 64 bestanden, 3 übersprungen |
 | Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, Windows PowerShell | alle bestanden |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
 
-Unter Windows Server fehlten WinGet, der Suchindex, ein zweiter Bildschirm und das Recht, Verknüpfungen auf Ordner anzulegen. Die Tests dazu wurden übersprungen, ebenso der Ablauf auf der Seite „Nutzung“ im Nova Monitor, weil das Probeprogramm kein Fenster zeigte.
+Unter Windows Server fehlten WinGet, der Suchindex, ein zweiter Bildschirm und das Recht, Verknüpfungen auf Ordner anzulegen. Die Tests dazu wurden übersprungen.
 
 Beim Paket dauerte der Start dort 8,1 Sekunden bis zur Meldung „bereit“, einmal gemessen direkt nach der Installation und mit der Zeit für die Eingabe beim Start. Im Leerlauf waren es 1,4 % eines Kerns und 177 MB.
 
