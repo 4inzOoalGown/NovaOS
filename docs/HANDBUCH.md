@@ -92,6 +92,10 @@ Zeigt Prozesse, Verläufe für Prozessor, Speicher, Datenträger, Netzwerk und G
 
 Ausgeschaltete Autostart-Einträge merkt sich NovaOS und stellt sie auf Wunsch wieder her.
 
+**Nutzung:** fasst alle Prozesse eines Programms zusammen und zeigt, wie viel Speicher es braucht und ob es von selbst startet. Schaltest du „Nutzung mitzählen“ ein, merkt sich NovaOS 30 Tage lang, welches Programm wie lange vorn war. Gespeichert werden nur Programmname und Zeit, nur auf diesem PC. Nach fünf Minuten ohne Eingabe zählt NovaOS nicht weiter.
+
+Nach drei Tagen erscheint „Prüfen: nicht benutzt“ bei Programmen, die von selbst starten und in den letzten sieben Tagen nie vorn waren. Das ist ein Hinweis, kein Urteil: Treiber, Virenschutz und Programme für Maus oder Tastatur haben oft kein Fenster und werden trotzdem gebraucht. Apps aus dem Microsoft Store erkennt die Zählung nicht einzeln.
+
 ## Nova Store
 
 Der Store benutzt WinGet von Microsoft. Mehrere Programme lassen sich ankreuzen und nacheinander installieren, aktualisieren oder entfernen. Vorher siehst du immer eine Liste mit den Bedingungen der Hersteller. WinGet prüft jede Datei gegen eine Prüfsumme.

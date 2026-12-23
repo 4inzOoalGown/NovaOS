@@ -17,6 +17,7 @@ public sealed class NovaPaths(string root)
     public string Games => Path.Combine(Root, "games.json");
     public string Store => Path.Combine(Root, "store.json");
     public string GamingChanges => Path.Combine(Root, "gaming.json");
+    public string Usage => Path.Combine(Root, "usage.json");
     public string Journal => Path.Combine(Root, "journal.json");
     public string Snapshots => Path.Combine(Root, "backups");
     public string ParkedStartup => Path.Combine(Root, "startup");

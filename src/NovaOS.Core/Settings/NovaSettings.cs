@@ -36,10 +36,11 @@ public sealed class NovaSettings
     public NotificationSettings Notifications { get; set; } = new();
     public ExplorerSettings Explorer { get; set; } = new();
     public GamingSettings Gaming { get; set; } = new();
+    public MonitorSettings Monitor { get; set; } = new();
     public ModuleSettings Modules { get; set; } = new();
 
     [JsonIgnore]
-    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer, Gaming, Modules];
+    public IEnumerable<ObservableObject> Sections => [Appearance, Desktop, Dock, Launcher, Windows, Notifications, Explorer, Gaming, Monitor, Modules];
 
     // Ungültige Werte korrigieren
     public void Normalize()
@@ -53,6 +54,7 @@ public sealed class NovaSettings
         Notifications ??= new();
         Explorer ??= new();
         Gaming ??= new();
+        Monitor ??= new();
         Modules ??= new();
         Modules.Off = (Modules.Off ?? []).Where(module => !NovaModules.IsRequired(module) && module is not (NovaModule.Desktop or NovaModule.Dock)).Distinct().ToList();
         Gaming.Plan = Guid.TryParse(Gaming.Plan, out var plan) ? plan.ToString() : "";
@@ -252,6 +254,13 @@ public sealed class GamingSettings : ObservableObject
     public bool Quiet { get => _quiet; set => Set(ref _quiet, value); }
     public bool StayAwake { get => _stayAwake; set => Set(ref _stayAwake, value); }
     public string Plan { get => _plan; set => Set(ref _plan, value); }
+}
+
+public sealed class MonitorSettings : ObservableObject
+{
+    private bool _countUsage;
+
+    public bool CountUsage { get => _countUsage; set => Set(ref _countUsage, value); }
 }
 
 public sealed class ExplorerSettings : ObservableObject

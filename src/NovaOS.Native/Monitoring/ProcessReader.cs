@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using NovaOS.Core.Monitoring;
 using NovaOS.Native.Interop;
@@ -25,6 +26,31 @@ public static class ProcessReader
         return result;
     }
 
+    // Speicher ohne geteilte Teile, wie im Task-Manager. Ältere Windows-Versionen liefern ihn nicht
+    public static List<ProcessSample> ReadPrivate() => Read().Select(sample => PrivateMemory(sample.Id) is { } memory ? sample with { Memory = memory } : sample).ToList();
+
+    private static long? PrivateMemory(int id)
+    {
+        var handle = Kernel32.OpenProcess(Kernel32.QueryLimitedInformation, false, (uint)id);
+        if (handle == 0)
+            return null;
+        var size = (uint)Marshal.SizeOf<ProcessMemory>();
+        var memory = new ProcessMemory { Length = size };
+        var done = Kernel32.K32GetProcessMemoryInfo(handle, ref memory, size);
+        Kernel32.CloseHandle(handle);
+        return done && memory.PrivateWorkingSet > 0 ? (long)memory.PrivateWorkingSet : null;
+    }
+
+    public static string? PathOf(uint id)
+    {
+        var handle = id <= 4 ? 0 : Kernel32.OpenProcess(Kernel32.QueryLimitedInformation, false, id);
+        if (handle == 0)
+            return null;
+        var path = PathOf(handle);
+        Kernel32.CloseHandle(handle);
+        return path;
+    }
+
     // Nur die Pfade laufender Programme
     public static HashSet<string> Paths()
     {
@@ -32,12 +58,8 @@ public static class ProcessReader
         foreach (var process in Process.GetProcesses())
             using (process)
             {
-                var handle = process.Id <= 4 ? 0 : Kernel32.OpenProcess(Kernel32.QueryLimitedInformation, false, (uint)process.Id);
-                if (handle == 0)
-                    continue;
-                if (PathOf(handle) is { } path)
+                if (PathOf((uint)process.Id) is { } path)
                     result.Add(path);
-                Kernel32.CloseHandle(handle);
             }
         return result;
     }

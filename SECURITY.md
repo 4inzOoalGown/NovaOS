@@ -22,7 +22,7 @@
 - In Spiele und Anti-Cheat greift es nicht ein. Laufende Spiele erkennt es nur am Programmpfad.
 - Prozesse und Dienste beendet es nur nach Rückfrage. Dienste brauchen zusätzlich die Zustimmung in der Benutzerkontensteuerung, die Sicherheitsdienste von Windows sind gesperrt.
 
-Diese Grundsätze gelten für 1.0.0-rc1.
+Diese Grundsätze gelten für 1.0.0-rc2.
 
 ## Unterstützte Versionen
 

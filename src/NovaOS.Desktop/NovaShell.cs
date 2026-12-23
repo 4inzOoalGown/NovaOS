@@ -75,6 +75,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         Notifications = new NotificationService(Settings, notifications ?? new WindowsNotifications(), dispatcher);
         Gaming = new GamingService(Settings, Apps, values, paths, dispatcher, gameInterval, System.Journal);
         Gaming.Changed += PauseServices;
+        Usage = new UsageService(Settings, paths, dispatcher);
         Store = new StoreService(Apps, paths, packages);
         Updates = new UpdateService(System, dispatcher, IsBusy, RestartWindows, updates, web);
         _overview = new OverviewService(this, dispatcher);
@@ -85,6 +86,7 @@ public sealed class NovaShell : INovaShell, IDisposable
         _messages.SessionLocked += locked =>
         {
             _locked = locked;
+            Usage.Pause(locked);
             PauseServices();
         };
         Settings.Changed += OnSettingsChanged;
@@ -98,6 +100,7 @@ public sealed class NovaShell : INovaShell, IDisposable
     public DesignStore Designs { get; }
     public SystemService System { get; }
     public GamingService Gaming { get; }
+    public UsageService Usage { get; }
     public StoreService Store { get; }
     public UpdateService Updates { get; }
     public bool IsSafeMode { get; }
@@ -361,6 +364,7 @@ public sealed class NovaShell : INovaShell, IDisposable
             Try(tool.Close);
         Updates.Dispose();
         Try(Gaming.Dispose);
+        Try(Usage.Dispose);
         _files?.Dispose();
         _messages.Dispose();
         Status.Dispose();

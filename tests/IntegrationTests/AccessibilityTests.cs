@@ -48,7 +48,7 @@ public sealed class AccessibilityTests
         }
         foreach (var (tool, page) in new (NovaTool, string?)[]
         {
-            (NovaTool.Explorer, null), (NovaTool.Monitor, "processes"), (NovaTool.Monitor, "performance"), (NovaTool.Monitor, "startup"), (NovaTool.Monitor, "services"),
+            (NovaTool.Explorer, null), (NovaTool.Monitor, "processes"), (NovaTool.Monitor, "usage"), (NovaTool.Monitor, "performance"), (NovaTool.Monitor, "startup"), (NovaTool.Monitor, "services"),
             (NovaTool.Gaming, "library"), (NovaTool.Gaming, "performance"), (NovaTool.Gaming, "mode"), (NovaTool.Store, "discover"), (NovaTool.Store, "installed"),
             (NovaTool.Store, "updates"), (NovaTool.Store, "sources"), (NovaTool.Update, "available"), (NovaTool.Update, "history"), (NovaTool.Update, "control"), (NovaTool.Update, "nova"),
         })

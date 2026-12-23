@@ -10,7 +10,7 @@ Die Sandbox ist ein frisches Windows in einem Fenster. Beim Schließen verschwin
 2. Im Ordner des Projekts ausführen, der Pfad zur ZIP-Datei ist anzupassen:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\sandbox.ps1 -Zip "$HOME\Downloads\NovaOS-1.0.0-rc1-win-x64.zip"
+powershell -ExecutionPolicy Bypass -File scripts\sandbox.ps1 -Zip "$HOME\Downloads\NovaOS-1.0.0-rc2-win-x64.zip"
 ```
 
 NovaOS wird darin geprüft, installiert, gestartet, repariert und entfernt. Ergebnis, Protokolle und zwei Bildschirmfotos liegen danach unter „Dokumente“ im Ordner `NovaOS-Prüfung`. In `ergebnis.txt` sollte am Ende „Alle Schritte bestanden“ stehen. Die Bildschirmfotos zeigen nur die Sandbox.

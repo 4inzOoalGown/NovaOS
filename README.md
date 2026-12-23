@@ -4,7 +4,7 @@
 
 NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und eine eigene Fensterverwaltung über Windows 11, dazu einen Dateimanager und eine Prozessübersicht. Der Windows-Kernel, alle Treiber und alle Programme bleiben unverändert, damit Spiele, Hardware und Anti-Cheat weiter funktionieren können.
 
-**Stand: 1.0.0-rc1, Vorabversion von 1.0.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
+**Stand: 1.0.0-rc2, Vorabversion von 1.0.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
 
 > **Noch nicht unter Windows 11 getestet.** Ausprobiert wurde es bisher unter Linux mit Wine, die automatischen Tests laufen auch unter Windows Server 2025. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md). 1.0.0 erscheint erst nach dem [Test unter Windows 11](docs/WINDOWS-TEST.md).
 
@@ -54,7 +54,7 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 
 ## Ausprobieren
 
-1. `NovaOS-1.0.0-rc1-win-x64.zip` entpacken
+1. `NovaOS-1.0.0-rc2-win-x64.zip` entpacken
 2. `NovaOS-Setup.exe` starten und NovaOS installieren, oder ohne Installation direkt `NovaOS.exe` starten
 3. Beenden mit Rechtsklick auf Dock oder Desktop, dann „NovaOS beenden“
 
@@ -70,7 +70,7 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 | Fenster | Übersicht aller offenen Fenster, Anordnen in Hälften, Vierteln und Dritteln, mehrere Fenster nebeneinander, „Desktop anzeigen“, Verschieben auf einen anderen Bildschirm |
 | Nova Launcher | Installierte Programme, Sofortsuche in Programmen, Dateien, offenen Fenstern und Einstellungen, Rechner, Ordner, Sortieren per Ziehen, eigene Kategorien, zuletzt Verwendetes, Sperren bis Herunterfahren |
 | Nova Explorer | Tabs, geteilte Ansicht, Vorschau für Bilder und Texte, Ziehen und Ablegen, Suche in Unterordnern, ZIP packen und entpacken, Rückgängig |
-| Nova Monitor | Prozesse mit CPU, Speicher und Ein-/Ausgabe, Verläufe für Prozessor, Speicher, Datenträger, Netzwerk und Grafik, Autostart-Einträge ein- und ausschalten, Dienste |
+| Nova Monitor | Prozesse mit CPU, Speicher und Ein-/Ausgabe, Verläufe für Prozessor, Speicher, Datenträger, Netzwerk und Grafik, Autostart-Einträge ein- und ausschalten, Dienste, Speicher und Nutzung je Programm |
 | Nova Store | Programme suchen, installieren, aktualisieren und entfernen mit WinGet, Auswahl nach Kategorien, Favoriten, mehrere auf einmal, Herausgeber und Signatur, Paketquellen |
 | Nova Update | Updates von Windows anzeigen und einordnen, Verlauf, Pausen, Aufschub, Treiber, Nutzungszeit, Neustart planen, neue Versionen von NovaOS suchen. Installiert wird in Windows |
 | Nova Gaming Hub | Spiele von Steam, Epic Games, Xbox und Battle.net in einer Bibliothek, eigene Spiele, Spielzeit, Favoriten, Profile je Spiel, Gaming-Modus, Bedienung mit Controller |
@@ -82,7 +82,7 @@ Die ausführliche Anleitung mit Hinweisen zu SmartScreen, Notfallmodus und Entfe
 | Selbstprüfung | Zeigt, welche Windows-Funktionen auf deinem PC antworten, mit Bericht ohne persönliche Daten |
 | Sicherung und Rückkehr | Tägliche Sicherungen der Einstellungen, Änderungsprotokoll, jede Änderung an Windows einzeln oder ganz zurücknehmen, Wiederherstellungspunkte, Neustart nach Abstürzen, Notfallmodus, vollständig entfernen |
 
-Neu in 1.0.0-rc1 sind das Handbuch, eine automatische Prüfung des Pakets, auch in der Windows-Sandbox, und viele Korrekturen für den Dauerbetrieb. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
+Neu in 1.0.0-rc2 ist die Seite „Nutzung“ im Nova Monitor. Mit rc1 kamen das Handbuch, eine automatische Prüfung des Pakets, auch in der Windows-Sandbox, und viele Korrekturen für den Dauerbetrieb. Einzelheiten stehen in den [Änderungen](CHANGELOG.md).
 
 Was Windows nicht erlaubt, baut NovaOS nicht nach: Fenster anderer Programme lassen sich nicht zwischen virtuellen Desktops verschieben, und Benachrichtigungen zeigt NovaOS nur, wenn Windows sie herausgibt und du zugestimmt hast.
 

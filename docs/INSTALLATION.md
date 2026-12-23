@@ -1,4 +1,4 @@
-# NovaOS 1.0.0-rc1 ausprobieren
+# NovaOS 1.0.0-rc2 ausprobieren
 
 NovaOS läuft als normales Programm neben Windows. Du kannst es installieren oder ohne Installation direkt aus dem entpackten Ordner starten.
 
@@ -19,7 +19,7 @@ NovaOS läuft als normales Programm neben Windows. Du kannst es installieren ode
 Die Prüfsumme der ZIP-Datei lässt sich mit der mitgelieferten `.sha256`-Datei vergleichen:
 
 ```powershell
-Get-FileHash .\NovaOS-1.0.0-rc1-win-x64.zip
+Get-FileHash .\NovaOS-1.0.0-rc2-win-x64.zip
 ```
 
 Nach der Installation kannst du den entpackten Ordner löschen. NovaOS steht im Startmenü von Windows.

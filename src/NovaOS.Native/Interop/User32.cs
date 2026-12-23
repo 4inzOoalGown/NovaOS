@@ -81,6 +81,12 @@ internal struct KeyInput
     [FieldOffset(24)] public nint Extra;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct LastInput
+{
+    public uint Length, Time;
+}
+
 internal static class User32
 {
     private const string Dll = "user32.dll";
@@ -105,6 +111,7 @@ internal static class User32
     [DllImport(Dll)] public static extern nint GetAncestor(nint window, uint kind);
     [DllImport(Dll)] public static extern bool GetWindowPlacement(nint window, ref WindowPlacementData placement);
     [DllImport(Dll)] public static extern nint GetWindow(nint window, uint command);
+    [DllImport(Dll)] public static extern bool GetLastInputInfo(ref LastInput input);
     [DllImport(Dll)] public static extern nint GetForegroundWindow();
     [DllImport(Dll)] public static extern bool SetForegroundWindow(nint window);
     [DllImport(Dll)] public static extern bool ShowWindowAsync(nint window, int command);

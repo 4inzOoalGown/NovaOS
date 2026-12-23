@@ -77,6 +77,60 @@
         </ListBox>
       </DockPanel>
 
+      <DockPanel x:Name="UsagePage" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top" Margin="4,6,0,6">
+          <Button DockPanel.Dock="Right" Content="{ui:T usage.refresh}" Click="OnRefreshUsage" />
+          <ui:NovaSwitch x:Name="CountSwitch" x:FieldModifier="public" DockPanel.Dock="Right" Click="OnCount" AutomationProperties.Name="{ui:T usage.count}" VerticalAlignment="Center" Margin="10,0,16,0" />
+          <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Body}" Text="{ui:T usage.count}" VerticalAlignment="Center" Margin="16,0,0,0" />
+          <TextBlock x:Name="UsageSummary" Style="{StaticResource Nova.Body}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Nova.Caption}" Text="{ui:T usage.info}" TextWrapping="Wrap" TextTrimming="None" Margin="4,0,0,12" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+          <Button x:Name="CloseButton" x:FieldModifier="public" DockPanel.Dock="Right" Content="{ui:T usage.close}" Click="OnCloseProgram" IsEnabled="False" VerticalAlignment="Center" />
+          <Button x:Name="StartupButton" x:FieldModifier="public" DockPanel.Dock="Right" Content="{ui:T usage.off}" Click="OnProgramStartup" IsEnabled="False" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Button x:Name="ClearButton" DockPanel.Dock="Right" Style="{StaticResource Nova.GhostButton}" Content="{ui:T usage.clear}" Click="OnClearUsage" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <TextBlock x:Name="UsageHint" Style="{StaticResource Nova.Caption}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="4,0,12,0" />
+        </DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="10,0,20,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition /><ColumnDefinition Width="96" /><ColumnDefinition Width="124" /><ColumnDefinition Width="116" /><ColumnDefinition Width="172" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Style="{StaticResource Nova.Caption}" Text="{ui:T monitor.name}" Margin="8,0,0,0" />
+          <TextBlock Grid.Column="1" Style="{StaticResource Nova.Caption}" Text="{ui:T monitor.memory}" TextAlignment="Right" Padding="0,0,8,0" />
+          <TextBlock Grid.Column="2" Style="{StaticResource Nova.Caption}" Text="{ui:T usage.used}" TextAlignment="Right" Padding="0,0,8,0" />
+          <TextBlock Grid.Column="3" Style="{StaticResource Nova.Caption}" Text="{ui:T usage.starts}" Padding="12,0,0,0" />
+          <TextBlock Grid.Column="4" Style="{StaticResource Nova.Caption}" Text="{ui:T usage.verdict}" />
+        </Grid>
+        <ListBox x:Name="Programs" x:FieldModifier="public" Style="{StaticResource Nova.List}" ItemContainerStyle="{StaticResource Row}" SelectionChanged="OnSelectProgram" AutomationProperties.Name="{ui:T monitor.usage}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type local:ProgramRow}">
+              <Grid AutomationProperties.Name="{Binding Name}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition /><ColumnDefinition Width="96" /><ColumnDefinition Width="124" /><ColumnDefinition Width="116" /><ColumnDefinition Width="172" />
+                </Grid.ColumnDefinitions>
+                <DockPanel>
+                  <Image Width="18" Height="18" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,12,0" />
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Nova.Caption}" Text="{Binding Count}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                  <TextBlock Style="{StaticResource Cell}" Text="{Binding Name}" />
+                </DockPanel>
+                <TextBlock Grid.Column="1" Style="{StaticResource Number}" Text="{Binding Memory}" />
+                <TextBlock Grid.Column="2" Style="{StaticResource Number}" Text="{Binding Used}" />
+                <TextBlock Grid.Column="3" Style="{StaticResource Cell}" Text="{Binding Start}" Padding="12,0,0,0" />
+                <TextBlock Grid.Column="4" Text="{Binding Verdict}">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsNotable}" Value="True"><Setter Property="FontWeight" Value="SemiBold" /></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
       <ScrollViewer x:Name="PerformancePage" Focusable="False" Visibility="Collapsed">
         <UniformGrid x:Name="Charts" Columns="2" VerticalAlignment="Top" />
       </ScrollViewer>

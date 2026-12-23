@@ -1,4 +1,4 @@
-# Teststand 1.0.0-rc1
+# Teststand 1.0.0-rc2
 
 Stand: 23.12.2026
 
@@ -8,14 +8,14 @@ Stand: 23.12.2026
 
 | Testreihe | Umgebung | Ergebnis |
 | --- | --- | --- |
-| 397 Unit-Tests | Linux | alle bestanden |
-| 65 Integrationstests | Wine 9.0, ein Bildschirm | 58 bestanden, 7 übersprungen |
-| 65 Integrationstests | Wine 9.0, zwei Bildschirme | 59 bestanden, 6 übersprungen |
+| 410 Unit-Tests | Linux | alle bestanden |
+| 67 Integrationstests | Wine 9.0, ein Bildschirm | 60 bestanden, 7 übersprungen |
+| 67 Integrationstests | Wine 9.0, zwei Bildschirme | 61 bestanden, 6 übersprungen |
 | Paketprüfung `verify.ps1`, 11 Schritte | Wine 9.0, PowerShell 7 | alle bestanden |
 | Paketprüfung in der Windows-Sandbox | Windows 11 | noch nicht ausgeführt |
-| 397 Unit-Tests | Windows Server 2025 | 396 bestanden, 1 übersprungen |
-| 65 Integrationstests | Windows Server 2025 | 62 bestanden, 3 übersprungen |
-| Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, Windows PowerShell | alle bestanden |
+| 397 Unit-Tests | Windows Server 2025, rc1 | 396 bestanden, 1 übersprungen |
+| 65 Integrationstests | Windows Server 2025, rc1 | 62 bestanden, 3 übersprungen |
+| Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, rc1, Windows PowerShell | alle bestanden |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
 
@@ -37,7 +37,7 @@ Mit dem fertigen Programm wurde die Fensterübersicht 200-mal geöffnet und gesc
 
 ## Leistung
 
-Diese Werte stammen von 0.9.0-beta und wurden für 1.0.0-rc1 nicht neu verglichen.
+Diese Werte stammen von 0.9.0-beta und wurden für 1.0.0-rc2 nicht neu verglichen.
 
 Gemessen mit dem fertigen Programm in Wine auf vier Prozessorkernen, jeweils vier Starts, der erste nach dem Kopieren nicht gewertet. Unter Windows werden die Werte andere sein.
 

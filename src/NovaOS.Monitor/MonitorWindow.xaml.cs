@@ -20,7 +20,7 @@ namespace NovaOS.Monitor;
 public partial class MonitorWindow
 {
     private const double SmallestRate = 1 << 20;
-    private static readonly (string Id, string Icon)[] Pages = [("processes", "apps"), ("performance", "cpu"), ("startup", "power"), ("services", "settings")];
+    private static readonly (string Id, string Icon)[] Pages = [("processes", "apps"), ("usage", "clock"), ("performance", "cpu"), ("startup", "power"), ("services", "settings")];
 
     private readonly INovaShell _shell;
     private readonly ObservableCollection<ProcessRow> _rows = [];
@@ -82,10 +82,12 @@ public partial class MonitorWindow
     private void OnPage(object sender, SelectionChangedEventArgs e)
     {
         var id = (Navigation.SelectedItem as ListBoxItem)?.Tag as string;
-        FrameworkElement[] pages = [ProcessPage, PerformancePage, StartupPage, ServicePage];
+        FrameworkElement[] pages = [ProcessPage, UsagePage, PerformancePage, StartupPage, ServicePage];
         for (var index = 0; index < pages.Length; index++)
             pages[index].Visibility = Pages[index].Id == id ? Visibility.Visible : Visibility.Collapsed;
-        if (id == "startup")
+        if (id == "usage")
+            ReadUsage();
+        else if (id == "startup")
             ReadStartup();
         else if (id == "services")
             ReadServices();

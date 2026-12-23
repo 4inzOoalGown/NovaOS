@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: Version 1.0.0-rc1
+Stand: Version 1.0.0-rc2
 
 - ✅ umgesetzt und unter Wine geprüft
 - 🔵 umgesetzt, aber noch ungeprüft
@@ -64,6 +64,7 @@ Die automatischen Tests bestehen auch unter Windows Server 2025. Unter Windows 1
 | Nova Monitor: Prozesse, Leistung | ✅ | |
 | CPU und Ein-/Ausgabe fremder Prozesse, Datenträger, Grafikkarte | 🔵 | Wine liefert dafür keine brauchbaren Werte |
 | Autostart anzeigen | ✅ | |
+| Speicher und Nutzung je Programm | ✅ | seit 1.0.0-rc2, Zählen ist zuerst ausgeschaltet; Store-Apps erkennt es nicht einzeln |
 | Dienste anzeigen | ✅ | |
 | Dienste starten und beenden | 🔵 | über die Benutzerkontensteuerung |
 | Windows-Einstellungen in Nova Settings | ✅ | öffnet die Seiten von Windows |
@@ -158,7 +159,7 @@ Kompatibilität mit Spielen und Anti-Cheat wird erst nach echten Tests genannt.
 | Handbuch, Testplan, Vorlagen für Meldungen | ✅ | |
 | Automatische Prüfung des fertigen Pakets | ✅ | installieren, starten, reparieren, entfernen |
 | Dieselbe Prüfung in der Windows-Sandbox | 🔵 | braucht Windows 11 Pro |
-| Veröffentlichung über GitHub Actions | 🔵 | Actions ist wegen der Abrechnung gesperrt |
+| Veröffentlichung über GitHub Actions | 🟡 | baut und prüft das Paket, den Entwurf veröffentlicht der Inhaber |
 | Bestandener Test unter Windows 11 | ⬜ | Voraussetzung für 1.0.0 |
 | Quellcode öffentlich einsehbar | ✅ | alle Rechte vorbehalten, keine Open-Source-Lizenz |
 | Signierte Programmdateien | ⬜ | braucht ein Zertifikat |

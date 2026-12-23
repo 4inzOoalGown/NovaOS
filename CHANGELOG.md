@@ -2,6 +2,12 @@
 
 NovaOS ist seit Dezember 2026 eine Desktopumgebung für Windows 11. Die Versionsnummern beginnen dafür neu bei 0.1.0.
 
+## 1.0.0-rc2 (2026-12-23)
+
+- Nova Monitor: neue Seite „Nutzung“. Sie zeigt den Arbeitsspeicher je Programm, was von selbst startet und auf Wunsch, wie lange du ein Programm benutzt hast. Programme lassen sich dort schließen, ihr Autostart lässt sich aus- und wieder einschalten
+
+Noch nie unter Windows 11 ausgeführt, siehe [Teststand](docs/TESTSTAND.md).
+
 ## 1.0.0-rc1 (2026-12-22)
 
 Vorabversion von 1.0. Schwerpunkt ist der Dauerbetrieb.

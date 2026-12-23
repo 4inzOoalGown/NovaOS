@@ -135,6 +135,8 @@ ZIP-Dateien werden immer in einen neuen Ordner entpackt. Zeigt auch nur ein Eint
 
 Prozesse werden nur mit `PROCESS_QUERY_LIMITED_INFORMATION` geöffnet und nur, solange das Fenster offen ist. Was Windows nicht freigibt, erscheint als „–“. Datenträger und Grafik kommen aus den Leistungsindikatoren (PDH).
 
+Die Seite „Nutzung“ zählt alle fünf Sekunden das Programm des vorderen Fensters (`GetForegroundWindow`, Pausen über `GetLastInputInfo`), aber nur, wenn der Benutzer es einschaltet. `usage.json` enthält Programmname, Tag und Sekunden. Die Startliste von Windows (`UserAssist`) wäre sofort gefüllt, ist aber nicht dokumentiert, deshalb liest NovaOS sie nicht. Der Speicher ist der nicht geteilte Teil (`PrivateWorkingSetSize`), auf älteren Windows-Versionen der gesamte Arbeitssatz. „Schließen“ schickt zuerst den Fenstern den Befehl dazu und fragt nach, bevor es einen Prozess beendet. Windows-Teile, Dienste und geschützte Prozesse sind ausgenommen. Bei Store-Apps gehört das vordere Fenster einem Windows-Prozess, ihre Zeit wird daher nicht einzeln gezählt.
+
 Dienste startet und beendet `sc.exe` über die Benutzerkontensteuerung. Prozesse und Dienste für Systemkern, Anmeldung, Defender, Firewall, Windows Update und BitLocker sind gesperrt.
 
 ## Änderungen an Windows

@@ -17,6 +17,7 @@ public interface INovaShell
     DesignStore Designs { get; }
     SystemService System { get; }
     GamingService Gaming { get; }
+    UsageService Usage { get; }
     StoreService Store { get; }
     UpdateService Updates { get; }
     bool IsSafeMode { get; }
