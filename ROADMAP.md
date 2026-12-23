@@ -7,7 +7,7 @@ Stand: Version 1.0.0-rc1
 - 🟡 teilweise vorhanden
 - ⬜ geplant, noch kein Code
 
-Unter Windows 11 ist noch nichts geprüft, Einzelheiten im [Teststand](docs/TESTSTAND.md).
+Die automatischen Tests bestehen auch unter Windows Server 2025. Unter Windows 11 ist noch nichts geprüft, Einzelheiten im [Teststand](docs/TESTSTAND.md).
 
 ## 0.1 Desktop Alpha
 

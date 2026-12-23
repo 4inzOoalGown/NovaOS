@@ -1,8 +1,8 @@
 # Teststand 1.0.0-rc1
 
-Stand: 22.12.2026
+Stand: 23.12.2026
 
-**Unter echtem Windows 11 wurde noch nichts ausgeführt.** Entwickelt wird unter Linux. Dort läuft das fertige Windows-Programm in Wine 9.0, einer Nachbildung der Windows-Schnittstellen. Das zeigt viele Fehler, ersetzt aber keinen Test unter Windows. Der Windows-Workflow auf GitHub ist eingerichtet, aber noch nicht gelaufen, weil GitHub Actions wegen der Abrechnung des Kontos gesperrt ist.
+**Unter Windows 11 wurde noch nichts ausgeführt.** Entwickelt wird unter Linux, dort läuft das fertige Windows-Programm in Wine 9.0, einer Nachbildung der Windows-Schnittstellen. Seit dem 23.12.2026 laufen die automatischen Tests und die Paketprüfung bei GitHub auch auf echtem Windows Server 2025, Build 26100, mit einem Bildschirm von 1024 × 768. Von Hand hat NovaOS dort niemand bedient. Das ersetzt den Test auf einem PC mit Windows 11 nicht.
 
 ## Automatische Tests
 
@@ -12,10 +12,16 @@ Stand: 22.12.2026
 | 65 Integrationstests | Wine 9.0, ein Bildschirm | 58 bestanden, 7 übersprungen |
 | 65 Integrationstests | Wine 9.0, zwei Bildschirme | 59 bestanden, 6 übersprungen |
 | Paketprüfung `verify.ps1`, 11 Schritte | Wine 9.0, PowerShell 7 | alle bestanden |
-| Paketprüfung in der Windows-Sandbox | Windows | noch nicht ausgeführt |
-| Alle Tests | Windows | noch nicht ausgeführt |
+| Paketprüfung in der Windows-Sandbox | Windows 11 | noch nicht ausgeführt |
+| 397 Unit-Tests | Windows Server 2025 | 396 bestanden, 1 übersprungen |
+| 65 Integrationstests | Windows Server 2025 | 62 bestanden, 3 übersprungen |
+| Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, Windows PowerShell | alle bestanden |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
+
+Unter Windows Server fehlten WinGet, der Suchindex, ein zweiter Bildschirm und das Recht, Verknüpfungen auf Ordner anzulegen. Die Tests dazu wurden übersprungen.
+
+Beim Paket dauerte der Start dort 8,1 Sekunden bis zur Meldung „bereit“, einmal gemessen direkt nach der Installation und mit der Zeit für die Eingabe beim Start. Im Leerlauf waren es 1,4 % eines Kerns und 177 MB.
 
 Der Nova Store wird mit einer Testquelle geprüft, die nichts installiert. Der Test mit dem echten WinGet läuft nur, wo es vorhanden ist, in Wine wird er übersprungen. Für Windows Update gilt dasselbe: Die Einträge der Testquelle sind als Testeintrag beschriftet.
 
@@ -83,7 +89,7 @@ Beide Versionen wurden direkt nacheinander gemessen. Frühere Messungen schwankt
 
 ## Noch ungeprüft
 
-Diese Funktionen sind programmiert, ließen sich aber nicht ausprobieren:
+Diese Funktionen sind programmiert, ließen sich aber in Wine nicht ausprobieren und wurden unter Windows noch nicht von Hand geprüft:
 
 | Funktion | Grund |
 | --- | --- |

@@ -6,7 +6,7 @@ NovaOS legt einen eigenen Desktop, ein eigenes Dock, ein eigenes Startmenü und 
 
 **Stand: 1.0.0-rc1, Vorabversion von 1.0.** NovaOS läuft als normales Programm im Vorschau-Modus neben der Windows-Oberfläche. Es ersetzt den Explorer nicht, ändert keine Systemdateien und braucht im Alltag keine Administratorrechte. Nur für Regeln von Windows Update, Wiederherstellungspunkte und Dienste fragt Windows einmal nach. Windows-Einstellungen ändert es nur auf deinen Wunsch, merkt sich den alten Wert und nimmt sie auf Knopfdruck zurück.
 
-> **Noch nicht unter Windows 11 getestet.** Gebaut und ausprobiert wurde bisher unter Linux mit Wine. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md). 1.0.0 erscheint erst nach dem [Test unter Windows 11](docs/WINDOWS-TEST.md).
+> **Noch nicht unter Windows 11 getestet.** Ausprobiert wurde es bisher unter Linux mit Wine, die automatischen Tests laufen auch unter Windows Server 2025. Was geprüft ist und was nicht, steht im [Teststand](docs/TESTSTAND.md). 1.0.0 erscheint erst nach dem [Test unter Windows 11](docs/WINDOWS-TEST.md).
 
 ![Desktop mit Widgets, Dock und Startmenü](docs/bilder/desktop.jpg)
 
