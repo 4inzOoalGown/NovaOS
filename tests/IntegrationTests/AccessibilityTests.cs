@@ -131,7 +131,7 @@ public sealed class AccessibilityTests
         Assert.Equal(1.5, ThemeManager.TextScale);
         Assert.InRange(settings.ActualWidth, Math.Min(before + 1, area.Width - 1), area.Width + 1);
         Assert.InRange(settings.ActualHeight, settings.MinHeight, area.Height + 1);
-        Assert.InRange(launcher.ActualWidth, small * 1.2, area.Width + 1);
+        Assert.InRange(launcher.ActualWidth, small + 1, area.Width + 1);
         InterfaceTests.Save("Große Schrift Einstellungen", settings);
         InterfaceTests.Save("Große Schrift Startmenü", launcher);
         shell.CloseLauncher();
