@@ -13,9 +13,9 @@ Stand: 23.12.2026
 | 69 Integrationstests | Wine 9.0, zwei Bildschirme | 63 bestanden, 6 übersprungen |
 | Paketprüfung `verify.ps1`, 11 Schritte | Wine 9.0, PowerShell 7 | alle bestanden |
 | Paketprüfung in der Windows-Sandbox | Windows 11 | noch nicht ausgeführt |
-| 410 Unit-Tests | Windows Server 2025, 1.0.0-rc2 | 409 bestanden, 1 übersprungen |
-| 67 Integrationstests | Windows Server 2025, 1.0.0-rc2 | 64 bestanden, 3 übersprungen |
-| Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, 1.0.0-rc2, Windows PowerShell | alle bestanden |
+| 417 Unit-Tests | Windows Server 2025 | 416 bestanden, 1 übersprungen |
+| 69 Integrationstests | Windows Server 2025 | 66 bestanden, 3 übersprungen |
+| Paketprüfung `verify.ps1`, 11 Schritte | Windows Server 2025, Windows PowerShell | alle bestanden |
 
 Übersprungen wird, was Wine nicht abbilden kann: Wine verkleinert den Arbeitsbereich neben dem Dock nicht, vergibt beim Kopieren in denselben Ordner keinen neuen Namen und kennt weder Live-Bilder von Fenstern noch Energiesparpläne. Der Test zum Verschieben zwischen Bildschirmen braucht zwei Bildschirme.
 
